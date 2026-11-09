@@ -1,0 +1,35 @@
+.not-found {
+  flex: 1;
+  padding: 80px 24px;
+  background: #f7f6fc;
+  color: #242044;
+  text-align: center;
+}
+
+.not-found__code {
+  color: #5845da;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.not-found h1 {
+  margin: 16px 0;
+  color: inherit;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.2;
+}
+
+.not-found a {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  background: #5845da;
+  color: #fff;
+  text-decoration: none;
+}
+
+.not-found a:focus-visible {
+  outline: 3px solid #9b74e8;
+  outline-offset: 4px;
+}

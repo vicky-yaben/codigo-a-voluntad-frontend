@@ -22,6 +22,13 @@
   background: currentColor;
   transition: transform 180ms ease, opacity 180ms ease;
 }
+
+.sidebar-nav .sidebar-link.is-active {
+  background: #f2ecfb;
+  color: #6c20ad;
+  font-weight: 600;
+}
+
 .sidebar-toggle.is-open span:first-child { transform: translateY(7px) rotate(45deg); }
 .sidebar-toggle.is-open span:nth-child(2) { opacity: 0; }
 .sidebar-toggle.is-open span:last-child { transform: translateY(-7px) rotate(-45deg); }

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowUpRight, LogIn, Sparkles, X } from 'lucide-react'
+import { Link, NavLink } from 'react-router'
 import { navigationItems } from './navigation'
 import './Sidebar.css'
 
@@ -7,7 +8,6 @@ export default function Sidebar({
   role = 'guest',
   items = navigationItems,
   brand,
-  loginHref = '/login',
 }) {
   const [open, setOpen] = useState(false)
   const dialogRef = useRef(null)
@@ -87,24 +87,51 @@ export default function Sidebar({
 
           <nav className="sidebar-nav" aria-label="Navegación principal">
             <ul>
-              {visibleItems.map(({ id, label, href, icon: Icon }) => (
-                <li key={id}>
-                  <a href={href}>
+              {visibleItems.map(({ id, label, to, type, icon: Icon }) => {
+                const content = (
+                  <>
                     {Icon && <Icon size={21} aria-hidden="true" />}
+
                     <span>{label}</span>
-                    <ArrowUpRight className="sidebar-nav__arrow" size={16} aria-hidden="true" />
-                  </a>
-                </li>
-              ))}
+
+                    <ArrowUpRight
+                      className="sidebar-nav__arrow"
+                      size={16}
+                      aria-hidden="true"
+                    />
+                  </>
+                )
+
+                return (
+                  <li key={id}>
+                    {type === 'section' ? (
+                      <Link className="sidebar-link" to={to}>
+                        {content}
+                      </Link>
+                    ) : (
+                      <NavLink
+                        to={to}
+                        className={({ isActive }) =>
+                          isActive
+                            ? 'sidebar-link is-active'
+                            : 'sidebar-link'
+                        }
+                      >
+                        {content}
+                      </NavLink>
+                    )}
+                  </li>
+                )
+              })}
             </ul>
           </nav>
 
           <div className="sidebar-panel__footer">
             <p><Sparkles size={18} aria-hidden="true" />Hacemos comunidad, un proyecto a la vez.</p>
             {role === 'guest' && (
-              <a className="sidebar-login" href={loginHref}>
+              <Link to="/login" className="sidebar-login">
                 <LogIn size={19} aria-hidden="true" /> Iniciar sesión
-              </a>
+              </Link>
             )}
           </div>
         </div>
