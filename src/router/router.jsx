@@ -1,7 +1,9 @@
 import { createBrowserRouter } from 'react-router'
 import MainLayout from '../layouts/MainLayout'
 import LandingPage from '../pages/landing/Landing'
+import ElegirRol from '../pages/03-elegirRol/ElegirRol'
 import NotFoundPage from '../pages/NotFoundPage'
+import RegistrarseColaborador from '../pages/registrarse/RegistrarseColaborador';
 
 export const router = createBrowserRouter([
   {
@@ -9,9 +11,8 @@ export const router = createBrowserRouter([
     element: <MainLayout />,
     children: [
       { index: true, element: <LandingPage /> },
-    //   { path: 'login', element: <LoginPage /> },
-    //   { path: 'proyectos', element: <ProjectsPage /> },
-    //   { path: 'proyectos/:projectId', element: <ProjectDetailPage /> },
+      { path: 'elegir-rol', element: <ElegirRol /> },
+      {path: 'registrarse/colaborador',element: <RegistrarseColaborador />},
       { path: '*', element: <NotFoundPage /> },
     ],
   },

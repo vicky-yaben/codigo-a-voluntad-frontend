@@ -1,6 +1,7 @@
 import Sidebar from './Sidebar'
-import { Link } from 'react-router'
+//import { Link } from 'react-router'
 import './AppHeader.css'
+import { Link, useLocation } from 'react-router';
 
 const logoUrl = 'https://cdn.discordapp.com/attachments/1488965558933393602/1568637637164535950/logo-codigo-a-voluntad.png?ex=6af08b24&is=6aef39a4&hm=a8e20335afa537b35951afea54c35a7e77ef492eef596ae5815fa04abec873a4&'
 
@@ -15,8 +16,10 @@ const Brand = () => {
     </Link>
   )
 }
-
 export default function AppHeader({ role = 'guest', items }) {
+  const { pathname } = useLocation();
+  const mostrarLogin = role === 'guest' && pathname !== '/elegir-rol';
+
   return (
     <header className="app-header">
       <div className="app-header__inner">
@@ -24,10 +27,13 @@ export default function AppHeader({ role = 'guest', items }) {
           <Sidebar role={role} items={items} brand={<Brand />} />
           <Brand />
         </div>
-        {role === 'guest' && <Link className="app-header__login" to="/login">
-          Iniciar sesión
-        </Link>}
+
+        {mostrarLogin && (
+          <Link className="app-header__login" to="/login">
+            Iniciar sesión
+          </Link>
+        )}
       </div>
     </header>
-  )
+  );
 }

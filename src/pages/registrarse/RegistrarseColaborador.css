@@ -1,0 +1,272 @@
+.registro-colaborador {
+    flex: 1;
+    width: 100%;
+    padding: 40px 24px;
+    background: #f7f6fc;
+    color: #242044;
+    text-align: left;
+}
+
+.registro-colaborador,
+.registro-colaborador * {
+    box-sizing: border-box;
+}
+
+.registro-colaborador__contenido {
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* Título y paso actual */
+.registro-colaborador h1 {
+    margin: 0 0 8px;
+    color: #242044;
+    font-size: clamp(26px, 3vw, 36px);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.registro-colaborador__paso {
+    margin: 0 0 28px;
+    color: #77738f;
+    font-size: 15px;
+}
+
+/* Tarjeta del formulario */
+.registro-colaborador__formulario {
+    padding: 32px;
+    border: 1px solid #e7e3f3;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgb(36 32 68 / 6%);
+}
+
+.registro-colaborador__aviso {
+    margin: 0 0 24px;
+    color: #77738f;
+    font-size: 13px;
+}
+
+/* Distribución de campos */
+.registro-colaborador__campos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.registro-colaborador__campo {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 8px;
+}
+
+.registro-colaborador__campo--completo {
+    grid-column: 1 / -1;
+}
+
+.registro-colaborador__campo label {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Campos de texto */
+.registro-colaborador__campo input:not([type="checkbox"]),
+.registro-colaborador__campo textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid #d9d4e8;
+    border-radius: 8px;
+    background: #fff;
+    color: #242044;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.registro-colaborador__campo textarea {
+    resize: vertical;
+}
+
+.registro-colaborador__campo input:not([type="checkbox"]):focus-visible,
+.registro-colaborador__campo textarea:focus-visible {
+    outline: 2px solid #7800df;
+    outline-offset: 2px;
+}
+
+.registro-colaborador__campo input[aria-invalid="true"] {
+    border-color: #b42318;
+}
+
+/* Ayudas y errores */
+.registro-colaborador__campo p {
+    margin: 0;
+    color: #77738f;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.registro-colaborador__campo .registro-colaborador__error {
+    color: #b42318;
+}
+
+
+
+.registro-colaborador__pronombres legend {
+    padding: 0;
+    font-size: 14px;
+    font-weight: 500;
+}
+#pronombres-etiqueta {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.pronombres-desplegable {
+    position: relative;
+    width: 100%;
+}
+
+.pronombres-desplegable summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid #d9d4e8;
+    border-radius: 8px;
+    background: #fff;
+    color: #242044;
+    font-size: 16px;
+    line-height: 1.5;
+    list-style: none;
+    cursor: pointer;
+}
+
+.pronombres-desplegable summary::-webkit-details-marker {
+    display: none;
+}
+
+.pronombres-desplegable summary::after {
+    content: '▾';
+    flex-shrink: 0;
+    color: #7800df;
+}
+
+.pronombres-desplegable[open] summary::after {
+    content: '▴';
+}
+
+.pronombres-desplegable__opciones {
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #d9d4e8;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgb(36 32 68 / 12%);
+}
+
+.pronombres-desplegable__opciones legend {
+    padding: 0 4px;
+    background: #fff;
+    font-size: 13px;
+}
+
+.pronombres-desplegable__opcion {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 4px 8px;
+    cursor: pointer;
+}
+
+.pronombres-desplegable__opcion input[type="checkbox"] {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7800df;
+}
+
+.pronombres-desplegable summary:focus-visible,
+.pronombres-desplegable__opcion input:focus-visible {
+    outline: 2px solid #7800df;
+    outline-offset: 3px;
+}
+
+/* Botones */
+.registro-colaborador__formulario button {
+    width: 100%;
+    max-width: 260px;
+    min-height: 48px;
+    margin-top: 32px;
+    padding: 12px 20px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: #7800df;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+@media (hover: hover) {
+    .registro-colaborador__formulario button:hover {
+        background: #6800c5;
+    }
+}
+
+.registro-colaborador__formulario button:active {
+    background: #5800aa;
+}
+
+.registro-colaborador__formulario button:focus-visible {
+    outline: 3px solid #b87aff;
+    outline-offset: 4px;
+}
+
+/* Celulares */
+@media (max-width: 600px) {
+    .registro-colaborador {
+        padding: 28px 16px;
+    }
+
+    .registro-colaborador__formulario {
+        padding: 24px 20px;
+    }
+
+    .registro-colaborador__campos {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .registro-colaborador__formulario button {
+        max-width: none;
+    }
+}
+
+.registro-colaborador__campos {
+    align-items: start;
+}
+
+.registro-colaborador__campo > label,
+#pronombres-etiqueta {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+}
