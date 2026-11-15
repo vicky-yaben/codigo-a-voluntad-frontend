@@ -1,8 +1,15 @@
 import React from 'react';
 import { CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
 import './Login.css';
+import { useNavigate } from 'react-router';
 
 const Login = () => {
+  const navigate = useNavigate();
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    navigate('/inicio');
+  };
+
   return (
     <div className="login-page-container">
       {/* Contenido principal de la página de inicio de sesión */}
@@ -21,7 +28,7 @@ const Login = () => {
           <section className="card login-card" aria-labelledby="login-title">
             <h2 id="login-title" className="sr-only">Formulario de Inicio de Sesión</h2>
             
-            <form action="/login" method="POST" noValidate>
+            <form onSubmit={handleSubmit} noValidate>
               <div className="form-grid">
                 
                 {/* Campo de usuario o email */}

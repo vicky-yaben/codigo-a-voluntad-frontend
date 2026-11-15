@@ -29,7 +29,7 @@ export default function AppHeader({ role = 'guest', items }) {
         {/* {role === 'guest' && <Link className="app-header__login" to="/login">
           Iniciar sesión
         </Link>} */}
-        {role === 'guest' && pathname !== '/login' && (<Link className="app-header__login" to="/login">
+        {role === 'guest' && pathname === '/' && (<Link className="app-header__login" to="/login">
             Iniciar sesión
           </Link>)}
       </div>
