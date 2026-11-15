@@ -1,7 +1,23 @@
-import './RegistrarseColaborador.css';
 import { useEffect, useRef, useState } from 'react';
+import './RegistrarseColaborador.css';
+
+const OPCIONES_PRONOMBRES = [
+    { value: 'ella/ellas', label: 'Ella / ellas' },
+    { value: 'el/ellos', label: 'Él / ellos' },
+    { value: 'elle/elles', label: 'Elle / elles' }
+];
+
+const TITULOS = [
+    'Empecemos por vos',
+    'Tus habilidades',
+    'Cómo contactarte'
+];
+
+const NOMBRES_PASOS = ['Identidad', 'Habilidades', 'Contacto'];
 
 export default function RegistrarseColaborador() {
+    const [paso, setPaso] = useState(1);
+
     const [identidad, setIdentidad] = useState({
         usuario: '',
         nombre: '',
@@ -11,18 +27,98 @@ export default function RegistrarseColaborador() {
         descripcion: ''
     });
 
-    const [identidadCompleta, setIdentidadCompleta] = useState(false);
-    const [error, setError] = useState('');
+    const [errorIdentidad, setErrorIdentidad] = useState('');
+
+    const [habilidadesDisponibles, setHabilidadesDisponibles] = useState([]);
+    const [habilidadesSeleccionadas, setHabilidadesSeleccionadas] = useState([]);
+    const [busquedaHabilidad, setBusquedaHabilidad] = useState('');
+    const [cargandoHabilidades, setCargandoHabilidades] = useState(true);
+    const [errorHabilidades, setErrorHabilidades] = useState('');
+    const [intentoCarga, setIntentoCarga] = useState(0);
+
+    const [mediosContacto, setMediosContacto] = useState([
+        {
+            id: 0,
+            tipoMedioContacto: 'Email',
+            valor: '',
+            confirmado: false
+        }
+    ]);
+
+    const [errorContacto, setErrorContacto] = useState('');
+    const [enviarNotificaciones, setEnviarNotificaciones] = useState(false);
 
     const usuarioRef = useRef(null);
+    const buscadorHabilidadesRef = useRef(null);
+    const tituloRef = useRef(null);
+    const siguienteContactoId = useRef(1);
 
+    // Ubica el foco al entrar a cada paso.
     useEffect(() => {
-        if (!identidadCompleta) {
+        if (paso === 1) {
             usuarioRef.current?.focus();
+        } else if (paso === 2) {
+            buscadorHabilidadesRef.current?.focus();
+        } else {
+            tituloRef.current?.focus();
         }
-    }, [identidadCompleta]);
+    }, [paso]);
 
+    // Obtiene las habilidades del backend.
+    useEffect(() => {
+        const controller = new AbortController();
 
+        async function cargarHabilidades() {
+            setCargandoHabilidades(true);
+            setErrorHabilidades('');
+
+            try {
+                const baseUrl = (
+                    import.meta.env.VITE_API_BASE_URL ||
+                    'http://localhost:3000'
+                ).replace(/\/$/, '');
+
+                const respuesta = await fetch(`${baseUrl}/habilidades`, {
+                    signal: controller.signal
+                });
+
+                if (!respuesta.ok) {
+                    throw new Error('No se pudieron cargar las habilidades.');
+                }
+
+                const habilidades = await respuesta.json();
+
+                if (
+                    !Array.isArray(habilidades) ||
+                    habilidades.some(habilidad =>
+                        !habilidad ||
+                        typeof habilidad.codigoHabilidad !== 'string' ||
+                        typeof habilidad.titulo !== 'string'
+                    )
+                ) {
+                    throw new Error('El catálogo recibido no es válido.');
+                }
+
+                if (!controller.signal.aborted) {
+                    setHabilidadesDisponibles(habilidades);
+                }
+            } catch {
+                if (!controller.signal.aborted) {
+                    setErrorHabilidades(
+                        'No pudimos cargar las habilidades. Probá nuevamente.'
+                    );
+                }
+            } finally {
+                if (!controller.signal.aborted) {
+                    setCargandoHabilidades(false);
+                }
+            }
+        }
+
+        cargarHabilidades();
+
+        return () => controller.abort();
+    }, [intentoCarga]);
 
     function actualizarCampo(event) {
         const { name, value } = event.target;
@@ -33,21 +129,9 @@ export default function RegistrarseColaborador() {
         }));
 
         if (name === 'usuario') {
-            setError('');
+            setErrorIdentidad('');
         }
     }
-
-    function continuar(event) {
-        event.preventDefault();
-
-        if (!identidad.usuario.trim()) {
-            setError('Ingresá un usuario o nombre de fantasía.');
-            return;
-        }
-
-        setIdentidadCompleta(true);
-    }
-
 
     function actualizarPronombres(event) {
         const { value, checked } = event.target;
@@ -60,40 +144,147 @@ export default function RegistrarseColaborador() {
         }));
     }
 
+    function continuarIdentidad(event) {
+        event.preventDefault();
+
+        if (!identidad.usuario.trim()) {
+            setErrorIdentidad('Ingresá un usuario o nombre de fantasía.');
+            usuarioRef.current?.focus();
+            return;
+        }
+
+        setErrorIdentidad('');
+        setPaso(2);
+    }
+
+    function actualizarHabilidad(event) {
+        const { value, checked } = event.target;
+
+        setHabilidadesSeleccionadas(actuales =>
+            checked
+                ? [...actuales, value]
+                : actuales.filter(codigo => codigo !== value)
+        );
+    }
+
+    function continuarHabilidades(event) {
+        event.preventDefault();
+        setPaso(3);
+    }
+
+    function confirmarMedioContacto(id, event) {
+        const medio = mediosContacto.find(contacto => contacto.id === id);
+
+        if (!medio || medio.confirmado) return;
+
+        const input = event.currentTarget
+            .closest('fieldset')
+            .querySelector('input');
+
+        if (!medio.valor.trim()) {
+            setErrorContacto('Completá el contacto antes de agregarlo.');
+            input?.focus();
+            return;
+        }
+
+        if (!input.reportValidity()) return;
+
+        const nuevoId = siguienteContactoId.current++;
+
+        setMediosContacto(actuales => [
+            ...actuales.map(contacto =>
+                contacto.id === id
+                    ? {
+                        ...contacto,
+                        valor: contacto.valor.trim(),
+                        confirmado: true
+                    }
+                    : contacto
+            ),
+            {
+                id: nuevoId,
+                tipoMedioContacto: 'Email',
+                valor: '',
+                confirmado: false
+            }
+        ]);
+
+        setErrorContacto('');
+    }
+
+    function actualizarMedioContacto(id, campo, valor) {
+        setMediosContacto(actuales =>
+            actuales.map(medio =>
+                medio.id === id && !medio.confirmado
+                    ? { ...medio, [campo]: valor }
+                    : medio
+            )
+        );
+
+        setErrorContacto('');
+    }
+
+    function quitarMedioContacto(id) {
+            setMediosContacto(actuales =>
+                actuales.filter(medio => medio.id !== id)
+            );
+
+        setErrorContacto('');
+    }
+
+    function quitarMedioContacto(id) {
+        setMediosContacto(actuales =>
+            actuales.filter(medio => medio.id !== id)
+        );
+    }
+
+    const habilidadesFiltradas = habilidadesDisponibles.filter(habilidad =>
+        habilidad.titulo.toLocaleLowerCase('es').includes(
+            busquedaHabilidad.trim().toLocaleLowerCase('es')
+        )
+    );
+
+    const hayContactosPendientes = mediosContacto.some(
+        medio => !medio.confirmado && medio.valor.trim() !== ''
+    );
+
+    const hayContactoConfirmado = mediosContacto.some(
+        medio => medio.confirmado
+    );
+
+    function agregarMedioContacto() {
+    const id = siguienteContactoId.current++;
+
+    setMediosContacto(actuales => [
+        ...actuales,
+        {
+            id,
+            tipoMedioContacto: 'Email',
+            valor: '',
+            confirmado: false
+        }
+    ]);
+
+    setErrorContacto('');
+}
+
+
     return (
         <main className="registro-colaborador">
             <div className="registro-colaborador__contenido">
-                <h1>
-                    {identidadCompleta
-                        ? 'Tus habilidades'
-                        : 'Empecemos por vos'}
+                <h1 ref={tituloRef} tabIndex={-1}>
+                    {TITULOS[paso - 1]}
                 </h1>
 
                 <p className="registro-colaborador__paso">
-                    {identidadCompleta
-                        ? 'Paso 2 de 3 · Habilidades'
-                        : 'Paso 1 de 3 · Identidad'}
+                    Paso {paso} de 3 · {NOMBRES_PASOS[paso - 1]}
                 </p>
 
-                {identidadCompleta ? (
-                    <section
-                        className="registro-colaborador__formulario"
-                        aria-label="Habilidades"
-                    >
-                        <p>Acá vamos a incorporar la selección de habilidades.</p>
-
-                        <button
-                            type="button"
-                            onClick={() => setIdentidadCompleta(false)}
-                        >
-                            Volver a identidad
-                        </button>
-                    </section>
-                ) : (
+                {/* PASO 1: IDENTIDAD */}
+                {paso === 1 && (
                     <form
                         className="registro-colaborador__formulario"
-                        onSubmit={continuar}
-                  
+                        onSubmit={continuarIdentidad}
                     >
                         <p className="registro-colaborador__aviso">
                             Los campos con * son obligatorios.
@@ -114,11 +305,11 @@ export default function RegistrarseColaborador() {
                                     value={identidad.usuario}
                                     onChange={actualizarCampo}
                                     aria-describedby={
-                                        error
+                                        errorIdentidad
                                             ? 'usuario-ayuda usuario-error'
                                             : 'usuario-ayuda'
                                     }
-                                    aria-invalid={Boolean(error)}
+                                    aria-invalid={Boolean(errorIdentidad)}
                                     required
                                 />
 
@@ -127,13 +318,13 @@ export default function RegistrarseColaborador() {
                                     tu nombre real para participar.
                                 </p>
 
-                                {error && (
+                                {errorIdentidad && (
                                     <p
                                         id="usuario-error"
                                         className="registro-colaborador__error"
                                         role="alert"
                                     >
-                                        {error}
+                                        {errorIdentidad}
                                     </p>
                                 )}
                             </div>
@@ -142,6 +333,7 @@ export default function RegistrarseColaborador() {
                                 <label htmlFor="nombre">
                                     Nombre (opcional)
                                 </label>
+
                                 <input
                                     id="nombre"
                                     name="nombre"
@@ -156,6 +348,7 @@ export default function RegistrarseColaborador() {
                                 <label htmlFor="apellido">
                                     Apellido (opcional)
                                 </label>
+
                                 <input
                                     id="apellido"
                                     name="apellido"
@@ -170,6 +363,7 @@ export default function RegistrarseColaborador() {
                                 <label htmlFor="usuarioGit">
                                     Usuario de GitHub o GitLab (opcional)
                                 </label>
+
                                 <input
                                     id="usuarioGit"
                                     name="usuarioGit"
@@ -197,13 +391,11 @@ export default function RegistrarseColaborador() {
                                     </summary>
 
                                     <fieldset className="pronombres-desplegable__opciones">
-                                        <legend>Elegí uno o más pronombres</legend>
+                                        <legend>
+                                            Elegí uno o más pronombres
+                                        </legend>
 
-                                        {[
-                                            { value: 'ella/ellas', label: 'Ella / ellas' },
-                                            { value: 'el/ellos', label: 'Él / ellos' },
-                                            { value: 'elle/elles', label: 'Elle / elles' }
-                                        ].map(opcion => (
+                                        {OPCIONES_PRONOMBRES.map(opcion => (
                                             <label
                                                 className="pronombres-desplegable__opcion"
                                                 key={opcion.value}
@@ -212,9 +404,12 @@ export default function RegistrarseColaborador() {
                                                     type="checkbox"
                                                     name="pronombres"
                                                     value={opcion.value}
-                                                    checked={identidad.pronombres.includes(opcion.value)}
+                                                    checked={identidad.pronombres.includes(
+                                                        opcion.value
+                                                    )}
                                                     onChange={actualizarPronombres}
                                                 />
+
                                                 {opcion.label}
                                             </label>
                                         ))}
@@ -226,6 +421,7 @@ export default function RegistrarseColaborador() {
                                 <label htmlFor="descripcion">
                                     Breve presentación (opcional)
                                 </label>
+
                                 <textarea
                                     id="descripcion"
                                     name="descripcion"
@@ -236,9 +432,280 @@ export default function RegistrarseColaborador() {
                             </div>
                         </div>
 
-                        <button type="submit">
-                            Continuar
-                        </button>
+                        <div className="registro-colaborador__acciones registro-colaborador__acciones--solo">
+                            <button type="submit">
+                                Continuar
+                            </button>
+                        </div>
+                    </form>
+                )}
+
+                {/* PASO 2: HABILIDADES */}
+                {paso === 2 && (
+                    <form
+                        className="registro-colaborador__formulario"
+                        onSubmit={continuarHabilidades}
+                    >
+                        <div className="registro-colaborador__campo">
+                            <label htmlFor="buscar-habilidad">
+                                Buscar habilidades
+                            </label>
+
+                            <input
+                                ref={buscadorHabilidadesRef}
+                                id="buscar-habilidad"
+                                type="search"
+                                placeholder="Ej.: React, Java, testing…"
+                                value={busquedaHabilidad}
+                                onChange={event =>
+                                    setBusquedaHabilidad(event.target.value)
+                                }
+                            />
+                        </div>
+
+                        <p
+                            className="habilidades-registro__contador"
+                            role="status"
+                        >
+                            Habilidades seleccionadas: {
+                                habilidadesSeleccionadas.length
+                            }
+                        </p>
+
+                        {cargandoHabilidades ? (
+                            <p role="status">
+                                Cargando habilidades…
+                            </p>
+                        ) : errorHabilidades ? (
+                            <>
+                                <p role="alert">
+                                    {errorHabilidades}
+                                </p>
+
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setIntentoCarga(actual => actual + 1)
+                                    }
+                                >
+                                    Reintentar
+                                </button>
+                            </>
+                        ) : habilidadesDisponibles.length === 0 ? (
+                            <p>
+                                Todavía no hay habilidades disponibles.
+                            </p>
+                        ) : (
+                            <fieldset className="habilidades-registro__lista">
+                                <legend>
+                                    Seleccioná las habilidades que querés aportar
+                                </legend>
+
+                                {habilidadesFiltradas.length === 0 && (
+                                    <p role="status">
+                                        No encontramos habilidades con esa búsqueda.
+                                    </p>
+                                )}
+
+                                {habilidadesFiltradas.map(habilidad => (
+                                    <label
+                                        className="habilidades-registro__opcion"
+                                        key={habilidad.codigoHabilidad}
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            name="habilidades"
+                                            value={habilidad.codigoHabilidad}
+                                            checked={habilidadesSeleccionadas.includes(
+                                                habilidad.codigoHabilidad
+                                            )}
+                                            onChange={actualizarHabilidad}
+                                        />
+
+                                        <span>
+                                            {habilidad.titulo}
+                                        </span>
+                                    </label>
+                                ))}
+                            </fieldset>
+                        )}
+
+                        <div className="registro-colaborador__acciones">
+                            <button
+                                type="button"
+                                onClick={() => setPaso(1)}
+                            >
+                                Atrás
+                            </button>
+
+                            <button
+                                type="submit"
+                                disabled={
+                                    cargandoHabilidades ||
+                                    Boolean(errorHabilidades)
+                                }
+                            >
+                                Continuar
+                            </button>
+                        </div>
+                    </form>
+                )}
+
+                {/* PASO 3: CONTACTO */}
+                {paso === 3 && (
+                    <form
+                        className="registro-colaborador__formulario"
+                        onSubmit={event => event.preventDefault()}
+                    >
+                        <p className="registro-colaborador__aviso">
+                            Podés registrarte sin agregar medios de contacto.
+                            Completá un contacto y presioná Agregar para confirmarlo.
+                            Estos datos no son públicos: el colectivo podrá consultarlos
+                            cuando acepte tu postulación.
+                        </p>
+
+                        {mediosContacto.map((medio, indice) => (
+                            <fieldset
+                                className="registro-colaborador__medio"
+                                key={medio.id}
+                            >
+                                <legend>
+                                    Medio de contacto {indice + 1}
+                                    {medio.confirmado ? ' · Agregado' : ''}
+                                </legend>
+
+                                <div className="registro-colaborador__campos">
+                                    <div className="registro-colaborador__campo">
+                                        <label htmlFor={`tipo-${medio.id}`}>
+                                            Tipo de contacto
+                                        </label>
+
+                                        <select
+                                            id={`tipo-${medio.id}`}
+                                            value={medio.tipoMedioContacto}
+                                            disabled={medio.confirmado}
+                                            onChange={event =>
+                                                actualizarMedioContacto(
+                                                    medio.id,
+                                                    'tipoMedioContacto',
+                                                    event.target.value
+                                                )
+                                            }
+                                        >
+                                            <option value="Email">Email</option>
+                                            <option value="WhatsApp">WhatsApp</option>
+                                            <option value="SMS">SMS</option>
+                                        </select>
+                                    </div>
+
+                                    <div className="registro-colaborador__campo">
+                                        <label htmlFor={`valor-${medio.id}`}>
+                                            {medio.tipoMedioContacto === 'Email'
+                                                ? 'Correo electrónico'
+                                                : 'Número con código de país'}
+                                        </label>
+
+                                        <input
+                                            id={`valor-${medio.id}`}
+                                            type={
+                                                medio.tipoMedioContacto === 'Email'
+                                                    ? 'email'
+                                                    : 'tel'
+                                            }
+                                            autoComplete={
+                                                medio.tipoMedioContacto === 'Email'
+                                                    ? 'email'
+                                                    : 'tel'
+                                            }
+                                            value={medio.valor}
+                                            readOnly={medio.confirmado}
+                                            onChange={event =>
+                                                actualizarMedioContacto(
+                                                    medio.id,
+                                                    'valor',
+                                                    event.target.value
+                                                )
+                                            }
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="registro-colaborador__acciones">
+                                    <button
+                                        type="button"
+                                        className="contacto-cancelar"
+                                        onClick={() => quitarMedioContacto(medio.id)}
+                                    >
+                                        {medio.confirmado ? 'Eliminar' : 'Cancelar'}
+                                    </button>
+
+                                    {!medio.confirmado && (
+                                        <button
+                                            type="button"
+                                            onClick={event =>
+                                                confirmarMedioContacto(medio.id, event)
+                                            }
+                                        >
+                                            Agregar
+                                        </button>
+                                    )}
+                                </div>
+                            </fieldset>
+                        ))}
+
+                        {errorContacto && (
+                            <p role="alert">{errorContacto}</p>
+                        )}
+                        {mediosContacto.length === 0 && (
+                            <button
+                                type="button"
+                                className="contacto-agregar"
+                                onClick={agregarMedioContacto}
+                            >
+                                Agregar medio de contacto
+                            </button>
+                        )}
+
+                        <div className="registro-colaborador__notificaciones">
+                            <label className="notificaciones-switch">
+                                <input
+                                    type="checkbox"
+                                    role="switch"
+                                    checked={enviarNotificaciones}
+                                    onChange={event =>
+                                        setEnviarNotificaciones(event.target.checked)
+                                    }
+                                />
+
+                                <span
+                                    className="notificaciones-switch__control"
+                                    aria-hidden="true"
+                                />
+
+                                <span>
+                                    Quiero recibir mensajes internos sobre proyectos
+                                    relacionados con mis habilidades.
+                                </span>
+                            </label>
+                        </div>
+                        {hayContactosPendientes && (
+                            <p role="status">
+                                Confirmá el contacto con Agregar o descartalo con Cancelar.
+                            </p>
+                        )}
+
+                        <div className="registro-colaborador__acciones">
+                            <button type="button" onClick={() => setPaso(2)}>
+                                Atrás
+                            </button>
+
+                            <button
+                                type="submit"
+                                disabled={hayContactosPendientes}
+                            >
+                                Crear cuenta
+                            </button>
+                        </div>
                     </form>
                 )}
             </div>

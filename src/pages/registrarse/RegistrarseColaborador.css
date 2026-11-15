@@ -44,8 +44,9 @@
 
 .registro-colaborador__aviso {
     margin: 0 0 24px;
-    color: #77738f;
-    font-size: 13px;
+    color: #494158;
+    font-size: 16px;
+    line-height: 1.7;
 }
 
 /* Distribución de campos */
@@ -269,4 +270,272 @@
     font-size: 14px;
     font-weight: 500;
     line-height: 1.5;
+}
+
+.habilidades-registro__contador {
+    margin: 20px 0;
+    color: #59516d;
+    font-size: 14px;
+}
+
+.habilidades-registro__lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.habilidades-registro__lista legend {
+    margin-bottom: 16px;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.habilidades-registro__opcion {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 12px;
+    border: 1px solid #d9d4e8;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.habilidades-registro__opcion:has(input:checked) {
+    border-color: #7800df;
+    background: #f6efff;
+}
+
+.habilidades-registro__opcion input {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7800df;
+}
+
+.habilidades-registro__opcion:focus-within {
+    outline: 2px solid #7800df;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    .habilidades-registro__lista {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Botones de navegación */
+.registro-colaborador__acciones {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 32px;
+}
+
+.registro-colaborador__acciones button {
+    margin-top: 0;
+    flex: 1;
+}
+
+.registro-colaborador__acciones button:first-child:not(:last-child) {
+    background: #fff;
+    color: #7800df;
+    border-color: #7800df;
+}
+
+/* Cada medio de contacto */
+.registro-colaborador__medio {
+    min-width: 0;
+    margin: 0 0 24px;
+    padding: 20px;
+    border: 1px solid #d9d4e8;
+    border-radius: 12px;
+}
+
+.registro-colaborador__medio legend {
+    padding: 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Desplegable del tipo de contacto */
+.registro-colaborador__campo select {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid #d9d4e8;
+    border-radius: 8px;
+    background: #fff;
+    color: #242044;
+    font-family: inherit;
+    font-size: 16px;
+}
+
+.registro-colaborador__campo select:focus-visible {
+    outline: 2px solid #7800df;
+    outline-offset: 2px;
+}
+
+/* Opción de recibir mensajes */
+.registro-colaborador__formulario > p > label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 24px;
+    padding: 12px 0;
+    font-size: 14px;
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+.registro-colaborador__formulario > p > label input {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    accent-color: #7800df;
+}
+
+.registro-colaborador__formulario > p > label input:focus-visible {
+    outline: 2px solid #7800df;
+    outline-offset: 3px;
+}
+
+/* Botones deshabilitados */
+.registro-colaborador__formulario button:disabled {
+    background: #e7e3f3;
+    color: #625a75;
+    border-color: #e7e3f3;
+    cursor: not-allowed;
+}
+
+/* Celulares */
+@media (max-width: 600px) {
+    .registro-colaborador__acciones {
+        flex-direction: column;
+    }
+
+    .registro-colaborador__medio {
+        padding: 16px;
+    }
+}
+
+/* Continuar a la derecha cuando es el único botón */
+.registro-colaborador__acciones--solo {
+    justify-content: flex-end;
+}
+
+.registro-colaborador__acciones--solo button {
+    flex: 0 1 260px;
+}
+
+/* Mantener Atrás y Continuar lado a lado también en celular */
+@media (max-width: 600px) {
+    .registro-colaborador__acciones {
+        flex-direction: row;
+    }
+}
+
+.registro-colaborador__acciones .contacto-cancelar {
+    background: #fff;
+    color: #7800df;
+    border-color: #7800df;
+}
+
+.registro-colaborador__medio input[readonly],
+.registro-colaborador__medio select:disabled {
+    background: #f3f0f8;
+    color: #59516d;
+}
+
+.registro-colaborador__medio .registro-colaborador__acciones button {
+    flex: 0 1 140px;
+    max-width: 140px;
+    min-height: 44px;
+    padding: 8px 16px;
+    font-size: 13px;
+}
+.registro-colaborador__notificaciones {
+    margin-top: 28px;
+}
+
+.notificaciones-switch {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    min-height: 48px;
+    padding: 8px 0;
+    color: #242044;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+/* Oculto visualmente, pero accesible con teclado */
+.notificaciones-switch > input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.notificaciones-switch__control {
+    position: relative;
+    flex-shrink: 0;
+    width: 48px;
+    height: 28px;
+    border: 1px solid #77738f;
+    border-radius: 999px;
+    background: #77738f;
+    margin-top: 2px;
+}
+
+.notificaciones-switch__control::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.2s;
+}
+
+.notificaciones-switch > input:checked
++ .notificaciones-switch__control {
+    border-color: #7800df;
+    background: #7800df;
+}
+
+.notificaciones-switch > input:checked
++ .notificaciones-switch__control::before {
+    transform: translateX(20px);
+}
+
+.notificaciones-switch > input:focus-visible
++ .notificaciones-switch__control {
+    outline: 3px solid #7800df;
+    outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notificaciones-switch__control::before {
+        transition: none;
+    }
 }

@@ -35,7 +35,10 @@ export default function ElegirRol() {
                         colaboradores.
                     </p>
 
-                    <button type="button">
+                    <button
+                        type="button"
+                        onClick={() => navigate('/registrarse/colectivo')}
+                    >
                         Elegir este espacio
                     </button>
                 </article>
