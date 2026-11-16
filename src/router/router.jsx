@@ -14,6 +14,7 @@ import RegistrarseColaborador from '../pages/registrarse/RegistrarseColaborador'
 import RegistrarseColectivo from '../pages/registrarse/RegistrarseColectivo';
 import EditarPerfilColaborador from '../pages/editarPerfiles/EditarPerfilColaborador';
 import EditarPerfilColectivo from '../pages/editarPerfiles/EditarPerfilColectivo';
+import LogrosProyecto from '../pages/logros/LogrosProyecto';
 
 export const router = createBrowserRouter([
   {
@@ -28,6 +29,7 @@ export const router = createBrowserRouter([
       { path: 'filtrar-proyectos', element: <FiltrosBusqueda /> },
       { path: 'mis-postulaciones', element: <PostulacionesEnviadas /> },
       { path: 'notificaciones', element: <Notificaciones /> },
+      { path: 'proyectos/:projectId/logros', element: <LogrosProyecto /> },
       // { path: 'proyectos/:projectId', element: <ProjectDetailPage /> },
       { path: 'elegir-rol', element: <ElegirRol /> },
       {path: 'registrarse/colaborador', element: <RegistrarseColaborador />},

@@ -2,7 +2,8 @@ import { developmentRoles, useSession } from '../../context/SessionContext'
 import Select from '../ui/Select'
 
 export default function DevelopmentRoleSelector() {
-  const { role, setDevelopmentRole } = useSession()
+  const { role, user, setDevelopmentRole } = useSession()
+  if (user) return null
 
   return (
     <div className="development-role-selector">
