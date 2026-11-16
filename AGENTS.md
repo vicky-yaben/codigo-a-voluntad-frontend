@@ -1,0 +1,120 @@
+# Acuerdos de trabajo para agentes
+
+Leer este archivo antes de implementar funcionalidades, pantallas, correcciones o cambios de arquitectura. Estas reglas son compartidas por el equipo y forman parte del repositorio.
+
+El objetivo es mantener código limpio, directo, robusto y consistente con lo existente. Resolver el pedido concreto sin agregar funcionalidades, dependencias o abstracciones que no necesita.
+
+Los dos procedimientos al final funcionan como skills documentadas: se siguen según la tarea, sin instalar skills, plugins ni herramientas adicionales.
+
+## 1. Antes de modificar
+
+- Revisar el estado de Git y los archivos relacionados con el pedido. Conservar los cambios existentes de otras personas.
+- Buscar componentes, utilidades, estilos y soluciones similares antes de crear otros.
+- Leer la implementación real: no asumir que un ejemplo antiguo, un comentario o una pantalla incompleta representa el comportamiento acordado.
+- Mantener el cambio dentro del alcance solicitado. Si falta una decisión de producto o un contrato necesario, señalar el punto concreto; no inventarlo.
+- Resolver decisiones rutinarias siguiendo los patrones existentes. No detener el trabajo para pedir confirmación sobre cada detalle de implementación.
+
+## 2. Arquitectura y responsabilidades
+
+El proyecto usa React con JavaScript/JSX, Vite, React Router y CSS. Mantener este stack salvo que el pedido requiera cambiarlo.
+
+| Ubicación | Responsabilidad |
+| --- | --- |
+| `src/router/router.jsx` | Definición central de rutas y asociación con pantallas. |
+| `src/layouts/` | Estructura compartida de las páginas. |
+| `src/pages/` | Composición de pantallas y lógica específica de cada flujo. |
+| `src/components/ui/` | Controles de interfaz reutilizables. |
+| `src/components/navigation/` | Header, menú, barra superior y configuración de navegación. |
+| `src/index.css` | Variables globales, estilos generales y clases utilitarias. |
+| `src/components/ui/ui.css` | Apariencia y estados de los controles base. |
+| `src/styles/shared.css` | Estilos compartidos entre pantallas. |
+
+- Mantener los componentes base independientes de endpoints, roles y reglas de negocio de una pantalla.
+- Extraer un componente cuando exista una responsabilidad clara o repetición real. Evitar tanto copiar bloques completos como crear abstracciones para un único detalle trivial.
+- Extraer lógica compartida cuando haga falta; no crear capas de servicios, hooks, contextos o carpetas vacías anticipando necesidades futuras.
+- Conservar el comportamiento existente durante una refactorización, salvo los cambios solicitados explícitamente.
+
+## 3. Ruteo y navegación
+
+- Definir las rutas únicamente en `src/router/router.jsx`. No crear routers adicionales dentro de pantallas o componentes.
+- Mantener la estructura del router y las rutas existentes salvo que el pedido implique modificarlas.
+- Usar `kebab-case` para nuevas URLs, por ejemplo `/inicio-colaborador`.
+- Usar `Link` o `NavLink` para navegación declarativa. Usar `useNavigate` cuando la navegación dependa de una acción o del resultado de un flujo.
+- Para un enlace con apariencia de botón, reutilizar `Button` con la prop `to`.
+- Evitar enlaces internos con `<a href>`, recargas de página o navegación mediante `window.location`.
+- Al agregar o renombrar una ruta, actualizar sus enlaces, redirecciones y la configuración de navegación afectada. Verificar accesos directos y navegación desde otras pantallas.
+- No inventar destinos ni añadir rutas vacías para disimular una funcionalidad pendiente. Si el destino no existe, explicitar la limitación y resolverla según el alcance del pedido.
+- Mantener las opciones del menú y la detección temporal de rol en `src/components/navigation/navigation.js`, sin repetir esa lógica en cada pantalla.
+
+## 4. Componentes y accesibilidad
+
+- Reutilizar `Button`, `Input`, `Select`, `Checkbox`, `Textarea` y `SearchBar` desde `src/components/ui/`. No volver a implementar estos controles con etiquetas sueltas en las pantallas.
+- Reutilizar `PageToolbar`, `AppHeader` y `Sidebar` cuando corresponda; no copiar su estructura para otra pantalla.
+- Si un control necesita una variante reutilizable, extender el componente base de forma pequeña y compatible. Los ajustes exclusivos de distribución pertenecen a la pantalla.
+- Usar botones para acciones y enlaces para navegación. Definir el tipo de los botones dentro de formularios para evitar envíos accidentales.
+- Conservar etiquetas asociadas a los campos, nombres accesibles para botones de iconos, foco visible y navegación con teclado. Un placeholder no reemplaza a una etiqueta.
+- Mantener los estados necesarios de carga, error, vacío, éxito y deshabilitado. Preservar los datos del formulario cuando falla una operación.
+- Usar `lucide-react` para iconos de interfaz, como los del menú y las acciones. Evitar dibujos CSS o emojis que dupliquen iconos ya disponibles.
+
+## 5. CSS y consistencia visual
+
+- Usar las variables de `src/index.css` para colores, fuentes, bordes, radios y demás valores comunes. Revisar si ya existe un token antes de agregar otro.
+- Reutilizar las clases compartidas, por ejemplo `panel`, `form-field`, `form-columns`, `form-actions`, `form-error`, `full-width` y `sr-only`, cuando correspondan.
+- Mantener la apariencia y los estados de los controles en `ui.css`; no redefinir el mismo botón o campo en cada CSS de pantalla.
+- Reservar el CSS específico para distribución, contenido o detalles propios de la pantalla. Evitar selectores globales de nombres genéricos que afecten otras páginas accidentalmente.
+- No agregar estilos inline ni usar `!important` para tapar problemas de cascada. Resolver la responsabilidad y especificidad de la regla.
+- Al unificar estilos, eliminar las reglas reemplazadas. Si un archivo queda vacío o sus pocas reglas pasan a estilos compartidos, eliminarlo junto con sus imports.
+- Comprobar escritorio y móvil cuando cambie la interfaz: sin desbordes horizontales, controles cortados ni pérdida de legibilidad.
+- Mantener los recursos visuales del proyecto en archivos estables; evitar nuevas dependencias de enlaces temporales para logos o imágenes permanentes.
+
+## 6. Código limpio y robustez
+
+- Usar nombres descriptivos. Para nuevos componentes y pantallas, usar `PascalCase` en el componente y su archivo JSX; mantener nombres consistentes para sus estilos.
+- Respetar las ubicaciones actuales y no renombrar masivamente archivos o carpetas ajenos al pedido para imponer una convención.
+- Calcular los valores derivados durante el render cuando sea suficiente; no duplicarlos en `useState`.
+- Usar `useEffect` para sincronización con sistemas externos o efectos necesarios, no para calcular valores derivados ni encadenar estados evitables.
+- Conservar los efectos necesarios de carga de datos, cancelación y manejo del foco. Simplificar lógica redundante sin eliminar protecciones que evitan errores reales.
+- Validar entradas y respuestas según el contrato y el caso de uso. Evitar validaciones repetidas, compatibilidades hipotéticas y comprobaciones defensivas sin una necesidad concreta.
+- Manejar los fallos de red y respuestas fallidas en las operaciones reales. No simular éxito ni ocultar errores para que una pantalla parezca funcionar.
+- Reutilizar la configuración de API disponible y respetar `VITE_API_BASE_URL`. Evitar nuevas copias de configuración o endpoints dispersos cuando se amplíe la integración.
+- No agregar dependencias salvo que sean necesarias para el pedido y no exista una solución razonable con el stack actual.
+- Eliminar imports y variables sin uso, `console.log`, código muerto y bloques de código comentado. Conservar comentarios que expliquen una decisión o restricción que no resulte evidente.
+
+## 7. Limitaciones actuales que deben respetarse
+
+- La autenticación y autorización completas están pendientes. La detección de rol por URL sirve para mostrar opciones de navegación; no protege rutas ni operaciones.
+- Las pantallas compartidas, como notificaciones o mis proyectos, no permiten identificar por sí solas el rol anterior. Revisar este comportamiento cuando una tarea las afecte; no introducir persistencia o una estrategia de autenticación nueva sin que forme parte del pedido.
+- Algunas pantallas tienen datos simulados y acciones pendientes; otras consumen el backend. Revisar cada caso y no confundir una maqueta con una integración terminada.
+- Hay enlaces cuyo destino todavía no está implementado. No asumir que una opción del menú equivale a una ruta funcional.
+- El router y los archivos fuente son la referencia del estado actual. Actualizar estas notas cuando se resuelvan las limitaciones.
+
+## 8. Procedimiento: implementar una pantalla
+
+Aplicar al crear una pantalla o ampliar sustancialmente una existente.
+
+1. Revisar la pantalla más parecida, el layout, las rutas y los componentes reutilizables. Identificar el flujo y los datos que necesita el pedido.
+2. Componer la pantalla con los controles base y los bloques compartidos. Extraer nuevas piezas solo cuando exista una responsabilidad clara o repetición real.
+3. Implementar la lógica mínima necesaria. Conectar datos reales si corresponde al pedido; mantener explícitos los datos simulados y los comportamientos pendientes.
+4. Aplicar tokens y clases compartidas. Agregar CSS local únicamente para los detalles propios y adaptar la distribución a móvil.
+5. Si corresponde agregar o cambiar una ruta, hacerlo en el router principal y actualizar los puntos de navegación afectados, incluido el rol temporal del menú.
+6. Verificar el flujo, los campos, las acciones, los estados relevantes y la navegación con teclado. Comprobar escritorio y móvil cuando haya cambios visuales.
+7. Revisar el diff y aplicar el procedimiento de consistencia antes de dar por terminada la tarea.
+
+## 9. Procedimiento: revisar la consistencia de un cambio
+
+Aplicar al cerrar una implementación, corrección o refactorización. Si el pedido es solo de revisión, informar hallazgos sin modificar archivos.
+
+1. Comparar el diff con el pedido: detectar cambios ajenos, comportamiento alterado accidentalmente o funcionalidades agregadas sin necesidad.
+2. Buscar controles, bloques JSX, lógica y estilos duplicados. Verificar el uso de componentes base y la separación de responsabilidades.
+3. Revisar las rutas y sus referencias, la navegación por rol y los destinos afectados. Comprobar que no se haya agregado otro router.
+4. Revisar estados y efectos, errores de red, conservación de datos del formulario, etiquetas accesibles y estados deshabilitados cuando correspondan.
+5. Eliminar residuos de la modificación: imports huérfanos, CSS sin uso, logs y código comentado irrelevante. Evitar limpiezas masivas ajenas al alcance.
+6. Si se modificó código de la aplicación, ejecutar `npm run lint` y `npm run build`. Verificar además el comportamiento afectado con pruebas proporcionadas al cambio; no instalar herramientas ni escribir pruebas que solo repitan la implementación por cumplir una formalidad.
+7. Si cambió la UI, revisar las pantallas afectadas y su adaptación a móvil. Si cambió una interacción, verificar su resultado y los errores relevantes.
+8. Informar qué cambió, qué se verificó y cualquier limitación real. Si una comprobación requiere un backend o una herramienta no disponible, indicarlo sin presentarla como aprobada.
+
+Para cambios exclusivamente de documentación, revisar exactitud, rutas y referencias; no es necesario compilar la aplicación.
+
+## 10. Mantenimiento de estos acuerdos
+
+Mantener este archivo como fuente única de las reglas del equipo. Si se incorpora una decisión de arquitectura o una convención nueva acordada para el proyecto, actualizarlo en el mismo cambio. Evitar duplicar las mismas instrucciones en múltiples archivos o convertir soluciones puntuales en reglas generales.
