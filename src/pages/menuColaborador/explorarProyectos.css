@@ -11,10 +11,9 @@
 
 .explorar-page-container .filters-container {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
 }
 
 .explorar-page-container .active-filters {
@@ -80,6 +79,12 @@
   background: var(--color-primary-soft);
   color: var(--color-primary);
   font-weight: 600;
+}
+
+.explorar-page-container .compatible-checkbox {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
 }
 
 .explorar-page-container .status-closed {

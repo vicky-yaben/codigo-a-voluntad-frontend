@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { Award, MoreVertical, Plus } from 'lucide-react';
+import { Link } from 'react-router';
+import { Award, Plus } from 'lucide-react';
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
+import Checkbox from '../../components/ui/Checkbox';
 import SearchBar from '../../components/ui/SearchBar';
 import './misProyectos.css';
 
@@ -57,27 +59,28 @@ const initialProjects = [
 ];
 
 const modalityOptions = ['Todas', 'Gratuito', 'Pago', 'Contratación'];
-const skillOptions = ['Todas', 'React', 'Node.js', 'Accesibilidad', 'Diseño UX'];
+const skillOptions = ['React', 'Node.js', 'Accesibilidad', 'Diseño UX'];
 
 const MisProyectos = () => {
-  const [openMenuId, setOpenMenuId] = useState(null);
   const [openDropdown, setOpenDropdown] = useState(null); // 'modality' | 'skill' | null
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyOpen, setOnlyOpen] = useState(true);
   const [selectedModality, setSelectedModality] = useState('Gratuito');
-  const [selectedSkill, setSelectedSkill] = useState('Todas');
+  const [selectedSkills, setSelectedSkills] = useState([]);
 
   const organization = {
     initials: 'RS',
     unreadNotifications: 3,
   };
 
-  const toggleMenu = (id) => {
-    setOpenMenuId((prev) => (prev === id ? null : id));
-  };
-
   const toggleDropdown = (name) => {
     setOpenDropdown((prev) => (prev === name ? null : name));
+  };
+
+  const toggleSkill = (skill) => {
+    setSelectedSkills((prev) =>
+      prev.includes(skill) ? prev.filter((item) => item !== skill) : [...prev, skill]
+    );
   };
 
   const filteredProjects = initialProjects.filter((project) => {
@@ -89,10 +92,18 @@ const MisProyectos = () => {
     const matchesModality =
       selectedModality === 'Todas' || project.modality === selectedModality;
     const matchesSkill =
-      selectedSkill === 'Todas' || project.tags.includes(selectedSkill);
+      selectedSkills.length === 0 ||
+      selectedSkills.some((skill) => project.tags.includes(skill));
 
     return matchesSearch && matchesStatus && matchesModality && matchesSkill;
   });
+
+  const skillsButtonLabel =
+    selectedSkills.length === 0
+      ? 'Habilidades'
+      : selectedSkills.length === 1
+        ? selectedSkills[0]
+        : `Habilidades (${selectedSkills.length})`;
 
   return (
     <div className="dashboard-layout">
@@ -113,141 +124,129 @@ const MisProyectos = () => {
           </header>
 
           {/* Búsqueda y Filtros */}
-          <section className="search-and-filters" aria-labelledby="search-heading">
+          <section aria-labelledby="search-heading">
             <h2 id="search-heading" className="sr-only">
               Búsqueda y gestión de proyectos
             </h2>
 
             <form
-              className="search-bar-wrapper"
+              className="search-and-filters"
               role="search"
               onSubmit={(e) => e.preventDefault()}
             >
-              <SearchBar
-                id="search-my-projects"
-                label="Buscar proyectos, causas o colectivos"
-                placeholder="Buscar proyectos, causas o colectivos"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </form>
-
-            <div className="filters-container filters-with-action">
-              <div className="active-filters">
-                {/* Filtro Abierto (se puede marcar / desmarcar) */}
-                <Button
-                  variant="secondary"
-                  type="button"
-                  className={`filter-chip ${onlyOpen ? 'is-active' : 'dropdown-chip'}`}
-                  aria-pressed={onlyOpen}
-                  aria-label={onlyOpen ? 'Quitar filtro: Abierto' : 'Activar filtro: Abierto'}
-                  onClick={() => setOnlyOpen((prev) => !prev)}
-                >
-                  Abierto <span aria-hidden="true">{onlyOpen ? '×' : '+'}</span>
-                </Button>
-
-                {/* Desplegable de Modalidad (Gratuito / Pago / Contratación / Todas) */}
-                <div className="filter-dropdown-wrapper">
-                  <Button
-                    variant="secondary"
-                    type="button"
-                    className={`filter-chip ${
-                      selectedModality !== 'Todas' ? 'is-active' : 'dropdown-chip'
-                    }`}
-                    aria-haspopup="listbox"
-                    aria-expanded={openDropdown === 'modality'}
-                    onClick={() => toggleDropdown('modality')}
-                  >
-                    {selectedModality === 'Todas' ? 'Modalidad' : selectedModality}{' '}
-                    <span aria-hidden="true">▾</span>
-                  </Button>
-
-                  {openDropdown === 'modality' && (
-                    <ul
-                      className="panel filter-dropdown-menu"
-                      role="listbox"
-                      aria-label="Filtrar por modalidad"
-                    >
-                      {modalityOptions.map((option) => (
-                        <li key={option} role="option" aria-selected={selectedModality === option}>
-                          <Button
-                            variant="ghost"
-                            type="button"
-                            className={`dropdown-option ${
-                              selectedModality === option ? 'is-selected' : ''
-                            }`}
-                            onClick={() => {
-                              setSelectedModality(option);
-                              setOpenDropdown(null);
-                            }}
-                          >
-                            {option}
-                          </Button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-
-                {/* Desplegable de Habilidades */}
-                <div className="filter-dropdown-wrapper">
-                  <Button
-                    variant="secondary"
-                    type="button"
-                    className={`filter-chip ${
-                      selectedSkill !== 'Todas' ? 'is-active' : 'dropdown-chip'
-                    }`}
-                    aria-haspopup="listbox"
-                    aria-expanded={openDropdown === 'skill'}
-                    onClick={() => toggleDropdown('skill')}
-                  >
-                    {selectedSkill === 'Todas' ? 'Habilidades' : selectedSkill}{' '}
-                    <span aria-hidden="true">▾</span>
-                  </Button>
-
-                  {openDropdown === 'skill' && (
-                    <ul
-                      className="panel filter-dropdown-menu"
-                      role="listbox"
-                      aria-label="Filtrar por habilidad"
-                    >
-                      {skillOptions.map((option) => (
-                        <li key={option} role="option" aria-selected={selectedSkill === option}>
-                          <Button
-                            variant="ghost"
-                            type="button"
-                            className={`dropdown-option ${
-                              selectedSkill === option ? 'is-selected' : ''
-                            }`}
-                            onClick={() => {
-                              setSelectedSkill(option);
-                              setOpenDropdown(null);
-                            }}
-                          >
-                            {option}
-                          </Button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
+              <div className="search-bar-wrapper">
+                <SearchBar
+                  id="search-my-projects"
+                  label="Buscar proyectos, causas o colectivos"
+                  placeholder="Buscar proyectos, causas o colectivos"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
               </div>
 
-              <div className="toolbar-actions-end">
-                <Button variant="secondary" to="/logros" className="btn-achievements">
-                  <Award size={17} aria-hidden="true" />
-                  Ver logros
-                </Button>
+              <div className="filters-container filters-with-action">
+                <div className="active-filters">
+                  {/* Filtro Abierto (se puede marcar / desmarcar) */}
+                  <Button
+                    variant="secondary"
+                    type="button"
+                    className={`filter-chip ${onlyOpen ? 'is-active' : 'dropdown-chip'}`}
+                    aria-pressed={onlyOpen}
+                    aria-label={onlyOpen ? 'Quitar filtro: Abierto' : 'Activar filtro: Abierto'}
+                    onClick={() => setOnlyOpen((prev) => !prev)}
+                  >
+                    Abierto <span aria-hidden="true">{onlyOpen ? '×' : '+'}</span>
+                  </Button>
+
+                  {/* Desplegable de Modalidad (Gratuito / Pago / Contratación / Todas) */}
+                  <div className="filter-dropdown-wrapper">
+                    <Button
+                      variant="secondary"
+                      type="button"
+                      className={`filter-chip ${
+                        selectedModality !== 'Todas' ? 'is-active' : 'dropdown-chip'
+                      }`}
+                      aria-haspopup="listbox"
+                      aria-expanded={openDropdown === 'modality'}
+                      onClick={() => toggleDropdown('modality')}
+                    >
+                      {selectedModality === 'Todas' ? 'Modalidad' : selectedModality}{' '}
+                      <span aria-hidden="true">▾</span>
+                    </Button>
+
+                    {openDropdown === 'modality' && (
+                      <ul
+                        className="panel filter-dropdown-menu"
+                        role="listbox"
+                        aria-label="Filtrar por modalidad"
+                      >
+                        {modalityOptions.map((option) => (
+                          <li key={option} role="option" aria-selected={selectedModality === option}>
+                            <Button
+                              variant="ghost"
+                              type="button"
+                              className={`dropdown-option ${
+                                selectedModality === option ? 'is-selected' : ''
+                              }`}
+                              onClick={() => {
+                                setSelectedModality(option);
+                                setOpenDropdown(null);
+                              }}
+                            >
+                              {option}
+                            </Button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  {/* Desplegable de Habilidades con Checkboxes */}
+                  <div className="filter-dropdown-wrapper">
+                    <Button
+                      variant="secondary"
+                      type="button"
+                      className={`filter-chip ${
+                        selectedSkills.length > 0 ? 'is-active' : 'dropdown-chip'
+                      }`}
+                      aria-expanded={openDropdown === 'skill'}
+                      onClick={() => toggleDropdown('skill')}
+                    >
+                      {skillsButtonLabel} <span aria-hidden="true">▾</span>
+                    </Button>
+
+                    {openDropdown === 'skill' && (
+                      <fieldset className="panel filter-dropdown-menu skills-checkbox-menu">
+                        <legend className="sr-only">Filtrar por habilidades</legend>
+                        {skillOptions.map((skill) => (
+                          <label
+                            key={skill}
+                            className="checkbox-label dropdown-checkbox-option"
+                          >
+                            <Checkbox
+                              name="habilidad"
+                              value={skill}
+                              checked={selectedSkills.includes(skill)}
+                              onChange={() => toggleSkill(skill)}
+                            />
+                            <span>{skill}</span>
+                          </label>
+                        ))}
+                      </fieldset>
+                    )}
+                  </div>
+                </div>
+
                 <Button to="/crear-proyecto" className="btn-create">
                   <Plus size={18} aria-hidden="true" />
                   Crear proyecto
                 </Button>
               </div>
-            </div>
 
-            <p className="results-count" aria-live="polite">
-              {filteredProjects.length} proyectos · Más recientes
-            </p>
+              <p className="results-count" aria-live="polite">
+                {filteredProjects.length} proyectos · Más recientes
+              </p>
+            </form>
           </section>
 
           {/* Listado de proyectos */}
@@ -268,127 +267,55 @@ const MisProyectos = () => {
                   completion,
                   href,
                   achievementsHref,
-                }) => {
-                  const isMenuOpen = openMenuId === id;
-
-                  return (
-                    <div className="project-card-wrapper" key={id}>
-                      <article className="panel project-card">
-                        <header className="project-card-header">
-                          <div className="project-icon" aria-hidden="true"></div>
-                          <div className="project-card-header-end">
-                            <span
-                              className="completion-badge"
-                              aria-label={`Completitud del proyecto: ${completion}%`}
-                            >
-                              {completion}% completado
-                            </span>
-                            <span
-                              className={`status-badge ${
-                                status === 'Abierto' ? 'status-open' : 'status-closed'
-                              }`}
-                            >
-                              {status}
-                            </span>
-                            <Button
-                              variant="icon"
-                              type="button"
-                              className="btn-card-menu"
-                              aria-label={`Opciones para ${title}`}
-                              aria-expanded={isMenuOpen}
-                              onClick={() => toggleMenu(id)}
-                            >
-                              <MoreVertical size={18} aria-hidden="true" />
-                            </Button>
-                          </div>
-                        </header>
-
-                        <div className="project-card-body">
-                          <h3 className="project-title">{title}</h3>
-                          <p className="project-org">{org}</p>
-                          <ul className="project-tags" aria-label="Tecnologías requeridas">
-                            {tags.map((tag) => (
-                              <li key={tag}>{tag}</li>
-                            ))}
-                          </ul>
-                        </div>
-
-                        <div className="project-card-footer">
-                          <div className="project-footer-meta">
-                            <p className="project-details">{details}</p>
-                            <Button
-                              variant="ghost"
-                              to={achievementsHref}
-                              className="link-achievements"
-                            >
-                              <Award size={15} aria-hidden="true" />
-                              Logros ↗
-                            </Button>
-                          </div>
-                          <Button
-                            variant="icon"
-                            to={href}
-                            className="btn-arrow"
-                            aria-label={`Ver detalles de ${title}`}
-                          >
-                            →
-                          </Button>
-                        </div>
-                      </article>
-
-                      {isMenuOpen && (
-                        <nav
-                          className="panel project-quick-actions"
-                          aria-label={`Acciones para ${title}`}
+                }) => (
+                  <article className="panel project-card clickable-card" key={id}>
+                    <header className="project-card-header">
+                      <div className="project-icon" aria-hidden="true"></div>
+                      <div className="project-card-header-end">
+                        <span
+                          className="completion-badge"
+                          aria-label={`Completitud del proyecto: ${completion}%`}
                         >
-                          <ul>
-                            <li>
-                              <Button variant="ghost" to={href} className="quick-action-item">
-                                Ver detalle
-                              </Button>
-                            </li>
-                            <li>
-                              <Button
-                                variant="ghost"
-                                to={achievementsHref}
-                                className="quick-action-item"
-                              >
-                                Ver logros
-                              </Button>
-                            </li>
-                            <li>
-                              <Button
-                                variant="ghost"
-                                type="button"
-                                className="quick-action-item"
-                              >
-                                Editar
-                              </Button>
-                            </li>
-                            <li>
-                              <Button
-                                variant="ghost"
-                                type="button"
-                                className="quick-action-item"
-                              >
-                                Finalizar
-                              </Button>
-                            </li>
-                            <li>
-                              <Button
-                                variant="ghost"
-                                type="button"
-                                className="quick-action-item text-danger"
-                              >
-                                Eliminar
-                              </Button>
-                            </li>
-                          </ul>
-                        </nav>
-                      )}
+                          {completion}% completado
+                        </span>
+                        <span
+                          className={`status-badge ${
+                            status === 'Abierto' ? 'status-open' : 'status-closed'
+                          }`}
+                        >
+                          {status}
+                        </span>
+                      </div>
+                    </header>
+
+                    <div className="project-card-body">
+                      <h3 className="project-title">
+                        <Link to={href} className="card-main-link">
+                          {title}
+                        </Link>
+                      </h3>
+                      <p className="project-org">{org}</p>
+                      <ul className="project-tags" aria-label="Tecnologías requeridas">
+                        {tags.map((tag) => (
+                          <li key={tag}>{tag}</li>
+                        ))}
+                      </ul>
                     </div>
-                  );
-                }
+
+                    <div className="project-card-footer">
+                      <p className="project-details">{details}</p>
+                      <Button
+                        variant="secondary"
+                        to={achievementsHref}
+                        className="btn-card-achievements"
+                        aria-label={`Ver logros de ${title}`}
+                      >
+                        <Award size={16} aria-hidden="true" />
+                        Logros
+                      </Button>
+                    </div>
+                  </article>
+                )
               )}
             </div>
           </section>

@@ -154,8 +154,15 @@ const ArmarEquipo = () => {
             </div>
           </section>
 
-          {/* Banner de estado y botón final */}
-          <section className="project-publish-section" aria-labelledby="publish-heading">
+          {/* Banner de estado y formulario de publicación final */}
+          <form
+            className="project-publish-section"
+            aria-labelledby="publish-heading"
+            onSubmit={(e) => {
+              e.preventDefault();
+              navigate('/mis-proyectos');
+            }}
+          >
             <h2 id="publish-heading" className="sr-only">
               Publicación del proyecto
             </h2>
@@ -176,11 +183,11 @@ const ArmarEquipo = () => {
               <Button variant="secondary" to="/crear-proyecto">
                 Volver al paso 1
               </Button>
-              <Button type="button" onClick={() => navigate('/mis-proyectos')}>
+              <Button type="submit">
                 Publicar proyecto
               </Button>
             </div>
-          </section>
+          </form>
         </main>
       </div>
     </div>

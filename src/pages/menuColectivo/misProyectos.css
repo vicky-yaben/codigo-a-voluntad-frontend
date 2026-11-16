@@ -82,14 +82,26 @@
   font-weight: 600;
 }
 
-.mis-proyectos-container .toolbar-actions-end {
+.mis-proyectos-container .skills-checkbox-menu {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 190px;
+  padding: 10px;
 }
 
-.mis-proyectos-container .btn-achievements,
+.mis-proyectos-container .dropdown-checkbox-option {
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.mis-proyectos-container .dropdown-checkbox-option:hover {
+  background: var(--color-primary-soft);
+}
+
 .mis-proyectos-container .btn-create {
   min-height: 42px;
   padding: 10px 18px;
@@ -103,14 +115,32 @@
   font-weight: 500;
 }
 
-.mis-proyectos-container .project-card-wrapper {
+/* Tarjeta clickeable completa + botón interno de Logros */
+.mis-proyectos-container .clickable-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  cursor: pointer;
 }
 
-.mis-proyectos-container .project-card {
-  height: 100%;
+.mis-proyectos-container .card-main-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mis-proyectos-container .card-main-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius-card);
+}
+
+.mis-proyectos-container .card-main-link:focus-visible {
+  outline: none;
+}
+
+.mis-proyectos-container .clickable-card:has(.card-main-link:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
 }
 
 .mis-proyectos-container .project-card-header-end {
@@ -137,73 +167,12 @@
   color: var(--color-text-muted);
 }
 
-.mis-proyectos-container .btn-card-menu {
-  width: 34px;
-  min-height: 34px;
-  padding: 6px;
-}
-
-.mis-proyectos-container .project-footer-meta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 14px;
-}
-
-.mis-proyectos-container .link-achievements {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+.mis-proyectos-container .btn-card-achievements {
+  position: relative;
+  z-index: 2;
+  min-height: 38px;
+  padding: 8px 14px;
   font-size: 13px;
-  font-weight: 600;
-}
-
-.mis-proyectos-container .link-achievements:hover:not(:disabled) {
-  text-decoration: underline;
-}
-
-.mis-proyectos-container .project-quick-actions {
-  position: absolute;
-  top: 68px;
-  right: 24px;
-  z-index: 10;
-  min-width: 170px;
-  padding: 8px;
-  border-radius: 12px;
-  box-shadow: 0 14px 28px rgb(36 32 68 / 14%);
-}
-
-.mis-proyectos-container .project-quick-actions ul {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.mis-proyectos-container .quick-action-item {
-  justify-content: flex-start;
-  width: 100%;
-  padding: 9px 12px;
-  border-radius: 8px;
-  color: var(--color-text);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.mis-proyectos-container .quick-action-item:hover:not(:disabled) {
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-}
-
-.mis-proyectos-container .quick-action-item.text-danger {
-  color: var(--color-danger);
-}
-
-.mis-proyectos-container .quick-action-item.text-danger:hover:not(:disabled) {
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
 }
 
 @media (max-width: 640px) {
@@ -212,8 +181,6 @@
     padding: 20px;
   }
 
-  .mis-proyectos-container .toolbar-actions-end,
-  .mis-proyectos-container .btn-achievements,
   .mis-proyectos-container .btn-create {
     width: 100%;
   }

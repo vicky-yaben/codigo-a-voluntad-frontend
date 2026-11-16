@@ -7,7 +7,6 @@ import Login from '../pages/Login/LoginPage'
 import DashboardColaborador from '../pages/Inicio/InicioColaborador'
 import DashboardOrganizacion from '../pages/Inicio/InicioColectivo'
 import ExplorarProyectos from '../pages/menuColaborador/explorarProyectos'
-import FiltrosBusqueda from '../pages/menuColaborador/filtrarProyectos'
 import PostulacionesEnviadas from '../pages/menuColaborador/misPostulaciones'
 import Notificaciones from '../pages/menuColaborador/notificaciones'
 import MisProyectos from '../pages/menuColectivo/misProyectos'
@@ -29,7 +28,6 @@ export const router = createBrowserRouter([
       { path: 'inicio-colaborador', element: <DashboardColaborador /> },
       { path: 'inicio-colectivo', element: <DashboardOrganizacion /> },
       { path: 'proyectos', element: <ExplorarProyectos /> },
-      { path: 'filtrar-proyectos', element: <FiltrosBusqueda /> },
       { path: 'mis-postulaciones', element: <PostulacionesEnviadas /> },
       { path: 'mis-proyectos', element: <MisProyectos /> },
       { path: 'crear-proyecto', element: <CrearProyecto /> },
