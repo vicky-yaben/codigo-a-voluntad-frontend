@@ -123,7 +123,7 @@ const PostulacionesEnviadas = () => {
                       <p className="project-role">{role}</p>
                     </div>
                   </div>
-                  <footer className="card-right-actions">
+                  <div className="card-right-actions">
                     <span className={`status-badge ${badgeClass}`}>{statusLabel}</span>
                     <Button
                       variant="ghost"
@@ -133,7 +133,7 @@ const PostulacionesEnviadas = () => {
                     >
                       Ver proyecto ↗
                     </Button>
-                  </footer>
+                  </div>
                 </article>
               )
             )}

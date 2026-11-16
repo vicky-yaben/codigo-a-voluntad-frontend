@@ -6,7 +6,7 @@ const DashboardColaborador = () => {
   const user = {
     name: 'Ana',
     initials: 'AM',
-    unreadNotifications: 3,
+    unreadNotifications: 3
   };
 
   const metricas = [
@@ -97,12 +97,12 @@ const DashboardColaborador = () => {
                     </ul>
                   </div>
 
-                  <footer className="project-card-footer">
+                  <div className="project-card-footer">
                     <p className="project-details">{details}</p>
                     <Button variant="icon" to={href} className="btn-arrow" aria-label={`Ver detalles de ${title}`}>
                       →
                     </Button>
-                  </footer>
+                  </div>
                 </article>
               ))}
             </div>

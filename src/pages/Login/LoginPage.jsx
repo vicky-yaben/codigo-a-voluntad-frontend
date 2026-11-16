@@ -63,11 +63,11 @@ const Login = () => {
               {error && <p className="form-error" role="alert">{error}</p>}
             </form>
 
-            <footer className="card-footer">
+            <div className="card-footer">
               <p>
                 ¿Todavía no tenés cuenta? <Link to="/elegir-rol" className="link-primary">Crear cuenta</Link>
               </p>
-            </footer>
+            </div>
           </section>
 
           <aside className="panel info-card" aria-labelledby="info-title">
@@ -95,9 +95,9 @@ const Login = () => {
               </li>
             </ul>
 
-            <footer className="info-footer">
+            <div className="info-footer">
               <p className="legend" aria-hidden="true">Los campos con * son obligatorios.</p>
-            </footer>
+            </div>
           </aside>
 
         </div>

@@ -1,0 +1,164 @@
+.crear-perfiles-container .page-header-with-action {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.crear-perfiles-container .profiles-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.crear-perfiles-container .profile-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 26px 28px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.crear-perfiles-container .profile-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgb(36 32 68 / 10%);
+}
+
+.crear-perfiles-container .profile-card-header {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.crear-perfiles-container .badge-warning {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.crear-perfiles-container .badge-success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.crear-perfiles-container .profile-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.crear-perfiles-container .profile-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.crear-perfiles-container .profile-tags {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.crear-perfiles-container .profile-details {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.crear-perfiles-container .profile-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-divider);
+}
+
+.crear-perfiles-container .assigned-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.crear-perfiles-container .small-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.crear-perfiles-container .assigned-name {
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.crear-perfiles-container .btn-link-action {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.crear-perfiles-container .btn-link-action:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.crear-perfiles-container .btn-link-action.text-danger {
+  color: var(--color-danger);
+}
+
+.crear-perfiles-container .project-publish-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.crear-perfiles-container .status-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 22px;
+  border-radius: var(--radius-card);
+  border: 1px solid #bbf7d0;
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.crear-perfiles-container .banner-icon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.crear-perfiles-container .banner-title {
+  margin: 0 0 2px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.crear-perfiles-container .banner-text {
+  margin: 0;
+  font-size: 14px;
+}
+
+.crear-perfiles-container .publish-actions {
+  margin-top: 4px;
+}
+
+@media (max-width: 900px) {
+  .crear-perfiles-container .profiles-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .crear-perfiles-container .profile-card {
+    padding: 20px;
+  }
+
+  .crear-perfiles-container .btn-add-profile {
+    width: 100%;
+  }
+}

@@ -1,0 +1,152 @@
+.postulaciones-recibidas-container .status-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.postulaciones-recibidas-container .filter-pill {
+  padding: 9px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.postulaciones-recibidas-container .filter-pill:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.postulaciones-recibidas-container .filter-pill[aria-pressed="true"] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.postulaciones-recibidas-container .applications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.postulaciones-recibidas-container .reviewer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 26px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.postulaciones-recibidas-container .reviewer-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgb(36 32 68 / 10%);
+}
+
+.postulaciones-recibidas-container .card-header-group {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.postulaciones-recibidas-container .card-left-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.postulaciones-recibidas-container .candidate-avatar {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 15px;
+}
+
+.postulaciones-recibidas-container .candidate-name {
+  margin: 0 0 4px;
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.postulaciones-recibidas-container .candidate-role {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.postulaciones-recibidas-container .link-action {
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.postulaciones-recibidas-container .link-action:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.postulaciones-recibidas-container .card-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-divider);
+}
+
+.postulaciones-recibidas-container .btn-decision {
+  min-height: 40px;
+  padding: 8px 20px;
+  font-size: 14px;
+}
+
+.postulaciones-recibidas-container .btn-outline {
+  color: var(--color-text);
+}
+
+.postulaciones-recibidas-container .status-badge {
+  padding: 6px 14px;
+}
+
+.postulaciones-recibidas-container .badge-pending {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.postulaciones-recibidas-container .badge-accepted {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.postulaciones-recibidas-container .badge-rejected {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+@media (max-width: 640px) {
+  .postulaciones-recibidas-container .reviewer-card {
+    padding: 20px;
+  }
+
+  .postulaciones-recibidas-container .card-header-group {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .postulaciones-recibidas-container .card-actions-group {
+    width: 100%;
+  }
+
+  .postulaciones-recibidas-container .btn-decision {
+    flex: 1;
+  }
+}

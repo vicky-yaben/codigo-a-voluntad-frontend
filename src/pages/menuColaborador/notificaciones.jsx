@@ -90,7 +90,7 @@ const Notificaciones = () => {
                   <p>{body}</p>
                 </div>
 
-                <footer className="notification-footer">
+                <div className="notification-footer">
                   <p className="notification-meta">
                     <span className={`status-text ${unread ? 'text-primary' : 'text-muted'}`}>
                       {unread ? 'Sin leer' : 'Leída'}
@@ -111,7 +111,7 @@ const Notificaciones = () => {
                       </>
                     )}
                   </p>
-                </footer>
+                </div>
               </article>
             ))}
           </section>
