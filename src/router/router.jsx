@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 import MainLayout from '../layouts/MainLayout'
 import LandingPage from '../pages/landing/Landing'
+import ElegirRol from '../pages/03-elegirRol/ElegirRol'
 import NotFoundPage from '../pages/NotFoundPage'
 import Login from '../pages/Login/LoginPage'
 import DashboardColaborador from '../pages/Inicio/InicioColaborador'
@@ -9,6 +10,10 @@ import ExplorarProyectos from '../pages/menuColaborador/explorarProyectos'
 import FiltrosBusqueda from '../pages/menuColaborador/filtrarProyectos'
 import PostulacionesEnviadas from '../pages/menuColaborador/misPostulaciones'
 import Notificaciones from '../pages/menuColaborador/notificaciones'
+import RegistrarseColaborador from '../pages/registrarse/RegistrarseColaborador';
+import RegistrarseColectivo from '../pages/registrarse/RegistrarseColectivo';
+import EditarPerfilColaborador from '../pages/editarPerfiles/EditarPerfilColaborador';
+import EditarPerfilColectivo from '../pages/editarPerfiles/EditarPerfilColectivo';
 
 export const router = createBrowserRouter([
   {
@@ -24,7 +29,12 @@ export const router = createBrowserRouter([
       { path: 'mis-postulaciones', element: <PostulacionesEnviadas /> },
       { path: 'notificaciones', element: <Notificaciones /> },
       // { path: 'proyectos/:projectId', element: <ProjectDetailPage /> },
+      { path: 'elegir-rol', element: <ElegirRol /> },
+      {path: 'registrarse/colaborador', element: <RegistrarseColaborador />},
+      {path: 'colaboradores/:id/editar', element: <EditarPerfilColaborador />},
       { path: '*', element: <NotFoundPage /> },
+      {path: 'registrarse/colectivo', element: <RegistrarseColectivo />},
+      {path: 'colectivos/:id/editar', element: <EditarPerfilColectivo />},
     ],
   },
 ])

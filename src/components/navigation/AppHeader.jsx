@@ -1,6 +1,6 @@
 import Sidebar from './Sidebar'
-import { Link, useLocation } from 'react-router'
 import './AppHeader.css'
+import { Link, useLocation } from 'react-router';
 
 const logoUrl = 'https://cdn.discordapp.com/attachments/1488965558933393602/1568637637164535950/logo-codigo-a-voluntad.png?ex=6af08b24&is=6aef39a4&hm=a8e20335afa537b35951afea54c35a7e77ef492eef596ae5815fa04abec873a4&'
 
@@ -15,26 +15,9 @@ const Brand = () => {
     </Link>
   )
 }
-
-const collaboratorRoutes = [
-  '/inicioColaborador',
-  '/proyectos',
-  '/filtrar-proyectos',
-  '/mis-postulaciones',
-  '/notificaciones',
-  '/mis-proyectos',
-  '/habilidades',
-]
-
-export default function AppHeader({ role, items }) {
-  const { pathname } = useLocation()
-  const activeRole =
-    role ??
-    (pathname.startsWith('/inicioColectivo')
-      ? 'collective'
-      : collaboratorRoutes.some(route => pathname.startsWith(route))
-        ? 'collaborator'
-        : 'guest')
+export default function AppHeader({ role = 'guest', items }) {
+  const { pathname } = useLocation();
+  const mostrarLogin = role === 'guest' && pathname !== '/elegir-rol';
 
   return (
     <header className="app-header">
@@ -43,13 +26,13 @@ export default function AppHeader({ role, items }) {
           <Sidebar role={activeRole} items={items} brand={<Brand />} />
           <Brand />
         </div>
-        {/* {role === 'guest' && <Link className="app-header__login" to="/login">
-          Iniciar sesión
-        </Link>} */}
-        {activeRole === 'guest' && pathname === '/' && (<Link className="app-header__login" to="/login">
+
+        {mostrarLogin && (
+          <Link className="app-header__login" to="/login">
             Iniciar sesión
-          </Link>)}
+          </Link>
+        )}
       </div>
     </header>
-  )
+  );
 }
