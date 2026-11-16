@@ -152,6 +152,13 @@
   padding: 28px clamp(20px, 6vw, 94px) 64px;
 }
 
+.dashboard-greeting {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
 .dashboard-greeting h1 {
   margin: 0 0 6px;
   color: var(--texto);
@@ -165,6 +172,27 @@
   margin: 0;
   color: var(--texto-suave);
   font-size: 16px;
+}
+
+.btn-settings {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--texto);
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+.btn-settings:hover {
+  border-color: var(--boton);
+  color: var(--boton);
+  transform: translateY(-1px);
 }
 
 /* =========================================

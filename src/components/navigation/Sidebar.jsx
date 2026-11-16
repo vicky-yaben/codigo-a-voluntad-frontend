@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowUpRight, LogIn, Sparkles, X } from 'lucide-react'
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useLocation } from 'react-router'
 import { navigationItems } from './navigation'
 import './Sidebar.css'
 
@@ -9,6 +9,7 @@ export default function Sidebar({
   items = navigationItems,
   brand,
 }) {
+  const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const dialogRef = useRef(null)
   const triggerRef = useRef(null)
@@ -128,7 +129,7 @@ export default function Sidebar({
 
           <div className="sidebar-panel__footer">
             <p><Sparkles size={18} aria-hidden="true" />Hacemos comunidad, un proyecto a la vez.</p>
-            {role === 'guest' && (
+            {role === 'guest' && pathname === '/' && (
               <Link to="/login" className="sidebar-login">
                 <LogIn size={19} aria-hidden="true" /> Iniciar sesión
               </Link>

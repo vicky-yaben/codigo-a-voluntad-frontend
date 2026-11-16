@@ -16,20 +16,27 @@ const Brand = () => {
   )
 }
 
-export default function AppHeader({ role = 'guest', items }) {
+export default function AppHeader({ role, items }) {
   const { pathname } = useLocation()
+  const activeRole =
+    role ??
+    (pathname.startsWith('/inicioColectivo')
+      ? 'collective'
+      : pathname.startsWith('/inicioColaborador')
+        ? 'collaborator'
+        : 'guest')
 
   return (
     <header className="app-header">
       <div className="app-header__inner">
         <div className="app-header__start">
-          <Sidebar role={role} items={items} brand={<Brand />} />
+          <Sidebar role={activeRole} items={items} brand={<Brand />} />
           <Brand />
         </div>
         {/* {role === 'guest' && <Link className="app-header__login" to="/login">
           Iniciar sesión
         </Link>} */}
-        {role === 'guest' && pathname === '/' && (<Link className="app-header__login" to="/login">
+        {activeRole === 'guest' && pathname === '/' && (<Link className="app-header__login" to="/login">
             Iniciar sesión
           </Link>)}
       </div>

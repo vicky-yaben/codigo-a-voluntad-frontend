@@ -1,4 +1,5 @@
 import React from 'react';
+import { Settings } from 'lucide-react';
 import './InicioColaborador.css';
 
 
@@ -140,8 +141,13 @@ const DashboardColaborador = () => {
         <main className="main-content">
           
           <header className="dashboard-greeting">
-            <h1>Hola, {user.name}</h1>
-            <p>Hay proyectos que necesitan justo lo que sabés hacer.</p>
+            <div className="greeting-text">
+              <h1>Hola, {user.name}</h1>
+              <p>Hay proyectos que necesitan justo lo que sabés hacer.</p>
+            </div>
+            <button type="button" className="btn-settings" aria-label="Ajustes">
+              <Settings size={20} strokeWidth={2} aria-hidden="true" />
+            </button>
           </header>
 
           {/* Banner de llamada a la acción */}
