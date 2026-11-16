@@ -99,11 +99,12 @@ Las pantallas compartidas conservan una única URL y adaptan sus datos y accione
 
 - Cada cuenta tiene un único rol: colaborador u organización/colectivo. No existe un cambio de rol de la cuenta en la interfaz del producto. `guest` representa una sesión sin autenticar.
 - `SessionProvider` y `useSession` centralizan el rol. Cambiar de URL o recargar una pantalla compartida no debe cambiar el perfil seleccionado.
-- La autenticación y autorización completas están pendientes. Solo en desarrollo (`import.meta.env.DEV`), el selector «Vista de desarrollo» simula sesiones de distintos perfiles y guarda la selección en `sessionStorage` para la pestaña actual. No representa una cuenta con varios roles ni otorga permisos en el backend.
-- En producción, el selector y la lectura de esa selección están desactivados. Hasta conectar la autenticación, la sesión es visitante. El formulario de login informa que el acceso todavía no está disponible; no autentica ni simula un ingreso exitoso.
+- Los registros usan `/api/auth/register` y recuperan la sesión mediante `/api/auth/me`, enviando cookies con `credentials: 'include'`. El proveedor adapta los roles `colaborador` y `colectivo` del backend a los roles de navegación, y expone `collectiveId` desde `profileId`. Al registrarse se abre el inicio del perfil correspondiente. La contraseña se pide únicamente en registro, nunca en edición de perfil.
+- Solo en desarrollo (`import.meta.env.DEV`) y sin una cuenta autenticada, el selector «Vista de desarrollo» simula roles y guarda la selección en `sessionStorage`. No otorga permisos ni identidad de colectivo. En producción está desactivado. El formulario de login todavía informa que el acceso no está disponible; su integración y el cierre de sesión siguen pendientes.
 - Al conectar el backend, obtener el rol único de la sesión real dentro del proveedor y mantener su consumo mediante `useSession`. No almacenar credenciales en la selección de desarrollo ni usar el filtrado del menú como autorización. El backend debe verificar los permisos de cada operación.
 - Algunas pantallas tienen datos simulados y acciones pendientes; otras consumen el backend. Revisar cada caso y no confundir una maqueta con una integración terminada.
 - Hay enlaces cuyo destino todavía no está implementado. No asumir que una opción del menú equivale a una ruta funcional.
+- La vista de avance está en `/proyectos/:projectId/logros`. Calcula el porcentaje con los logros del proyecto. La carga de logros requiere el rol `collective`, un `collectiveId` de sesión y comprobar la pertenencia mediante `/colectivos/:id`. El dominio del backend define `linkSistema` y `codigoFuente`, pero su esquema persistido todavía no los incluye; la vista informa cuando esos enlaces no están disponibles.
 - El router y los archivos fuente son la referencia del estado actual. Actualizar estas notas cuando se resuelvan las limitaciones.
 
 ## 8. Procedimiento: implementar una pantalla

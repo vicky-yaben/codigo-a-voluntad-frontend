@@ -4,10 +4,9 @@ import Select from '../../components/ui/Select';
 import Textarea from '../../components/ui/Textarea';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { useSession } from '../../context/SessionContext';
+import { API_URL, validarCredenciales } from '../../api/auth';
 
-const API_URL = (
-    import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
-).replace(/\/$/, '');
 
 const TIPOS_COLECTIVO = [
     { value: 'Fundacion', label: 'Fundación' },
@@ -19,6 +18,9 @@ const TIPOS_COLECTIVO = [
 export default function RegistrarseColectivo({ modo = 'registro', datosIniciales = null, onGuardar }) {
     const esEdicion = modo === 'edicion';
     const navigate = useNavigate();
+    const { register } = useSession();
+    const [usuario, setUsuario] = useState('');
+    const [password, setPassword] = useState('');
     const nombreRef = useRef(null);
     const mensajeRef = useRef(null);
     const enviandoRef = useRef(false);
@@ -102,6 +104,11 @@ export default function RegistrarseColectivo({ modo = 'registro', datosIniciales
 
         if (enviandoRef.current || registrado) return;
 
+        if (!esEdicion) {
+            const errorCredenciales = validarCredenciales(usuario, password);
+            if (errorCredenciales) { setError(errorCredenciales); return; }
+        }
+
         if (!datos.nombre.trim() || !datos.descripcion.trim()) {
             setError('Completá el nombre y la descripción del colectivo.');
             return;
@@ -142,25 +149,17 @@ export default function RegistrarseColectivo({ modo = 'registro', datosIniciales
             if (onGuardar) {
                 await onGuardar(nuevoColectivo);
             } else {
-                const respuesta = await fetch(`${API_URL}/colectivos`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(nuevoColectivo)
-                });
-
-                if (!respuesta.ok) {
-                    throw new Error('No se pudo registrar el colectivo.');
-                }
+                await register({ usuario, password, tipoCuenta: 'colectivo', perfil: nuevoColectivo });
+                setPassword('');
+                navigate('/inicio-colectivo', { replace: true });
             }
 
             setRegistrado(true);
-        } catch {
+        } catch (error) {
             setError(
-                esEdicion
+                error.message || (esEdicion
                     ? 'No pudimos guardar los cambios. Los datos siguen en el formulario para que puedas reintentar.'
-                    : 'No pudimos confirmar el registro. Los datos siguen en el formulario. Revisá la conexión antes de reintentar.'
+                    : 'No pudimos confirmar el registro. Los datos siguen en el formulario. Revisá la conexión antes de reintentar.')
             );
         } finally {
             enviandoRef.current = false;
@@ -224,6 +223,23 @@ export default function RegistrarseColectivo({ modo = 'registro', datosIniciales
                             disabled={enviando}
                         >
                             <legend>Datos de la organización</legend>
+
+                            {!esEdicion && <>
+                                <div className="form-field">
+                                    <label htmlFor="usuario-colectivo">Usuario *</label>
+                                    <Input id="usuario-colectivo" name="usuario" autoComplete="username"
+                                        required minLength={3} maxLength={50} value={usuario}
+                                        onChange={event => { setUsuario(event.target.value); setError(''); }} />
+                                </div>
+                                <div className="form-field">
+                                    <label htmlFor="password-colectivo">Contraseña *</label>
+                                    <Input id="password-colectivo" name="password" type="password"
+                                        autoComplete="new-password" required minLength={8}
+                                        aria-describedby="password-colectivo-ayuda" value={password}
+                                        onChange={event => { setPassword(event.target.value); setError(''); }} />
+                                    <p id="password-colectivo-ayuda">Al menos 8 caracteres.</p>
+                                </div>
+                            </>}
 
                             <div className="form-field">
                                 <label htmlFor="nombre-colectivo">

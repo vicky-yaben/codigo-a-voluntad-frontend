@@ -5,9 +5,11 @@ import Input from '../../components/ui/Input';
 import Select from '../../components/ui/Select';
 import Textarea from '../../components/ui/Textarea';
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router';
+import { useSession } from '../../context/SessionContext';
+import { API_URL, validarCredenciales } from '../../api/auth';
 import './RegistrarseColaborador.css';
 
-const API_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
 
 const OPCIONES_PRONOMBRES = [
     { value: 'ella/ellas', label: 'Ella / ellas' },
@@ -29,6 +31,9 @@ export default function RegistrarseColaborador({
     onGuardar
 }) {
     const esEdicion = modo === 'edicion';
+    const navigate = useNavigate();
+    const { register } = useSession();
+    const [password, setPassword] = useState('');
 
     const [paso, setPaso] = useState(1);
     const [errorIdentidad, setErrorIdentidad] = useState('');
@@ -159,6 +164,11 @@ export default function RegistrarseColaborador({
     function continuarIdentidad(event) {
         event.preventDefault();
 
+        if (!esEdicion) {
+            const errorCredenciales = validarCredenciales(identidad.usuario, password);
+            if (errorCredenciales) { setErrorIdentidad(errorCredenciales); return; }
+        }
+
         if (!identidad.usuario.trim()) {
             setErrorIdentidad('Ingresá un usuario o nombre de fantasía.');
             usuarioRef.current?.focus();
@@ -275,16 +285,14 @@ export default function RegistrarseColaborador({
             if (onGuardar) {
                 await onGuardar(datos);
             } else {
-                const respuesta = await fetch(`${API_URL}/colaboradores`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(datos)
-                });
-                if (!respuesta.ok) throw new Error('No se pudo crear la cuenta.');
+                const { usuario, ...perfil } = datos;
+                await register({ usuario, password, tipoCuenta: 'colaborador', perfil });
+                setPassword('');
+                navigate('/inicio-colaborador', { replace: true });
             }
             setGuardado(true);
-        } catch {
-            setErrorGuardado('No pudimos guardar los datos. Siguen en el formulario para que puedas reintentar.');
+        } catch (error) {
+            setErrorGuardado(error.message || 'No pudimos guardar los datos. Siguen en el formulario para que puedas reintentar.');
         } finally {
             guardandoRef.current = false;
             setGuardando(false);
@@ -362,6 +370,14 @@ export default function RegistrarseColaborador({
                                 )}
                             </div>
 
+                            {!esEdicion && <div className="form-field form-field--full">
+                                <label htmlFor="password-colaborador">Contraseña *</label>
+                                <Input id="password-colaborador" name="password" type="password"
+                                    autoComplete="new-password" required minLength={8}
+                                    aria-describedby="password-colaborador-ayuda"
+                                    value={password} onChange={event => { setPassword(event.target.value); setErrorIdentidad(''); }} />
+                                <p id="password-colaborador-ayuda">Al menos 8 caracteres.</p>
+                            </div>}
                             <div className="form-field">
                                 <label htmlFor="nombre">
                                     Nombre (opcional)
@@ -512,6 +528,7 @@ export default function RegistrarseColaborador({
 
                                 <Button
                                     type="button"
+                                    className="habilidades-registro__reintentar"
                                     onClick={() =>
                                         setIntentoCarga(actual => actual + 1)
                                     }
