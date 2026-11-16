@@ -25,6 +25,7 @@ El proyecto usa React con JavaScript/JSX, Vite, React Router y CSS. Mantener est
 | `src/pages/` | Composición de pantallas y lógica específica de cada flujo. |
 | `src/components/ui/` | Controles de interfaz reutilizables. |
 | `src/components/navigation/` | Header, menú, barra superior y configuración de navegación. |
+| `src/context/` | Sesión compartida y rol único de la cuenta. |
 | `src/index.css` | Variables globales, estilos generales y clases utilitarias. |
 | `src/components/ui/ui.css` | Apariencia y estados de los controles base. |
 | `src/styles/shared.css` | Estilos compartidos entre pantallas. |
@@ -44,7 +45,21 @@ El proyecto usa React con JavaScript/JSX, Vite, React Router y CSS. Mantener est
 - Evitar enlaces internos con `<a href>`, recargas de página o navegación mediante `window.location`.
 - Al agregar o renombrar una ruta, actualizar sus enlaces, redirecciones y la configuración de navegación afectada. Verificar accesos directos y navegación desde otras pantallas.
 - No inventar destinos ni añadir rutas vacías para disimular una funcionalidad pendiente. Si el destino no existe, explicitar la limitación y resolverla según el alcance del pedido.
-- Mantener las opciones del menú y la detección temporal de rol en `src/components/navigation/navigation.js`, sin repetir esa lógica en cada pantalla.
+- Mantener las opciones del menú en `src/components/navigation/navigation.js`. Consultar el rol compartido mediante `useSession`; no deducirlo de la URL ni guardar copias en las pantallas.
+
+### Acuerdo de URLs pendientes
+
+Usar estos destinos al implementar las pantallas correspondientes. El acuerdo no implica que las rutas ya estén registradas: agregarlas al router principal cuando exista la pantalla, sin crear páginas vacías ni routers adicionales.
+
+| URL | Propósito | Perfil |
+| --- | --- | --- |
+| `/proyectos/:projectId` | Detalle de un proyecto. Reemplaza los enlaces con `/proyecto/...`. | La visibilidad pública o privada queda por definir. |
+| `/mis-proyectos` | Proyectos en los que participa o que administra la cuenta. | Colaborador y colectivo. |
+| `/colaboradores` | Explorar colaboradores. | Colectivo. |
+| `/postulaciones` | Consultar postulaciones recibidas. | Colectivo. |
+| `/habilidades` | Editar las habilidades propias. | Colaborador. |
+
+Las pantallas compartidas conservan una única URL y adaptan sus datos y acciones a la sesión. Mantener `/inicio-colaborador`, `/inicio-colectivo`, `/notificaciones` y las rutas existentes de registro y edición de perfiles. No crear aliases con el nombre del rol para resolver la navegación compartida.
 
 ## 4. Componentes y accesibilidad
 
@@ -82,8 +97,11 @@ El proyecto usa React con JavaScript/JSX, Vite, React Router y CSS. Mantener est
 
 ## 7. Limitaciones actuales que deben respetarse
 
-- La autenticación y autorización completas están pendientes. La detección de rol por URL sirve para mostrar opciones de navegación; no protege rutas ni operaciones.
-- Las pantallas compartidas, como notificaciones o mis proyectos, no permiten identificar por sí solas el rol anterior. Revisar este comportamiento cuando una tarea las afecte; no introducir persistencia o una estrategia de autenticación nueva sin que forme parte del pedido.
+- Cada cuenta tiene un único rol: colaborador u organización/colectivo. No existe un cambio de rol de la cuenta en la interfaz del producto. `guest` representa una sesión sin autenticar.
+- `SessionProvider` y `useSession` centralizan el rol. Cambiar de URL o recargar una pantalla compartida no debe cambiar el perfil seleccionado.
+- La autenticación y autorización completas están pendientes. Solo en desarrollo (`import.meta.env.DEV`), el selector «Vista de desarrollo» simula sesiones de distintos perfiles y guarda la selección en `sessionStorage` para la pestaña actual. No representa una cuenta con varios roles ni otorga permisos en el backend.
+- En producción, el selector y la lectura de esa selección están desactivados. Hasta conectar la autenticación, la sesión es visitante. El formulario de login informa que el acceso todavía no está disponible; no autentica ni simula un ingreso exitoso.
+- Al conectar el backend, obtener el rol único de la sesión real dentro del proveedor y mantener su consumo mediante `useSession`. No almacenar credenciales en la selección de desarrollo ni usar el filtrado del menú como autorización. El backend debe verificar los permisos de cada operación.
 - Algunas pantallas tienen datos simulados y acciones pendientes; otras consumen el backend. Revisar cada caso y no confundir una maqueta con una integración terminada.
 - Hay enlaces cuyo destino todavía no está implementado. No asumir que una opción del menú equivale a una ruta funcional.
 - El router y los archivos fuente son la referencia del estado actual. Actualizar estas notas cuando se resuelvan las limitaciones.

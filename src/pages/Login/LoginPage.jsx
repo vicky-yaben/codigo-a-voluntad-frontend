@@ -1,14 +1,15 @@
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
+import { useState } from 'react';
 import { CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
 import './Login.css';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 
 const Login = () => {
-  const navigate = useNavigate();
+  const [error, setError] = useState('');
   const handleSubmit = (e) => {
     e.preventDefault();
-    navigate('/inicio-colaborador');
+    setError('El inicio de sesión todavía no está disponible.');
   };
 
   return (
@@ -59,6 +60,7 @@ const Login = () => {
               </div>
 
               <Button type="submit" className="full-width login-submit">Ingresar</Button>
+              {error && <p className="form-error" role="alert">{error}</p>}
             </form>
 
             <footer className="card-footer">

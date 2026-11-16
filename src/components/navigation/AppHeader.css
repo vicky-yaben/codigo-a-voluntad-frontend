@@ -10,6 +10,25 @@
   gap: 20px;
 }
 
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.development-role-selector {
+  display: grid;
+  gap: 4px;
+  min-width: 220px;
+}
+
+.development-role-selector label {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .app-header__inner {
   justify-content: space-between;
   max-width: 1800px;
@@ -41,5 +60,14 @@
 
   .app-header__start > .app-brand img {
     width: 140px;
+  }
+
+  .app-header__actions {
+    width: 100%;
+  }
+
+  .development-role-selector {
+    flex: 1 1 200px;
+    min-width: 0;
   }
 }

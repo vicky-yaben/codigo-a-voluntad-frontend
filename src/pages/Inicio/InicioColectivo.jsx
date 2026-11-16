@@ -1,6 +1,5 @@
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
-import { Link } from 'react-router';
 import { Settings } from 'lucide-react';
 
 const DashboardOrganizacion = () => {
@@ -24,7 +23,7 @@ const DashboardOrganizacion = () => {
       status: 'Abierto',
       tags: ['React', 'Node.js'],
       details: '6 h / semana · Gratuito',
-      href: '/proyecto/red-alimentos',
+      href: '/proyectos/red-alimentos',
     },
     {
       id: 'mapa-cuidados',
@@ -33,7 +32,7 @@ const DashboardOrganizacion = () => {
       status: 'Abierto',
       tags: ['React', 'Node.js'],
       details: '6 h / semana · Gratuito',
-      href: '/proyecto/mapa-cuidados',
+      href: '/proyectos/mapa-cuidados',
     },
   ];
 
@@ -47,7 +46,6 @@ const DashboardOrganizacion = () => {
           notificationCount={organization.unreadNotifications}
           profileLabel="Menú de organización"
         >
-          <li><Link to="/inicio-colectivo">Inicio</Link></li>
           <li aria-current="page">Organización</li>
         </PageToolbar>
 

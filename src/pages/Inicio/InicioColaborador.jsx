@@ -1,6 +1,5 @@
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
-import { Link } from 'react-router';
 import { Settings } from 'lucide-react';
 
 const DashboardColaborador = () => {
@@ -24,7 +23,7 @@ const DashboardColaborador = () => {
       status: 'Abierto',
       tags: ['React', 'Node.js'],
       details: '6 h / semana · Gratuito',
-      href: '/proyecto/red-alimentos',
+      href: '/proyectos/red-alimentos',
     },
     {
       id: 'mapa-cuidados',
@@ -33,7 +32,7 @@ const DashboardColaborador = () => {
       status: 'Abierto',
       tags: ['React', 'Node.js'],
       details: '6 h / semana · Gratuito',
-      href: '/proyecto/mapa-cuidados',
+      href: '/proyectos/mapa-cuidados',
     },
   ];
 
@@ -46,7 +45,6 @@ const DashboardColaborador = () => {
           initials={user.initials}
           notificationCount={user.unreadNotifications}
         >
-          <li><Link to="/inicio-colaborador">Inicio</Link></li>
           <li aria-current="page">Colaborador</li>
         </PageToolbar>
 

@@ -9,30 +9,6 @@ import {
   Bell,
   SlidersHorizontal,
 } from 'lucide-react'
-import { matchPath } from 'react-router'
-
-const rolePaths = {
-  collective: ['/inicio-colectivo', '/colectivos/:id/editar'],
-  collaborator: [
-    '/inicio-colaborador',
-    '/proyectos',
-    '/filtrar-proyectos',
-    '/mis-postulaciones',
-    '/notificaciones',
-    '/mis-proyectos',
-    '/habilidades',
-    '/colaboradores/:id/editar',
-  ],
-}
-
-export function getNavigationRole(pathname) {
-  for (const [role, paths] of Object.entries(rolePaths)) {
-    if (paths.some(path => matchPath({ path, end: false }, pathname))) return role
-  }
-
-  return 'guest'
-}
-
 // Add entries with roles: ['collaborator'], ['collective'] or ['admin']
 // when their screens exist. Role filtering only controls navigation visibility.
 export const navigationItems = [

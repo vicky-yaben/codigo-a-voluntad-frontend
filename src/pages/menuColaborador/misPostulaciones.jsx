@@ -1,7 +1,6 @@
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
 import { useState } from 'react';
-import { Link } from 'react-router';
 import './misPostulaciones.css';
 
 const PostulacionesEnviadas = () => {
@@ -21,7 +20,7 @@ const PostulacionesEnviadas = () => {
       status: 'pending',
       statusLabel: 'Pendiente',
       badgeClass: 'badge-pending',
-      href: '/proyecto/red-alimentos',
+      href: '/proyectos/red-alimentos',
     },
     {
       id: 'mapa-cuidados',
@@ -31,7 +30,7 @@ const PostulacionesEnviadas = () => {
       status: 'accepted',
       statusLabel: 'Aceptada',
       badgeClass: 'badge-accepted',
-      href: '/proyecto/mapa-cuidados',
+      href: '/proyectos/mapa-cuidados',
     },
     {
       id: 'biblioteca-abierta',
@@ -41,7 +40,7 @@ const PostulacionesEnviadas = () => {
       status: 'rejected',
       statusLabel: 'Rechazada',
       badgeClass: 'badge-rejected',
-      href: '/proyecto/biblioteca-abierta',
+      href: '/proyectos/biblioteca-abierta',
     },
   ];
 
@@ -59,7 +58,6 @@ const PostulacionesEnviadas = () => {
           notificationCount={user.unreadNotifications}
           notificationsTo="/notificaciones"
         >
-          <li><Link to="/inicio-colaborador">Inicio</Link></li>
           <li aria-current="page">Mis postulaciones</li>
         </PageToolbar>
 

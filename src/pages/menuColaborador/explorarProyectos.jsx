@@ -1,7 +1,6 @@
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
 import SearchBar from '../../components/ui/SearchBar';
-import { Link } from 'react-router';
 import { SlidersHorizontal } from 'lucide-react';
 import './explorarProyectos.css';
 
@@ -24,7 +23,7 @@ const ExplorarProyectos = () => {
       status: 'Abierto',
       tags: ['React', 'Node.js'],
       details: '6 h / semana · Gratuito',
-      href: '/proyecto/red-alimentos',
+      href: '/proyectos/red-alimentos',
     },
     {
       id: 'mapa-cuidados',
@@ -33,7 +32,7 @@ const ExplorarProyectos = () => {
       status: 'Abierto',
       tags: ['React', 'Node.js'],
       details: '6 h / semana · Gratuito',
-      href: '/proyecto/mapa-cuidados',
+      href: '/proyectos/mapa-cuidados',
     },
     {
       id: 'biblioteca-abierta',
@@ -42,7 +41,7 @@ const ExplorarProyectos = () => {
       status: 'Abierto',
       tags: ['React', 'Node.js'],
       details: '6 h / semana · Gratuito',
-      href: '/proyecto/biblioteca-abierta',
+      href: '/proyectos/biblioteca-abierta',
     },
     {
       id: 'red-oficios',
@@ -51,7 +50,7 @@ const ExplorarProyectos = () => {
       status: 'Abierto',
       tags: ['React', 'Node.js'],
       details: '6 h / semana · Gratuito',
-      href: '/proyecto/red-oficios',
+      href: '/proyectos/red-oficios',
     },
   ];
 
@@ -64,7 +63,6 @@ const ExplorarProyectos = () => {
           notificationCount={user.unreadNotifications}
           notificationsTo="/notificaciones"
         >
-          <li><Link to="/inicio-colaborador">Inicio</Link></li>
           <li aria-current="page">Explorar proyectos</li>
         </PageToolbar>
 

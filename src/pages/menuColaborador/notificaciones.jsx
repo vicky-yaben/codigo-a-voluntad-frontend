@@ -1,7 +1,6 @@
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
 import { useState } from 'react';
-import { Link } from 'react-router';
 import { Mail, CheckCircle2 } from 'lucide-react';
 import './notificaciones.css';
 
@@ -50,7 +49,6 @@ const Notificaciones = () => {
           notificationCount={unreadCount}
           active
         >
-          <li><Link to="/inicio-colaborador">Inicio</Link></li>
           <li aria-current="page">Notificaciones</li>
         </PageToolbar>
 

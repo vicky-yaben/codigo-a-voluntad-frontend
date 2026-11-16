@@ -28,7 +28,6 @@ const FiltrosBusqueda = () => {
           notificationCount={user.unreadNotifications}
           notificationsTo="/notificaciones"
         >
-          <li><Link to="/inicio-colaborador">Inicio</Link></li>
           <li><Link to="/proyectos">Explorar proyectos</Link></li>
           <li aria-current="page">Filtros</li>
         </PageToolbar>

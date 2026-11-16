@@ -1,5 +1,7 @@
 import { Bell } from 'lucide-react';
 import Button from '../ui/Button';
+import { Link } from 'react-router';
+import { getHomePath, useSession } from '../../context/SessionContext';
 
 export default function PageToolbar({
   children,
@@ -9,10 +11,14 @@ export default function PageToolbar({
   active = false,
   profileLabel = 'Menú de usuario',
 }) {
+  const { role } = useSession();
   return (
     <header className="top-bar">
       <nav aria-label="Migas de pan" className="breadcrumbs">
-        <ol>{children}</ol>
+        <ol>
+          <li><Link to={getHomePath(role)}>Inicio</Link></li>
+          {children}
+        </ol>
       </nav>
       <div className="top-bar-actions">
         <Button
