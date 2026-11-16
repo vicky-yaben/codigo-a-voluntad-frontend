@@ -18,6 +18,17 @@
     margin: 0 auto;
 }
 
+.registro-colaborador__grupo {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.registro-colaborador__error {
+    color: #b42318;
+}
+
 /* Título y paso actual */
 .registro-colaborador h1 {
     margin: 0 0 8px;
@@ -29,7 +40,7 @@
 
 .registro-colaborador__paso {
     margin: 0 0 28px;
-    color: #77738f;
+    color: #625a75;
     font-size: 15px;
 }
 
@@ -104,7 +115,7 @@
 /* Ayudas y errores */
 .registro-colaborador__campo p {
     margin: 0;
-    color: #77738f;
+    color: #625a75;
     font-size: 13px;
     line-height: 1.5;
 }

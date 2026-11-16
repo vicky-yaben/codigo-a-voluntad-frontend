@@ -15,30 +15,48 @@ const TITULOS = [
 
 const NOMBRES_PASOS = ['Identidad', 'Habilidades', 'Contacto'];
 
-export default function RegistrarseColaborador() {
+export default function RegistrarseColaborador({
+    modo = 'registro',
+    datosIniciales = null,
+    onGuardar
+}) {
+    const esEdicion = modo === 'edicion';
+
     const [paso, setPaso] = useState(1);
+    const [errorIdentidad, setErrorIdentidad] = useState('');
+    const [guardando, setGuardando] = useState(false);
+    const [errorGuardado, setErrorGuardado] = useState('');
+    const [guardado, setGuardado] = useState(false);
+    const guardandoRef = useRef(false);
 
     const [identidad, setIdentidad] = useState({
-        usuario: '',
-        nombre: '',
-        apellido: '',
-        usuarioGit: '',
-        pronombres: [],
-        descripcion: ''
+        usuario: datosIniciales?.usuario ?? '',
+        nombre: datosIniciales?.nombre ?? '',
+        apellido: datosIniciales?.apellido ?? '',
+        usuarioGit: datosIniciales?.usuarioGit ?? '',
+        pronombres: datosIniciales?.pronombres ?? [],
+        descripcion: datosIniciales?.descripcion ?? ''
     });
 
-    const [errorIdentidad, setErrorIdentidad] = useState('');
-
     const [habilidadesDisponibles, setHabilidadesDisponibles] = useState([]);
-    const [habilidadesSeleccionadas, setHabilidadesSeleccionadas] = useState([]);
+    const [habilidadesSeleccionadas, setHabilidadesSeleccionadas] = useState(() =>
+        (datosIniciales?.habilidades ?? []).map(habilidad =>
+            typeof habilidad === 'string' ? habilidad : habilidad.codigoHabilidad
+        )
+    );
     const [busquedaHabilidad, setBusquedaHabilidad] = useState('');
     const [cargandoHabilidades, setCargandoHabilidades] = useState(true);
     const [errorHabilidades, setErrorHabilidades] = useState('');
     const [intentoCarga, setIntentoCarga] = useState(0);
 
-    const [mediosContacto, setMediosContacto] = useState([
+    const [mediosContacto, setMediosContacto] = useState(() => [
+        ...(datosIniciales?.mediosContacto ?? []).map((medio, indice) => ({
+            ...medio,
+            id: indice,
+            confirmado: true
+        })),
         {
-            id: 0,
+            id: datosIniciales?.mediosContacto?.length ?? 0,
             tipoMedioContacto: 'Email',
             valor: '',
             confirmado: false
@@ -46,12 +64,14 @@ export default function RegistrarseColaborador() {
     ]);
 
     const [errorContacto, setErrorContacto] = useState('');
-    const [enviarNotificaciones, setEnviarNotificaciones] = useState(false);
+    const [enviarNotificaciones, setEnviarNotificaciones] = useState(
+        datosIniciales?.enviarNotificaciones ?? false
+    );
 
     const usuarioRef = useRef(null);
     const buscadorHabilidadesRef = useRef(null);
     const tituloRef = useRef(null);
-    const siguienteContactoId = useRef(1);
+    const siguienteContactoId = useRef((datosIniciales?.mediosContacto?.length ?? 0) + 1);
 
     // Ubica el foco al entrar a cada paso.
     useEffect(() => {
@@ -63,6 +83,7 @@ export default function RegistrarseColaborador() {
             tituloRef.current?.focus();
         }
     }, [paso]);
+
 
     // Obtiene las habilidades del backend.
     useEffect(() => {
@@ -232,11 +253,6 @@ export default function RegistrarseColaborador() {
         setErrorContacto('');
     }
 
-    function quitarMedioContacto(id) {
-        setMediosContacto(actuales =>
-            actuales.filter(medio => medio.id !== id)
-        );
-    }
 
     const habilidadesFiltradas = habilidadesDisponibles.filter(habilidad =>
         habilidad.titulo.toLocaleLowerCase('es').includes(
@@ -248,9 +264,45 @@ export default function RegistrarseColaborador() {
         medio => !medio.confirmado && medio.valor.trim() !== ''
     );
 
-    const hayContactoConfirmado = mediosContacto.some(
-        medio => medio.confirmado
-    );
+    async function enviarFormulario(event) {
+        event.preventDefault();
+        if (guardandoRef.current || hayContactosPendientes) return;
+
+        guardandoRef.current = true;
+        setGuardando(true);
+        setErrorGuardado('');
+        setGuardado(false);
+
+        const datos = {
+            ...identidad,
+            usuario: identidad.usuario.trim(),
+            habilidades: habilidadesSeleccionadas,
+            mediosContacto: mediosContacto
+                .filter(medio => medio.confirmado)
+                .map(({ tipoMedioContacto, valor }) => ({ tipoMedioContacto, valor })),
+            enviarNotificaciones
+        };
+
+        try {
+            if (onGuardar) {
+                await onGuardar(datos);
+            } else {
+                const baseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
+                const respuesta = await fetch(`${baseUrl}/colaboradores`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(datos)
+                });
+                if (!respuesta.ok) throw new Error('No se pudo crear la cuenta.');
+            }
+            setGuardado(true);
+        } catch {
+            setErrorGuardado('No pudimos guardar los datos. Siguen en el formulario para que puedas reintentar.');
+        } finally {
+            guardandoRef.current = false;
+            setGuardando(false);
+        }
+    }
 
     function agregarMedioContacto() {
     const id = siguienteContactoId.current++;
@@ -273,10 +325,10 @@ export default function RegistrarseColaborador() {
         <main className="registro-colaborador">
             <div className="registro-colaborador__contenido">
                 <h1 ref={tituloRef} tabIndex={-1}>
-                    {TITULOS[paso - 1]}
+                    {esEdicion ? 'Editá tu perfil de colaborador' : TITULOS[paso - 1]}
                 </h1>
 
-                <p className="registro-colaborador__paso">
+                <p className="registro-colaborador__paso" role="status">
                     Paso {paso} de 3 · {NOMBRES_PASOS[paso - 1]}
                 </p>
 
@@ -285,6 +337,7 @@ export default function RegistrarseColaborador() {
                     <form
                         className="registro-colaborador__formulario"
                         onSubmit={continuarIdentidad}
+                        onChange={() => setGuardado(false)}
                     >
                         <p className="registro-colaborador__aviso">
                             Los campos con * son obligatorios.
@@ -445,6 +498,7 @@ export default function RegistrarseColaborador() {
                     <form
                         className="registro-colaborador__formulario"
                         onSubmit={continuarHabilidades}
+                        onChange={() => setGuardado(false)}
                     >
                         <div className="registro-colaborador__campo">
                             <label htmlFor="buscar-habilidad">
@@ -555,10 +609,15 @@ export default function RegistrarseColaborador() {
                 {paso === 3 && (
                     <form
                         className="registro-colaborador__formulario"
-                        onSubmit={event => event.preventDefault()}
+                        onSubmit={enviarFormulario}
+                        onChange={() => setGuardado(false)}
+                        aria-busy={guardando}
                     >
+                        <fieldset className="registro-colaborador__grupo" disabled={guardando}>
                         <p className="registro-colaborador__aviso">
-                            Podés registrarte sin agregar medios de contacto.
+                            {esEdicion
+                                ? 'Podés mantener, eliminar o agregar medios de contacto. '
+                                : 'Podés registrarte sin agregar medios de contacto. '}
                             Completá un contacto y presioná Agregar para confirmarlo.
                             Estos datos no son públicos: el colectivo podrá consultarlos
                             cuando acepte tu postulación.
@@ -701,11 +760,18 @@ export default function RegistrarseColaborador() {
 
                             <button
                                 type="submit"
-                                disabled={hayContactosPendientes}
+                                disabled={hayContactosPendientes || guardando || (!esEdicion && guardado)}
                             >
-                                Crear cuenta
+                                {guardando ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Crear cuenta'}
                             </button>
                         </div>
+                        </fieldset>
+                        <p role="status">
+                            {guardando ? 'Guardando tus datos…' : guardado
+                                ? esEdicion ? 'Los cambios se guardaron correctamente.' : 'Tu cuenta se creó correctamente.'
+                                : ''}
+                        </p>
+                        {errorGuardado && <p className="registro-colaborador__error" role="alert">{errorGuardado}</p>}
                     </form>
                 )}
             </div>

@@ -13,17 +13,18 @@ const TIPOS_COLECTIVO = [
     { value: 'Asamblea', label: 'Asamblea' }
 ];
 
-export default function RegistrarseColectivo() {
+export default function RegistrarseColectivo({ modo = 'registro', datosIniciales = null, onGuardar }) {
+    const esEdicion = modo === 'edicion';
     const navigate = useNavigate();
     const nombreRef = useRef(null);
     const mensajeRef = useRef(null);
     const enviandoRef = useRef(false);
 
     const [datos, setDatos] = useState({
-        nombre: '',
-        descripcion: '',
-        tipoColectivo: '',
-        ubicacionId: ''
+        nombre: datosIniciales?.nombre ?? '',
+        descripcion: datosIniciales?.descripcion ?? '',
+        tipoColectivo: datosIniciales?.tipoColectivo ?? '',
+        ubicacionId: datosIniciales?.ubicacion?.id == null ? '' : String(datosIniciales.ubicacion.id)
     });
 
     const [ubicaciones, setUbicaciones] = useState([]);
@@ -80,7 +81,9 @@ export default function RegistrarseColectivo() {
             } catch {
                 if (!controller.signal.aborted) {
                     setErrorUbicaciones(
-                        'No pudimos cargar las ubicaciones. Podés reintentar o registrarte sin indicar una.'
+                        esEdicion
+                            ? 'No pudimos cargar las ubicaciones. Podés reintentar; conservaremos la ubicación actual.'
+                            : 'No pudimos cargar las ubicaciones. Podés reintentar o registrarte sin indicar una.'
                     );
                 }
             } finally {
@@ -93,7 +96,7 @@ export default function RegistrarseColectivo() {
         cargarUbicaciones();
 
         return () => controller.abort();
-    }, [intentoCarga]);
+    }, [intentoCarga, esEdicion]);
 
     function actualizarCampo(event) {
         const { name, value } = event.target;
@@ -106,7 +109,7 @@ export default function RegistrarseColectivo() {
         setError('');
     }
 
-    async function registrarColectivo(event) {
+    async function guardarColectivo(event) {
         event.preventDefault();
 
         if (enviandoRef.current || registrado) return;
@@ -123,7 +126,8 @@ export default function RegistrarseColectivo() {
 
         const ubicacion = ubicaciones.find(
             opcion => String(opcion.id) === datos.ubicacionId
-        );
+        ) ?? (String(datosIniciales?.ubicacion?.id) === datos.ubicacionId
+            ? datosIniciales.ubicacion : undefined);
 
         if (datos.ubicacionId && !ubicacion) {
             setError('Seleccioná una ubicación válida o dejala sin indicar.');
@@ -147,22 +151,28 @@ export default function RegistrarseColectivo() {
         setError('');
 
         try {
-            const respuesta = await fetch(`${API_URL}/colectivos`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(nuevoColectivo)
-            });
+            if (onGuardar) {
+                await onGuardar(nuevoColectivo);
+            } else {
+                const respuesta = await fetch(`${API_URL}/colectivos`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(nuevoColectivo)
+                });
 
-            if (!respuesta.ok) {
-                throw new Error('No se pudo registrar el colectivo.');
+                if (!respuesta.ok) {
+                    throw new Error('No se pudo registrar el colectivo.');
+                }
             }
 
             setRegistrado(true);
         } catch {
             setError(
-                'No pudimos confirmar el registro. Los datos siguen en el formulario. Revisá la conexión antes de reintentar.'
+                esEdicion
+                    ? 'No pudimos guardar los cambios. Los datos siguen en el formulario para que puedas reintentar.'
+                    : 'No pudimos confirmar el registro. Los datos siguen en el formulario. Revisá la conexión antes de reintentar.'
             );
         } finally {
             enviandoRef.current = false;
@@ -173,22 +183,35 @@ export default function RegistrarseColectivo() {
     return (
         <main className="registro-colectivo">
             <div className="registro-colectivo__contenido">
-                <h1>Registrá tu colectivo</h1>
+                <h1>{esEdicion ? 'Editá el perfil de tu colectivo' : 'Registrá tu colectivo'}</h1>
 
                 <p className="registro-colectivo__introduccion">
-                    Contanos sobre tu organización y la causa que impulsa.
+                    {esEdicion
+                        ? 'Actualizá los datos de tu organización y la causa que impulsa.'
+                        : 'Contanos sobre tu organización y la causa que impulsa.'}
                 </p>
 
                 {registrado ? (
                     <div className="registro-colectivo__formulario">
                         <h2 ref={mensajeRef} tabIndex={-1}>
-                            Colectivo registrado
+                            {esEdicion ? 'Cambios guardados' : 'Colectivo registrado'}
                         </h2>
 
                         <p>
                             Los datos de tu organización se guardaron
                             correctamente.
                         </p>
+
+                        <button
+                            type="button"
+                            hidden={!esEdicion}
+                            onClick={() => {
+                                setRegistrado(false);
+                                requestAnimationFrame(() => nombreRef.current?.focus());
+                            }}
+                        >
+                            Seguir editando
+                        </button>
 
                         <button
                             type="button"
@@ -200,7 +223,8 @@ export default function RegistrarseColectivo() {
                 ) : (
                     <form
                         className="registro-colectivo__formulario"
-                        onSubmit={registrarColectivo}
+                        onSubmit={guardarColectivo}
+                        aria-busy={enviando}
                     >
                         <p className="registro-colectivo__aviso">
                             Los campos con * son obligatorios.
@@ -286,6 +310,7 @@ export default function RegistrarseColectivo() {
                                 <select
                                     id="ubicacion-colectivo"
                                     name="ubicacionId"
+                                    aria-describedby={esEdicion && datosIniciales?.ubicacion?.id ? 'ubicacion-edicion-ayuda' : undefined}
                                     value={datos.ubicacionId}
                                     onChange={actualizarCampo}
                                     disabled={
@@ -293,11 +318,19 @@ export default function RegistrarseColectivo() {
                                         Boolean(errorUbicaciones)
                                     }
                                 >
-                                    <option value="">
+                                    <option value="" disabled={esEdicion && Boolean(datosIniciales?.ubicacion?.id)}>
                                         {cargandoUbicaciones
                                             ? 'Cargando ubicaciones…'
                                             : 'Prefiero no indicar'}
                                     </option>
+
+                                    {datosIniciales?.ubicacion?.id != null && !ubicaciones.some(
+                                        ubicacion => String(ubicacion.id) === String(datosIniciales.ubicacion.id)
+                                    ) && (
+                                        <option value={String(datosIniciales.ubicacion.id)}>
+                                            {datosIniciales.ubicacion.nombre || `Ubicación actual (${datosIniciales.ubicacion.id})`}
+                                        </option>
+                                    )}
 
                                     {ubicaciones.map(ubicacion => (
                                         <option
@@ -308,6 +341,12 @@ export default function RegistrarseColectivo() {
                                         </option>
                                     ))}
                                 </select>
+
+                                {esEdicion && datosIniciales?.ubicacion?.id && (
+                                    <p id="ubicacion-edicion-ayuda">
+                                        Podés cambiar la ubicación actual. Por el momento no es posible quitarla.
+                                    </p>
+                                )}
 
                                 {errorUbicaciones && (
                                     <>
@@ -343,23 +382,23 @@ export default function RegistrarseColectivo() {
                         )}
 
                         {enviando && (
-                            <p role="status">Registrando colectivo…</p>
+                            <p role="status">{esEdicion ? 'Guardando cambios…' : 'Registrando colectivo…'}</p>
                         )}
 
                         <div className="registro-colectivo__acciones">
                             <button
                                 type="button"
                                 className="registro-colectivo__secundario"
-                                onClick={() => navigate('/elegir-rol')}
+                                onClick={() => navigate(esEdicion ? '/' : '/elegir-rol')}
                                 disabled={enviando}
                             >
-                                Atrás
+                                {esEdicion ? 'Volver al inicio' : 'Atrás'}
                             </button>
 
                             <button type="submit" disabled={enviando}>
                                 {enviando
-                                    ? 'Registrando…'
-                                    : 'Registrar colectivo'}
+                                    ? esEdicion ? 'Guardando…' : 'Registrando…'
+                                    : esEdicion ? 'Guardar cambios' : 'Registrar colectivo'}
                             </button>
                         </div>
                     </form>
