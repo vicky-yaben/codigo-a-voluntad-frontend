@@ -1,6 +1,9 @@
+import Button from '../../components/ui/Button';
+import Input from '../../components/ui/Input';
+import Select from '../../components/ui/Select';
+import Textarea from '../../components/ui/Textarea';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import './RegistrarseColectivo.css';
 
 const API_URL = (
     import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
@@ -24,7 +27,7 @@ export default function RegistrarseColectivo({ modo = 'registro', datosIniciales
         nombre: datosIniciales?.nombre ?? '',
         descripcion: datosIniciales?.descripcion ?? '',
         tipoColectivo: datosIniciales?.tipoColectivo ?? '',
-        ubicacionId: datosIniciales?.ubicacion?.id == null ? '' : String(datosIniciales.ubicacion.id)
+        ubicacionId: String(datosIniciales?.ubicacion?.id ?? '')
     });
 
     const [ubicaciones, setUbicaciones] = useState([]);
@@ -35,10 +38,6 @@ export default function RegistrarseColectivo({ modo = 'registro', datosIniciales
     const [enviando, setEnviando] = useState(false);
     const [error, setError] = useState('');
     const [registrado, setRegistrado] = useState(false);
-
-    useEffect(() => {
-        nombreRef.current?.focus();
-    }, []);
 
     useEffect(() => {
         if (error || registrado) {
@@ -63,17 +62,6 @@ export default function RegistrarseColectivo({ modo = 'registro', datosIniciales
                 }
 
                 const resultado = await respuesta.json();
-
-                if (
-                    !Array.isArray(resultado) ||
-                    resultado.some(ubicacion =>
-                        !ubicacion ||
-                        ubicacion.id == null ||
-                        typeof ubicacion.nombre !== 'string'
-                    )
-                ) {
-                    throw new Error('El catálogo recibido no es válido.');
-                }
 
                 if (!controller.signal.aborted) {
                     setUbicaciones(resultado);
@@ -181,18 +169,18 @@ export default function RegistrarseColectivo({ modo = 'registro', datosIniciales
     }
 
     return (
-        <main className="registro-colectivo">
-            <div className="registro-colectivo__contenido">
+        <main className="form-page registro-colectivo">
+            <div className="form-page__content">
                 <h1>{esEdicion ? 'Editá el perfil de tu colectivo' : 'Registrá tu colectivo'}</h1>
 
-                <p className="registro-colectivo__introduccion">
+                <p className="form-intro">
                     {esEdicion
                         ? 'Actualizá los datos de tu organización y la causa que impulsa.'
                         : 'Contanos sobre tu organización y la causa que impulsa.'}
                 </p>
 
                 {registrado ? (
-                    <div className="registro-colectivo__formulario">
+                    <div className="panel">
                         <h2 ref={mensajeRef} tabIndex={-1}>
                             {esEdicion ? 'Cambios guardados' : 'Colectivo registrado'}
                         </h2>
@@ -202,7 +190,7 @@ export default function RegistrarseColectivo({ modo = 'registro', datosIniciales
                             correctamente.
                         </p>
 
-                        <button
+                        <Button
                             type="button"
                             hidden={!esEdicion}
                             onClick={() => {
@@ -211,38 +199,39 @@ export default function RegistrarseColectivo({ modo = 'registro', datosIniciales
                             }}
                         >
                             Seguir editando
-                        </button>
+                        </Button>
 
-                        <button
+                        <Button
                             type="button"
                             onClick={() => navigate('/')}
                         >
                             Volver al inicio
-                        </button>
+                        </Button>
                     </div>
                 ) : (
                     <form
-                        className="registro-colectivo__formulario"
+                        className="panel"
                         onSubmit={guardarColectivo}
                         aria-busy={enviando}
                     >
-                        <p className="registro-colectivo__aviso">
+                        <p className="form-note">
                             Los campos con * son obligatorios.
                             La ubicación es opcional.
                         </p>
 
                         <fieldset
-                            className="registro-colectivo__campos"
+                            className="form-columns"
                             disabled={enviando}
                         >
                             <legend>Datos de la organización</legend>
 
-                            <div className="registro-colectivo__campo">
+                            <div className="form-field">
                                 <label htmlFor="nombre-colectivo">
                                     Nombre del colectivo *
                                 </label>
 
-                                <input
+                                <Input
+                                    autoFocus
                                     ref={nombreRef}
                                     id="nombre-colectivo"
                                     name="nombre"
@@ -254,12 +243,12 @@ export default function RegistrarseColectivo({ modo = 'registro', datosIniciales
                                 />
                             </div>
 
-                            <div className="registro-colectivo__campo">
+                            <div className="form-field">
                                 <label htmlFor="tipo-colectivo">
                                     Tipo de colectivo *
                                 </label>
 
-                                <select
+                                <Select
                                     id="tipo-colectivo"
                                     name="tipoColectivo"
                                     value={datos.tipoColectivo}
@@ -278,15 +267,15 @@ export default function RegistrarseColectivo({ modo = 'registro', datosIniciales
                                             {tipo.label}
                                         </option>
                                     ))}
-                                </select>
+                                </Select>
                             </div>
 
-                            <div className="registro-colectivo__campo registro-colectivo__campo--completo">
+                            <div className="form-field form-field--full">
                                 <label htmlFor="descripcion-colectivo">
                                     Descripción *
                                 </label>
 
-                                <textarea
+                                <Textarea
                                     id="descripcion-colectivo"
                                     name="descripcion"
                                     rows={5}
@@ -302,12 +291,12 @@ export default function RegistrarseColectivo({ modo = 'registro', datosIniciales
                                 </p>
                             </div>
 
-                            <div className="registro-colectivo__campo registro-colectivo__campo--completo">
+                            <div className="form-field form-field--full">
                                 <label htmlFor="ubicacion-colectivo">
                                     Ubicación (opcional)
                                 </label>
 
-                                <select
+                                <Select
                                     id="ubicacion-colectivo"
                                     name="ubicacionId"
                                     aria-describedby={esEdicion && datosIniciales?.ubicacion?.id ? 'ubicacion-edicion-ayuda' : undefined}
@@ -340,7 +329,7 @@ export default function RegistrarseColectivo({ modo = 'registro', datosIniciales
                                             {ubicacion.nombre}
                                         </option>
                                     ))}
-                                </select>
+                                </Select>
 
                                 {esEdicion && datosIniciales?.ubicacion?.id && (
                                     <p id="ubicacion-edicion-ayuda">
@@ -354,17 +343,17 @@ export default function RegistrarseColectivo({ modo = 'registro', datosIniciales
                                             {errorUbicaciones}
                                         </p>
 
-                                        <button
+                                        <Button
+                                          variant="secondary"
                                             type="button"
-                                            className="registro-colectivo__secundario"
-                                            onClick={() =>
+                                                                                        onClick={() =>
                                                 setIntentoCarga(
                                                     actual => actual + 1
                                                 )
                                             }
                                         >
                                             Reintentar ubicaciones
-                                        </button>
+                                        </Button>
                                     </>
                                 )}
                             </div>
@@ -373,7 +362,7 @@ export default function RegistrarseColectivo({ modo = 'registro', datosIniciales
                         {error && (
                             <p
                                 ref={mensajeRef}
-                                className="registro-colectivo__error"
+                                className="form-error"
                                 role="alert"
                                 tabIndex={-1}
                             >
@@ -385,21 +374,21 @@ export default function RegistrarseColectivo({ modo = 'registro', datosIniciales
                             <p role="status">{esEdicion ? 'Guardando cambios…' : 'Registrando colectivo…'}</p>
                         )}
 
-                        <div className="registro-colectivo__acciones">
-                            <button
+                        <div className="form-actions">
+                            <Button
+                              variant="secondary"
                                 type="button"
-                                className="registro-colectivo__secundario"
-                                onClick={() => navigate(esEdicion ? '/' : '/elegir-rol')}
+                                                                onClick={() => navigate(esEdicion ? '/' : '/elegir-rol')}
                                 disabled={enviando}
                             >
                                 {esEdicion ? 'Volver al inicio' : 'Atrás'}
-                            </button>
+                            </Button>
 
-                            <button type="submit" disabled={enviando}>
+                            <Button type="submit" disabled={enviando}>
                                 {enviando
                                     ? esEdicion ? 'Guardando…' : 'Registrando…'
                                     : esEdicion ? 'Guardar cambios' : 'Registrar colectivo'}
-                            </button>
+                            </Button>
                         </div>
                     </form>
                 )}

@@ -1,3 +1,5 @@
+import PageToolbar from '../../components/navigation/PageToolbar';
+import Button from '../../components/ui/Button';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Mail, CheckCircle2 } from 'lucide-react';
@@ -41,47 +43,23 @@ const Notificaciones = () => {
 
   return (
     <div className="dashboard-layout">
-      <div className="notificaciones-page-container">
-        {/* Barra superior */}
-        <header className="top-bar">
-          <nav aria-label="Migas de pan" className="breadcrumbs">
-            <ol>
-              <li><Link to="/inicio-colaborador">Inicio</Link></li>
-              <li aria-current="page">Notificaciones</li>
-            </ol>
-          </nav>
+      <div className="app-page notificaciones-page-container">
 
-          <div className="top-bar-actions">
-            <button
-              type="button"
-              className="btn-notification active-notification"
-              aria-label={
-                unreadCount > 0
-                  ? `Notificaciones, ${unreadCount} sin leer`
-                  : 'Notificaciones, sin notificaciones nuevas'
-              }
-            >
-              <span className="icon bell-icon" aria-hidden="true"></span>
-              {unreadCount > 0 && (
-                <span className="badge-count" aria-hidden="true">
-                  {unreadCount}
-                </span>
-              )}
-            </button>
-            <button type="button" className="btn-profile" aria-label="Menú de usuario">
-              <div className="avatar">AM</div>
-            </button>
-          </div>
-        </header>
+        <PageToolbar
+          initials="AM"
+          notificationCount={unreadCount}
+          active
+        >
+          <li><Link to="/inicio-colaborador">Inicio</Link></li>
+          <li aria-current="page">Notificaciones</li>
+        </PageToolbar>
 
-        {/* Contenido de la vista */}
         <main className="main-content">
           <header className="page-header">
             <h1>Lo nuevo en tu comunidad</h1>
             <p>Invitaciones y novedades, en un solo lugar.</p>
           </header>
 
-          {/* Listado de Notificaciones */}
           <section className="notifications-list" aria-labelledby="notifications-heading">
             <h2 id="notifications-heading" className="sr-only">
               Listado de notificaciones recientes
@@ -90,7 +68,7 @@ const Notificaciones = () => {
             {notifications.map(({ id, title, body, time, unread, type }) => (
               <article
                 key={id}
-                className={`notification-card ${
+                className={`panel notification-card ${
                   unread ? 'unread-notification' : 'read-notification'
                 }`}
               >
@@ -124,13 +102,14 @@ const Notificaciones = () => {
                     {unread && (
                       <>
                         {' · '}
-                        <button
+                        <Button
+                          variant="ghost"
                           type="button"
                           className="btn-link-action"
                           onClick={() => markAsRead(id)}
                         >
                           Marcar como leída
-                        </button>
+                        </Button>
                       </>
                     )}
                   </p>

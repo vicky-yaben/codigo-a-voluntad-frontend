@@ -1,5 +1,13 @@
+import SearchBar from '../../components/ui/SearchBar';
+import Button from '../../components/ui/Button';
+import Checkbox from '../../components/ui/Checkbox';
+import Input from '../../components/ui/Input';
+import Select from '../../components/ui/Select';
+import Textarea from '../../components/ui/Textarea';
 import { useEffect, useRef, useState } from 'react';
 import './RegistrarseColaborador.css';
+
+const API_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
 
 const OPCIONES_PRONOMBRES = [
     { value: 'ella/ellas', label: 'Ella / ellas' },
@@ -84,7 +92,6 @@ export default function RegistrarseColaborador({
         }
     }, [paso]);
 
-
     // Obtiene las habilidades del backend.
     useEffect(() => {
         const controller = new AbortController();
@@ -94,12 +101,7 @@ export default function RegistrarseColaborador({
             setErrorHabilidades('');
 
             try {
-                const baseUrl = (
-                    import.meta.env.VITE_API_BASE_URL ||
-                    'http://localhost:3000'
-                ).replace(/\/$/, '');
-
-                const respuesta = await fetch(`${baseUrl}/habilidades`, {
+                const respuesta = await fetch(`${API_URL}/habilidades`, {
                     signal: controller.signal
                 });
 
@@ -108,17 +110,6 @@ export default function RegistrarseColaborador({
                 }
 
                 const habilidades = await respuesta.json();
-
-                if (
-                    !Array.isArray(habilidades) ||
-                    habilidades.some(habilidad =>
-                        !habilidad ||
-                        typeof habilidad.codigoHabilidad !== 'string' ||
-                        typeof habilidad.titulo !== 'string'
-                    )
-                ) {
-                    throw new Error('El catálogo recibido no es válido.');
-                }
 
                 if (!controller.signal.aborted) {
                     setHabilidadesDisponibles(habilidades);
@@ -246,13 +237,10 @@ export default function RegistrarseColaborador({
     }
 
     function quitarMedioContacto(id) {
-            setMediosContacto(actuales =>
-                actuales.filter(medio => medio.id !== id)
-            );
+        setMediosContacto(actuales => actuales.filter(medio => medio.id !== id));
 
         setErrorContacto('');
     }
-
 
     const habilidadesFiltradas = habilidadesDisponibles.filter(habilidad =>
         habilidad.titulo.toLocaleLowerCase('es').includes(
@@ -287,8 +275,7 @@ export default function RegistrarseColaborador({
             if (onGuardar) {
                 await onGuardar(datos);
             } else {
-                const baseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
-                const respuesta = await fetch(`${baseUrl}/colaboradores`, {
+                const respuesta = await fetch(`${API_URL}/colaboradores`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(datos)
@@ -305,51 +292,44 @@ export default function RegistrarseColaborador({
     }
 
     function agregarMedioContacto() {
-    const id = siguienteContactoId.current++;
+        const id = siguienteContactoId.current++;
 
-    setMediosContacto(actuales => [
-        ...actuales,
-        {
-            id,
-            tipoMedioContacto: 'Email',
-            valor: '',
-            confirmado: false
-        }
-    ]);
+        setMediosContacto(actuales => [
+            ...actuales,
+            { id, tipoMedioContacto: 'Email', valor: '', confirmado: false }
+        ]);
 
-    setErrorContacto('');
-}
-
+        setErrorContacto('');
+    }
 
     return (
-        <main className="registro-colaborador">
-            <div className="registro-colaborador__contenido">
+        <main className="form-page registro-colaborador">
+            <div className="form-page__content">
                 <h1 ref={tituloRef} tabIndex={-1}>
                     {esEdicion ? 'Editá tu perfil de colaborador' : TITULOS[paso - 1]}
                 </h1>
 
-                <p className="registro-colaborador__paso" role="status">
+                <p className="form-intro" role="status">
                     Paso {paso} de 3 · {NOMBRES_PASOS[paso - 1]}
                 </p>
 
-                {/* PASO 1: IDENTIDAD */}
                 {paso === 1 && (
                     <form
-                        className="registro-colaborador__formulario"
+                        className="panel"
                         onSubmit={continuarIdentidad}
                         onChange={() => setGuardado(false)}
                     >
-                        <p className="registro-colaborador__aviso">
+                        <p className="form-note">
                             Los campos con * son obligatorios.
                         </p>
 
-                        <div className="registro-colaborador__campos">
-                            <div className="registro-colaborador__campo registro-colaborador__campo--completo">
+                        <div className="form-columns">
+                            <div className="form-field form-field--full">
                                 <label htmlFor="usuario">
                                     Usuario / nombre de fantasía *
                                 </label>
 
-                                <input
+                                <Input
                                     ref={usuarioRef}
                                     id="usuario"
                                     name="usuario"
@@ -374,7 +354,7 @@ export default function RegistrarseColaborador({
                                 {errorIdentidad && (
                                     <p
                                         id="usuario-error"
-                                        className="registro-colaborador__error"
+                                        className="form-error"
                                         role="alert"
                                     >
                                         {errorIdentidad}
@@ -382,12 +362,12 @@ export default function RegistrarseColaborador({
                                 )}
                             </div>
 
-                            <div className="registro-colaborador__campo">
+                            <div className="form-field">
                                 <label htmlFor="nombre">
                                     Nombre (opcional)
                                 </label>
 
-                                <input
+                                <Input
                                     id="nombre"
                                     name="nombre"
                                     type="text"
@@ -397,12 +377,12 @@ export default function RegistrarseColaborador({
                                 />
                             </div>
 
-                            <div className="registro-colaborador__campo">
+                            <div className="form-field">
                                 <label htmlFor="apellido">
                                     Apellido (opcional)
                                 </label>
 
-                                <input
+                                <Input
                                     id="apellido"
                                     name="apellido"
                                     type="text"
@@ -412,12 +392,12 @@ export default function RegistrarseColaborador({
                                 />
                             </div>
 
-                            <div className="registro-colaborador__campo">
+                            <div className="form-field">
                                 <label htmlFor="usuarioGit">
                                     Usuario de GitHub o GitLab (opcional)
                                 </label>
 
-                                <input
+                                <Input
                                     id="usuarioGit"
                                     name="usuarioGit"
                                     type="text"
@@ -426,7 +406,7 @@ export default function RegistrarseColaborador({
                                 />
                             </div>
 
-                            <div className="registro-colaborador__campo">
+                            <div className="form-field">
                                 <span id="pronombres-etiqueta">
                                     Pronombres (opcional)
                                 </span>
@@ -453,8 +433,7 @@ export default function RegistrarseColaborador({
                                                 className="pronombres-desplegable__opcion"
                                                 key={opcion.value}
                                             >
-                                                <input
-                                                    type="checkbox"
+                                                <Checkbox
                                                     name="pronombres"
                                                     value={opcion.value}
                                                     checked={identidad.pronombres.includes(
@@ -470,12 +449,12 @@ export default function RegistrarseColaborador({
                                 </details>
                             </div>
 
-                            <div className="registro-colaborador__campo registro-colaborador__campo--completo">
+                            <div className="form-field form-field--full">
                                 <label htmlFor="descripcion">
                                     Breve presentación (opcional)
                                 </label>
 
-                                <textarea
+                                <Textarea
                                     id="descripcion"
                                     name="descripcion"
                                     rows={4}
@@ -485,30 +464,25 @@ export default function RegistrarseColaborador({
                             </div>
                         </div>
 
-                        <div className="registro-colaborador__acciones registro-colaborador__acciones--solo">
-                            <button type="submit">
+                        <div className="form-actions form-actions--end">
+                            <Button type="submit">
                                 Continuar
-                            </button>
+                            </Button>
                         </div>
                     </form>
                 )}
 
-                {/* PASO 2: HABILIDADES */}
                 {paso === 2 && (
                     <form
-                        className="registro-colaborador__formulario"
+                        className="panel"
                         onSubmit={continuarHabilidades}
                         onChange={() => setGuardado(false)}
                     >
-                        <div className="registro-colaborador__campo">
-                            <label htmlFor="buscar-habilidad">
-                                Buscar habilidades
-                            </label>
-
-                            <input
+                        <div className="form-field">
+                            <SearchBar
+                                label="Buscar habilidades"
                                 ref={buscadorHabilidadesRef}
                                 id="buscar-habilidad"
-                                type="search"
                                 placeholder="Ej.: React, Java, testing…"
                                 value={busquedaHabilidad}
                                 onChange={event =>
@@ -536,14 +510,14 @@ export default function RegistrarseColaborador({
                                     {errorHabilidades}
                                 </p>
 
-                                <button
+                                <Button
                                     type="button"
                                     onClick={() =>
                                         setIntentoCarga(actual => actual + 1)
                                     }
                                 >
                                     Reintentar
-                                </button>
+                                </Button>
                             </>
                         ) : habilidadesDisponibles.length === 0 ? (
                             <p>
@@ -566,8 +540,7 @@ export default function RegistrarseColaborador({
                                         className="habilidades-registro__opcion"
                                         key={habilidad.codigoHabilidad}
                                     >
-                                        <input
-                                            type="checkbox"
+                                        <Checkbox
                                             name="habilidades"
                                             value={habilidad.codigoHabilidad}
                                             checked={habilidadesSeleccionadas.includes(
@@ -584,15 +557,16 @@ export default function RegistrarseColaborador({
                             </fieldset>
                         )}
 
-                        <div className="registro-colaborador__acciones">
-                            <button
+                        <div className="form-actions">
+                            <Button
+                              variant="secondary"
                                 type="button"
                                 onClick={() => setPaso(1)}
                             >
                                 Atrás
-                            </button>
+                            </Button>
 
-                            <button
+                            <Button
                                 type="submit"
                                 disabled={
                                     cargandoHabilidades ||
@@ -600,21 +574,20 @@ export default function RegistrarseColaborador({
                                 }
                             >
                                 Continuar
-                            </button>
+                            </Button>
                         </div>
                     </form>
                 )}
 
-                {/* PASO 3: CONTACTO */}
                 {paso === 3 && (
                     <form
-                        className="registro-colaborador__formulario"
+                        className="panel"
                         onSubmit={enviarFormulario}
                         onChange={() => setGuardado(false)}
                         aria-busy={guardando}
                     >
                         <fieldset className="registro-colaborador__grupo" disabled={guardando}>
-                        <p className="registro-colaborador__aviso">
+                        <p className="form-note">
                             {esEdicion
                                 ? 'Podés mantener, eliminar o agregar medios de contacto. '
                                 : 'Podés registrarte sin agregar medios de contacto. '}
@@ -633,13 +606,13 @@ export default function RegistrarseColaborador({
                                     {medio.confirmado ? ' · Agregado' : ''}
                                 </legend>
 
-                                <div className="registro-colaborador__campos">
-                                    <div className="registro-colaborador__campo">
+                                <div className="form-columns">
+                                    <div className="form-field">
                                         <label htmlFor={`tipo-${medio.id}`}>
                                             Tipo de contacto
                                         </label>
 
-                                        <select
+                                        <Select
                                             id={`tipo-${medio.id}`}
                                             value={medio.tipoMedioContacto}
                                             disabled={medio.confirmado}
@@ -654,17 +627,17 @@ export default function RegistrarseColaborador({
                                             <option value="Email">Email</option>
                                             <option value="WhatsApp">WhatsApp</option>
                                             <option value="SMS">SMS</option>
-                                        </select>
+                                        </Select>
                                     </div>
 
-                                    <div className="registro-colaborador__campo">
+                                    <div className="form-field">
                                         <label htmlFor={`valor-${medio.id}`}>
                                             {medio.tipoMedioContacto === 'Email'
                                                 ? 'Correo electrónico'
                                                 : 'Número con código de país'}
                                         </label>
 
-                                        <input
+                                        <Input
                                             id={`valor-${medio.id}`}
                                             type={
                                                 medio.tipoMedioContacto === 'Email'
@@ -689,24 +662,25 @@ export default function RegistrarseColaborador({
                                     </div>
                                 </div>
 
-                                <div className="registro-colaborador__acciones">
-                                    <button
+                                <div className="form-actions">
+                                    <Button
+                                      variant="secondary"
                                         type="button"
                                         className="contacto-cancelar"
                                         onClick={() => quitarMedioContacto(medio.id)}
                                     >
                                         {medio.confirmado ? 'Eliminar' : 'Cancelar'}
-                                    </button>
+                                    </Button>
 
                                     {!medio.confirmado && (
-                                        <button
+                                        <Button
                                             type="button"
                                             onClick={event =>
                                                 confirmarMedioContacto(medio.id, event)
                                             }
                                         >
                                             Agregar
-                                        </button>
+                                        </Button>
                                     )}
                                 </div>
                             </fieldset>
@@ -716,19 +690,19 @@ export default function RegistrarseColaborador({
                             <p role="alert">{errorContacto}</p>
                         )}
                         {mediosContacto.length === 0 && (
-                            <button
+                            <Button
                                 type="button"
                                 className="contacto-agregar"
                                 onClick={agregarMedioContacto}
                             >
                                 Agregar medio de contacto
-                            </button>
+                            </Button>
                         )}
 
                         <div className="registro-colaborador__notificaciones">
                             <label className="notificaciones-switch">
-                                <input
-                                    type="checkbox"
+                                <Checkbox
+
                                     role="switch"
                                     checked={enviarNotificaciones}
                                     onChange={event =>
@@ -753,17 +727,17 @@ export default function RegistrarseColaborador({
                             </p>
                         )}
 
-                        <div className="registro-colaborador__acciones">
-                            <button type="button" onClick={() => setPaso(2)}>
+                        <div className="form-actions">
+                            <Button variant="secondary" type="button" onClick={() => setPaso(2)}>
                                 Atrás
-                            </button>
+                            </Button>
 
-                            <button
+                            <Button
                                 type="submit"
                                 disabled={hayContactosPendientes || guardando || (!esEdicion && guardado)}
                             >
                                 {guardando ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Crear cuenta'}
-                            </button>
+                            </Button>
                         </div>
                         </fieldset>
                         <p role="status">
@@ -771,7 +745,7 @@ export default function RegistrarseColaborador({
                                 ? esEdicion ? 'Los cambios se guardaron correctamente.' : 'Tu cuenta se creó correctamente.'
                                 : ''}
                         </p>
-                        {errorGuardado && <p className="registro-colaborador__error" role="alert">{errorGuardado}</p>}
+                        {errorGuardado && <p className="form-error" role="alert">{errorGuardado}</p>}
                     </form>
                 )}
             </div>

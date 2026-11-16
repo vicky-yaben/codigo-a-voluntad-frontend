@@ -1,6 +1,6 @@
+import Button from '../../components/ui/Button';
 import './ElegirRole.css';
 import { UserRound, LayoutGrid } from 'lucide-react';
-import { Link } from 'react-router';
 
 export default function ElegirRol() {
     return (
@@ -9,7 +9,7 @@ export default function ElegirRol() {
             <p>Elegí el espacio desde el que querés empezar.</p>
 
             <div className="elegir-rol__opciones">
-                <article className="elegir-rol__tarjeta">
+                <article className="panel elegir-rol__tarjeta">
                     <UserRound size={28} aria-hidden="true" />
 
                     <h2>Colaborador</h2>
@@ -17,15 +17,16 @@ export default function ElegirRol() {
                         Quiero aportar mis habilidades y participar
                         en proyectos.
                     </p>
-                    <Link
+                    <Button
+                      variant="secondary"
                         className="elegir-rol__enlace"
                         to="/registrarse/colaborador"
                     >
                         Elegir este espacio
-                    </Link>
+                    </Button>
                 </article>
 
-                <article className="elegir-rol__tarjeta">
+                <article className="panel elegir-rol__tarjeta">
                     <LayoutGrid size={28} aria-hidden="true" />
 
                     <h2>Organización / Colectivo</h2>
@@ -34,12 +35,13 @@ export default function ElegirRol() {
                         colaboradores.
                     </p>
 
-                    <Link
+                    <Button
+                      variant="secondary"
                         className="elegir-rol__enlace"
                         to="/registrarse/colectivo"
                     >
                         Elegir este espacio
-                    </Link>
+                    </Button>
                 </article>
             </div>
         </main>

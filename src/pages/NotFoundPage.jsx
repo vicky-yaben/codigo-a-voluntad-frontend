@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import Button from '../components/ui/Button';
 import './NotFoundPage.css'
 
 export default function NotFoundPage() {
@@ -7,7 +7,7 @@ export default function NotFoundPage() {
       <p className="not-found__code">404</p>
       <h1 id="not-found-title">No encontramos esta página</h1>
       <p>La dirección no existe o esta sección todavía no está disponible.</p>
-      <Link to="/">Volver al inicio</Link>
+      <Button to="/">Volver al inicio</Button>
     </main>
   )
 }

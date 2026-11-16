@@ -1,5 +1,6 @@
+import Button from '../ui/Button';
 import { useEffect, useId, useRef, useState } from 'react'
-import { ArrowUpRight, LogIn, Sparkles, X } from 'lucide-react'
+import { ArrowUpRight, LogIn, Menu, Sparkles, X } from 'lucide-react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { navigationItems } from './navigation'
 import './Sidebar.css'
@@ -20,12 +21,9 @@ export default function Sidebar({
   useEffect(() => {
     if (!open) return
     const dialog = dialogRef.current
-    const previousOverflow = document.body.style.overflow
     dialog.showModal()
-    document.body.style.overflow = 'hidden'
     return () => {
       dialog.close()
-      document.body.style.overflow = previousOverflow
     }
   }, [open])
 
@@ -35,9 +33,10 @@ export default function Sidebar({
 
   return (
     <>
-      <button
+      <Button
         ref={triggerRef}
-        className={`sidebar-toggle${open ? ' is-open' : ''}`}
+        variant="icon"
+        className="sidebar-toggle"
         type="button"
         aria-label="Abrir menú de navegación"
         aria-expanded={open}
@@ -45,8 +44,8 @@ export default function Sidebar({
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
-        <span /><span /><span />
-      </button>
+        <Menu size={22} strokeWidth={2} aria-hidden="true" />
+      </Button>
 
       <dialog
         ref={dialogRef}
@@ -69,7 +68,8 @@ export default function Sidebar({
         >
           <div className="sidebar-panel__header">
             {brand}
-            <button
+            <Button
+              variant="icon"
               className="sidebar-close"
               type="button"
               aria-label="Cerrar menu de navegación"
@@ -77,7 +77,7 @@ export default function Sidebar({
               autoFocus
             >
               <X size={22} aria-hidden="true" />
-            </button>
+            </Button>
           </div>
 
           <div className="sidebar-panel__intro">
@@ -130,9 +130,9 @@ export default function Sidebar({
           <div className="sidebar-panel__footer">
             <p><Sparkles size={18} aria-hidden="true" />Hacemos comunidad, un proyecto a la vez.</p>
             {role === 'guest' && pathname === '/' && (
-              <Link to="/login" className="sidebar-login">
+              <Button to="/login" className="sidebar-login">
                 <LogIn size={19} aria-hidden="true" /> Iniciar sesión
-              </Link>
+              </Button>
             )}
           </div>
         </div>

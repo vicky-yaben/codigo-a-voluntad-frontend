@@ -1,3 +1,5 @@
+import PageToolbar from '../../components/navigation/PageToolbar';
+import Button from '../../components/ui/Button';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import './misPostulaciones.css';
@@ -50,83 +52,62 @@ const PostulacionesEnviadas = () => {
 
   return (
     <div className="dashboard-layout">
-      <div className="postulaciones-page-container">
-        {/* Barra superior */}
-        <header className="top-bar">
-          <nav aria-label="Migas de pan" className="breadcrumbs">
-            <ol>
-              <li><Link to="/inicio-colaborador">Inicio</Link></li>
-              <li aria-current="page">Mis postulaciones</li>
-            </ol>
-          </nav>
+      <div className="app-page postulaciones-page-container">
 
-          <div className="top-bar-actions">
-            <Link
-              to="/notificaciones"
-              className="btn-notification"
-              aria-label={
-                user.unreadNotifications > 0
-                  ? `Notificaciones, ${user.unreadNotifications} nuevas`
-                  : 'Notificaciones, sin notificaciones nuevas'
-              }
-            >
-              <span className="icon bell-icon" aria-hidden="true"></span>
-              {user.unreadNotifications > 0 && (
-                <span className="badge-count" aria-hidden="true">
-                  {user.unreadNotifications}
-                </span>
-              )}
-            </Link>
-            <button type="button" className="btn-profile" aria-label="Menú de usuario">
-              <div className="avatar">{user.initials}</div>
-            </button>
-          </div>
-        </header>
+        <PageToolbar
+          initials={user.initials}
+          notificationCount={user.unreadNotifications}
+          notificationsTo="/notificaciones"
+        >
+          <li><Link to="/inicio-colaborador">Inicio</Link></li>
+          <li aria-current="page">Mis postulaciones</li>
+        </PageToolbar>
 
-        {/* Contenido de la vista */}
         <main className="main-content">
           <header className="page-header">
             <h1>Tus postulaciones</h1>
             <p>Seguí el estado de cada oportunidad.</p>
           </header>
 
-          {/* Filtros de estado de postulaciones */}
           <section className="status-filters" aria-label="Filtrar por estado de postulación">
-            <button
+            <Button
+              variant="secondary"
               type="button"
               className="filter-pill"
               aria-pressed={selectedStatus === 'all'}
               onClick={() => setSelectedStatus('all')}
             >
               Todas ({applications.length})
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="secondary"
               type="button"
               className="filter-pill pill-pending"
               aria-pressed={selectedStatus === 'pending'}
               onClick={() => setSelectedStatus('pending')}
             >
               Pendientes (1)
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="secondary"
               type="button"
               className="filter-pill pill-accepted"
               aria-pressed={selectedStatus === 'accepted'}
               onClick={() => setSelectedStatus('accepted')}
             >
               Aceptadas (1)
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="secondary"
               type="button"
               className="filter-pill pill-rejected"
               aria-pressed={selectedStatus === 'rejected'}
               onClick={() => setSelectedStatus('rejected')}
             >
               Rechazadas (1)
-            </button>
+            </Button>
           </section>
 
-          {/* Listado de Postulaciones */}
           <section className="applications-list" aria-labelledby="applications-heading">
             <h2 id="applications-heading" className="sr-only">
               Listado de tus postulaciones
@@ -134,7 +115,7 @@ const PostulacionesEnviadas = () => {
 
             {visibleApplications.map(
               ({ id, initials, title, role, statusLabel, badgeClass, href }) => (
-                <article className="application-card list-view-card" key={id}>
+                <article className="panel application-card list-view-card" key={id}>
                   <div className="card-left-group">
                     <div className="avatar project-avatar" aria-hidden="true">
                       {initials}
@@ -146,13 +127,14 @@ const PostulacionesEnviadas = () => {
                   </div>
                   <footer className="card-right-actions">
                     <span className={`status-badge ${badgeClass}`}>{statusLabel}</span>
-                    <Link
+                    <Button
+                      variant="ghost"
                       to={href}
                       className="link-action"
                       aria-label={`Ver proyecto ${title}`}
                     >
                       Ver proyecto ↗
-                    </Link>
+                    </Button>
                   </footer>
                 </article>
               )

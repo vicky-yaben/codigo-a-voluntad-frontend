@@ -1,3 +1,4 @@
+import Button from '../../components/ui/Button';
 import './Landing.css';
 import heroLogoImage from '/logo-hero.png';
 import { ArrowRight, Globe, UserRoundCheck, UsersRound, Sprout } from 'lucide-react';
@@ -42,25 +43,23 @@ const LandingPage = () => {
   return (
     <div className="landing-wrapper">
 
-      {/* 2. CONTENIDO PRINCIPAL: Todo lo vital va dentro de <main> */}
       <main>
 
-        {/* Sección Hero: El primer impacto visual y el H1 */}
         <section id="inicio" className="hero-section" aria-labelledby="hero-title">
           <span className="hero-circle-extra" aria-hidden="true" />
           <h1 id="hero-title">Código que une, Impacto que crece.</h1>
           <p>Unimos colaboradoras y colectivos para construir herramientas que mejoran la vida de las personas.</p>
-          <Link
+          <Button
+            variant="secondary"
             className="cta-button"
             to="/elegir-rol"
           >
             Comenzar ahora
             <ArrowRight size={20} strokeWidth={2} />
-          </Link>
+          </Button>
           <img src={heroLogoImage} alt="Ilustración de colaboración y tecnología" className="hero-image" />
         </section>
 
-        {/* Sección de Características: Separada lógicamente */}
         <section id="caracteristicas" className="features-section" aria-labelledby="features-title">
           <div className="features-heading">
             <span className="features-eyebrow">Impacto colectivo</span>
@@ -68,7 +67,7 @@ const LandingPage = () => {
           </div>
           <div className="features-grid">
             {features.map(({ number, title, description, icon: Icon, label, href }) => (
-              <article className="feature-card" key={number}>
+              <article className="panel feature-card" key={number}>
                 <div className="feature-card__heading">
                   <span className="feature-card__icon" aria-hidden="true">
                     <Icon size={28} strokeWidth={1.75} />
@@ -90,7 +89,6 @@ const LandingPage = () => {
 
       </main>
 
-      {/* 3. PIE DE PÁGINA: Enlaces secundarios y legales */}
       <footer id="sobre-la-plataforma">
         <p>&copy; 2026 Codigo a Voluntad. Todos los derechos reservados.</p>
       </footer>
@@ -100,4 +98,3 @@ const LandingPage = () => {
 };
 
 export default LandingPage;
-

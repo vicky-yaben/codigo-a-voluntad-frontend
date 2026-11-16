@@ -1,13 +1,13 @@
 .not-found {
   flex: 1;
   padding: 80px 24px;
-  background: #f7f6fc;
-  color: #242044;
+  background: var(--color-background);
+  color: var(--color-text);
   text-align: center;
 }
 
 .not-found__code {
-  color: #5845da;
+  color: var(--color-primary);
   font-size: 20px;
   font-weight: 700;
 }
@@ -20,16 +20,5 @@
 }
 
 .not-found a {
-  display: inline-block;
   margin-top: 24px;
-  padding: 12px 20px;
-  border-radius: 10px;
-  background: #5845da;
-  color: #fff;
-  text-decoration: none;
-}
-
-.not-found a:focus-visible {
-  outline: 3px solid #9b74e8;
-  outline-offset: 4px;
 }

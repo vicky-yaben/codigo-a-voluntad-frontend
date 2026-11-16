@@ -1,3 +1,4 @@
+import Button from '../ui/Button';
 import Sidebar from './Sidebar'
 import './AppHeader.css'
 import { Link, useLocation } from 'react-router';
@@ -28,9 +29,9 @@ export default function AppHeader({ role = 'guest', items }) {
         </div>
 
         {mostrarLogin && (
-          <Link className="app-header__login" to="/login">
+          <Button className="app-header__login" to="/login">
             Iniciar sesión
-          </Link>
+          </Button>
         )}
       </div>
     </header>

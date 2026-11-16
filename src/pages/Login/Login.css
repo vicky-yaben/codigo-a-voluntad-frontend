@@ -1,55 +1,26 @@
 .login-page-container {
-  --violeta: #30154d;
-  --acento: #6600ac;
-  --boton: #5845da;
-  --boton-hover: #4834c3;
-  --texto: #242044;
-  --texto-suave: #77738f;
-  --fondo: #f7f6fc;
-  --borde: #e5e2f0;
-
   display: flex;
   flex-direction: column;
   min-height: calc(100vh - 75px);
-  background: var(--fondo);
-  color: var(--texto);
+  background: var(--color-background);
+  color: var(--color-text);
   text-align: left;
 }
 
-.login-page-container,
-.login-page-container * {
-  box-sizing: border-box;
-}
-
-/* Utilidad de accesibilidad para ocultar elementos visualmente */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* Contenedor principal */
 .login-page-container .main-content {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 48px clamp(20px, 6vw, 94px) 64px;
+  padding: 48px var(--page-gutter) 64px;
 }
 
-/* Encabezado de la sección ("Qué bueno verte de nuevo") */
 .form-header {
   margin-bottom: 32px;
 }
 
 .form-header h1 {
   margin: 0 0 8px;
-  color: var(--texto);
+  color: var(--color-text);
   font-size: clamp(28px, 3.5vw, 40px);
   font-weight: 700;
   line-height: 1.2;
@@ -58,29 +29,15 @@
 
 .form-header p {
   margin: 0;
-  color: var(--texto-suave);
+  color: var(--color-text-muted);
   font-size: 16px;
 }
 
-/* Grilla de dos columnas (Formulario + Guía rápida) */
 .content-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
   gap: 28px;
   align-items: stretch;
-}
-
-/* Estilo base de tarjetas */
-.card {
-  border-radius: 18px;
-  padding: 36px;
-  box-shadow: 0 12px 24px rgb(36 32 68 / 8%);
-}
-
-/* Tarjeta blanca del formulario */
-.login-card {
-  background: #fff;
-  border: 1px solid var(--borde);
 }
 
 .form-grid {
@@ -89,82 +46,25 @@
   gap: 22px;
 }
 
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.form-group label {
-  color: var(--texto);
-  font-size: 14px;
-  font-weight: 600;
-}
-
 .required {
-  color: #d92d20;
+  color: var(--color-danger);
 }
 
-.form-group input {
-  width: 100%;
-  padding: 13px 16px;
-  border: 1.5px solid var(--borde);
-  border-radius: 10px;
-  background: #fbfafe;
-  color: var(--texto);
-  font-size: 15px;
-  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
-}
-
-.form-group input::placeholder {
-  color: #a09cb8;
-}
-
-.form-group input:focus {
-  outline: none;
-  border-color: var(--boton);
-  background: #fff;
-  box-shadow: 0 0 0 3px rgb(88 69 218 / 15%);
-}
-
-/* Botón principal */
-.btn-submit {
-  width: 100%;
+.login-page-container .login-submit {
   margin-top: 28px;
-  padding: 14px 24px;
-  border: none;
-  border-radius: 10px;
-  background: linear-gradient(90deg, #5845da, #8500ef);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 0.2s, transform 0.2s;
 }
 
-.btn-submit:hover {
-  opacity: 0.95;
-  transform: translateY(-1px);
-}
-
-.btn-submit:focus-visible,
-.link-primary:focus-visible {
-  outline: 3px solid #b87aff;
-  outline-offset: 3px;
-}
-
-/* Pie de la tarjeta del formulario */
 .card-footer {
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 1px solid #f0eef7;
+  border-top: 1px solid var(--color-divider);
   text-align: center;
   font-size: 14px;
-  color: var(--texto-suave);
+  color: var(--color-text-muted);
 }
 
 .link-primary {
-  color: var(--boton);
+  color: var(--color-primary);
   font-weight: 600;
   text-decoration: none;
 }
@@ -173,7 +73,6 @@
   text-decoration: underline;
 }
 
-/* Tarjeta lateral ("Guía rápida") */
 .info-card {
   position: relative;
   isolation: isolate;
@@ -181,11 +80,10 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  background: linear-gradient(135deg, #30154d, #6600ac 60%, #8500ef);
-  color: #fff;
+  background: linear-gradient(135deg, var(--color-deep), var(--color-accent) 60%, var(--color-gradient-end));
+  color: var(--color-surface);
 }
 
-/* Círculos decorativos sutiles (igual que en el Hero de Landing) */
 .info-card::before,
 .info-card::after {
   content: "";
@@ -210,34 +108,19 @@
   right: 40px;
 }
 
-.info-card .badge {
-  display: inline-block;
-  align-self: flex-start;
-  margin-bottom: 18px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 16%);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
 .info-card h2 {
   margin: 0 0 12px;
-  color: #fff;
+  color: var(--color-surface);
   font-size: clamp(22px, 2.5vw, 28px);
   font-weight: 700;
 }
 
 .info-card p {
-  color: #e9dff8;
+  color: var(--color-on-hero-muted);
   font-size: 16px;
   line-height: 1.6;
 }
 
-/* Lista informativa en Guía rápida */
 .info-list {
   list-style: none;
   margin: 22px 0 0;
@@ -251,7 +134,7 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  color: #f3ecfc;
+  color: var(--color-on-hero-muted);
   font-size: 14px;
   line-height: 1.45;
 }
@@ -263,9 +146,9 @@
   width: 30px;
   height: 30px;
   margin-top: 1px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: rgb(255 255 255 / 14%);
-  color: #fff;
+  color: var(--color-surface);
 }
 
 .info-footer {
@@ -276,11 +159,10 @@
 .info-footer .legend {
   padding-top: 16px;
   border-top: 1px solid rgb(255 255 255 / 18%);
-  color: #d6c5f0;
+  color: var(--color-on-hero-muted);
   font-size: 13px;
 }
 
-/* Adaptación a tablets y celulares */
 @media (max-width: 900px) {
   .content-grid {
     grid-template-columns: 1fr;
@@ -290,9 +172,5 @@
 @media (max-width: 640px) {
   .login-page-container .main-content {
     padding: 28px 20px 44px;
-  }
-
-  .card {
-    padding: 24px 20px;
   }
 }

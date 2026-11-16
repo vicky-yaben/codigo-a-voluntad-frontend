@@ -1,7 +1,7 @@
+import Button from '../../components/ui/Button';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import RegistrarseColectivo from '../registrarse/RegistrarseColectivo';
-import './EditarPerfilColevtico.css';
 
 const API_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
 
@@ -51,16 +51,16 @@ export default function EditarPerfilColectivo() {
 
     if (cargando || error) {
         return (
-            <main className="registro-colectivo" aria-busy={cargando}>
-                <div className="registro-colectivo__contenido">
+            <main className="form-page registro-colectivo" aria-busy={cargando}>
+                <div className="form-page__content">
                     <h1>Editá el perfil de tu colectivo</h1>
-                    <div className="registro-colectivo__formulario editar-colectivo__estado">
+                    <div className="panel editar-colectivo__estado">
                         {cargando ? <p role="status">Cargando el perfil del colectivo…</p> : (
                             <>
-                                <p className="registro-colectivo__error" role="alert">{error}</p>
-                                <button type="button" onClick={() => setIntento(actual => actual + 1)}>
+                                <p className="form-error" role="alert">{error}</p>
+                                <Button type="button" onClick={() => setIntento(actual => actual + 1)}>
                                     Reintentar
-                                </button>
+                                </Button>
                             </>
                         )}
                     </div>

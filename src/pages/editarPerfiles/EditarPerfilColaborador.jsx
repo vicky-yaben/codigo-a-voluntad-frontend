@@ -1,7 +1,7 @@
-﻿import { useEffect, useState } from 'react';
+import Button from '../../components/ui/Button';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import RegistrarseColaborador from '../registrarse/RegistrarseColaborador';
-import './EditarPerfilColaborador.css';
 
 const API_URL = (
     import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
@@ -81,8 +81,8 @@ export default function EditarPerfilColaborador() {
 
     if (cargando) {
         return (
-            <main className="registro-colaborador" aria-busy="true">
-                <div className="registro-colaborador__contenido">
+            <main className="form-page registro-colaborador" aria-busy="true">
+                <div className="form-page__content">
                     <h1>Editá tu perfil de colaborador</h1>
                     <p role="status">Cargando tu perfil…</p>
                 </div>
@@ -92,18 +92,18 @@ export default function EditarPerfilColaborador() {
 
     if (error) {
         return (
-            <main className="registro-colaborador">
-                <div className="registro-colaborador__contenido editar-colaborador__estado">
+            <main className="form-page registro-colaborador">
+                <div className="form-page__content editar-colaborador__estado">
                 <h1>No pudimos abrir el perfil</h1>
 
                 <p role="alert">{error}</p>
 
-                <button
+                <Button
                     type="button"
                     onClick={() => setIntento(actual => actual + 1)}
                 >
                     Reintentar
-                </button>
+                </Button>
                 </div>
             </main>
         );

@@ -1,3 +1,8 @@
+import PageToolbar from '../../components/navigation/PageToolbar';
+import Button from '../../components/ui/Button';
+import Checkbox from '../../components/ui/Checkbox';
+import Input from '../../components/ui/Input';
+import Select from '../../components/ui/Select';
 import { Link, useNavigate } from 'react-router';
 import './filtrarProyectos.css';
 
@@ -16,59 +21,35 @@ const FiltrosBusqueda = () => {
 
   return (
     <div className="dashboard-layout">
-      <div className="filtrar-page-container">
-        {/* Barra superior */}
-        <header className="top-bar">
-          <nav aria-label="Migas de pan" className="breadcrumbs">
-            <ol>
-              <li><Link to="/inicio-colaborador">Inicio</Link></li>
-              <li><Link to="/proyectos">Explorar proyectos</Link></li>
-              <li aria-current="page">Filtros</li>
-            </ol>
-          </nav>
+      <div className="app-page filtrar-page-container">
 
-          <div className="top-bar-actions">
-            <Link
-              to="/notificaciones"
-              className="btn-notification"
-              aria-label={
-                user.unreadNotifications > 0
-                  ? `Notificaciones, ${user.unreadNotifications} nuevas`
-                  : 'Notificaciones, sin notificaciones nuevas'
-              }
-            >
-              <span className="icon bell-icon" aria-hidden="true"></span>
-              {user.unreadNotifications > 0 && (
-                <span className="badge-count" aria-hidden="true">
-                  {user.unreadNotifications}
-                </span>
-              )}
-            </Link>
-            <button type="button" className="btn-profile" aria-label="Menú de usuario">
-              <div className="avatar">{user.initials}</div>
-            </button>
-          </div>
-        </header>
+        <PageToolbar
+          initials={user.initials}
+          notificationCount={user.unreadNotifications}
+          notificationsTo="/notificaciones"
+        >
+          <li><Link to="/inicio-colaborador">Inicio</Link></li>
+          <li><Link to="/proyectos">Explorar proyectos</Link></li>
+          <li aria-current="page">Filtros</li>
+        </PageToolbar>
 
-        {/* Contenido de la vista */}
         <main className="main-content">
           <header className="page-header">
             <h1>Afiná tu búsqueda</h1>
             <p>Elegí qué oportunidades querés ver.</p>
           </header>
 
-          {/* Formulario de Filtros Avanzados */}
           <section className="filters-section" aria-labelledby="filters-heading">
             <h2 id="filters-heading" className="sr-only">
               Formulario de filtros de proyectos
             </h2>
 
-            <div className="card filters-card">
+            <div className="panel filters-card">
               <form onSubmit={handleSubmit}>
                 <div className="filters-form-grid">
-                  <div className="form-group">
+                  <div className="form-field">
                     <label htmlFor="habilidades">Habilidades</label>
-                    <input
+                    <Input
                       type="text"
                       id="habilidades"
                       name="habilidades"
@@ -77,64 +58,53 @@ const FiltrosBusqueda = () => {
                     />
                   </div>
 
-                  <div className="form-group">
+                  <div className="form-field">
                     <label htmlFor="estado">Estado</label>
-                    <div className="custom-select-wrapper">
-                      <select id="estado" name="estado" defaultValue="todos">
-                        <option value="todos">Abierto / Finalizado</option>
-                        <option value="abierto">Abierto</option>
-                        <option value="finalizado">Finalizado</option>
-                      </select>
-                    </div>
+                    <Select id="estado" name="estado" defaultValue="todos">
+                      <option value="todos">Abierto / Finalizado</option>
+                      <option value="abierto">Abierto</option>
+                      <option value="finalizado">Finalizado</option>
+                    </Select>
                   </div>
 
-                  <div className="form-group">
+                  <div className="form-field">
                     <label htmlFor="modalidad">Modalidad</label>
-                    <div className="custom-select-wrapper">
-                      <select id="modalidad" name="modalidad" defaultValue="todas">
-                        <option value="todas">Gratuito / Pago / Contratación</option>
-                        <option value="gratuito">Gratuito</option>
-                        <option value="pago">Pago</option>
-                        <option value="contratacion">Contratación</option>
-                      </select>
-                    </div>
+                    <Select id="modalidad" name="modalidad" defaultValue="todas">
+                      <option value="todas">Gratuito / Pago / Contratación</option>
+                      <option value="gratuito">Gratuito</option>
+                      <option value="pago">Pago</option>
+                      <option value="contratacion">Contratación</option>
+                    </Select>
                   </div>
 
-                  <div className="form-group">
+                  <div className="form-field">
                     <label htmlFor="compromiso">Compromiso</label>
-                    <div className="custom-select-wrapper">
-                      <select id="compromiso" name="compromiso" defaultValue="todos">
-                        <option value="todos">Total / Semanal / Mensual</option>
-                        <option value="total">Total</option>
-                        <option value="semanal">Semanal</option>
-                        <option value="mensual">Mensual</option>
-                      </select>
-                    </div>
+                    <Select id="compromiso" name="compromiso" defaultValue="todos">
+                      <option value="todos">Total / Semanal / Mensual</option>
+                      <option value="total">Total</option>
+                      <option value="semanal">Semanal</option>
+                      <option value="mensual">Mensual</option>
+                    </Select>
                   </div>
                 </div>
 
-                {/* Checkbox de compatibilidad */}
-                <div className="form-group checkbox-group">
+                <div className="form-field checkbox-group">
                   <label htmlFor="solo-compatibles" className="checkbox-label">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       id="solo-compatibles"
                       name="solo-compatibles"
-                      className="sr-only custom-checkbox-input"
                     />
-                    <span className="custom-checkbox-visual" aria-hidden="true"></span>
                     <span>Solo proyectos compatibles con mis habilidades</span>
                   </label>
                 </div>
 
-                {/* Acciones del formulario */}
-                <div className="form-actions filters-actions">
-                  <button type="submit" className="btn-submit btn-full-width">
+                <div className="form-actions form-actions--stack">
+                  <Button type="submit" className="full-width">
                     Aplicar filtros · 12 resultados
-                  </button>
-                  <button type="reset" className="btn-clear-filters">
+                  </Button>
+                  <Button variant="secondary" type="reset" className="full-width">
                     Limpiar todos los filtros
-                  </button>
+                  </Button>
                 </div>
               </form>
             </div>

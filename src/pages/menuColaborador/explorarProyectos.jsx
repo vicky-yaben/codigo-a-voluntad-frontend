@@ -1,5 +1,8 @@
+import PageToolbar from '../../components/navigation/PageToolbar';
+import Button from '../../components/ui/Button';
+import SearchBar from '../../components/ui/SearchBar';
 import { Link } from 'react-router';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 import './explorarProyectos.css';
 
 const ExplorarProyectos = () => {
@@ -16,7 +19,7 @@ const ExplorarProyectos = () => {
   const projects = [
     {
       id: 'red-alimentos',
-      title: 'Red de alimentos',    
+      title: 'Red de alimentos',
       org: 'Red Solidaria · Buenos Aires',
       status: 'Abierto',
       tags: ['React', 'Node.js'],
@@ -54,61 +57,30 @@ const ExplorarProyectos = () => {
 
   return (
     <div className="dashboard-layout">
-      <div className="explorar-page-container">
-        {/* Barra superior */}
-        <header className="top-bar">
-          <nav aria-label="Migas de pan" className="breadcrumbs">
-            <ol>
-              <li><Link to="/inicio-colaborador">Inicio</Link></li>
-              <li aria-current="page">Explorar proyectos</li>
-            </ol>
-          </nav>
+      <div className="app-page explorar-page-container">
 
-          <div className="top-bar-actions">
-            <Link
-              to="/notificaciones"
-              className="btn-notification"
-              aria-label={
-                user.unreadNotifications > 0
-                  ? `Notificaciones, ${user.unreadNotifications} nuevas`
-                  : 'Notificaciones, sin notificaciones nuevas'
-              }
-            >
-              <span className="icon bell-icon" aria-hidden="true"></span>
-              {user.unreadNotifications > 0 && (
-                <span className="badge-count" aria-hidden="true">
-                  {user.unreadNotifications}
-                </span>
-              )}
-            </Link>
-            <button type="button" className="btn-profile" aria-label="Menú de usuario">
-              <div className="avatar">{user.initials}</div>
-            </button>
-          </div>
-        </header>
+        <PageToolbar
+          initials={user.initials}
+          notificationCount={user.unreadNotifications}
+          notificationsTo="/notificaciones"
+        >
+          <li><Link to="/inicio-colaborador">Inicio</Link></li>
+          <li aria-current="page">Explorar proyectos</li>
+        </PageToolbar>
 
-        {/* Contenido de la vista */}
         <main className="main-content">
           <header className="page-header">
             <h1>Encontrá tu próximo proyecto</h1>
             <p>Pequeñas contribuciones. Grandes cambios.</p>
           </header>
 
-          {/* Formulario de Búsqueda y Filtros */}
           <section className="search-and-filters" aria-labelledby="search-heading">
             <h2 id="search-heading" className="sr-only">Búsqueda y filtros de proyectos</h2>
 
             <form className="search-bar-wrapper" role="search" onSubmit={(e) => e.preventDefault()}>
-              <label htmlFor="search-projects" className="sr-only">
-                Buscar proyectos, causas o colectivos
-              </label>
-              <span className="search-input-icon" aria-hidden="true">
-                <Search size={18} strokeWidth={2} />
-              </span>
-              <input
-                type="search"
+              <SearchBar
                 id="search-projects"
-                className="search-input"
+                label="Buscar proyectos, causas o colectivos"
                 placeholder="Buscar proyectos, causas o colectivos"
               />
             </form>
@@ -116,29 +88,31 @@ const ExplorarProyectos = () => {
             <div className="filters-container">
               <div className="active-filters">
                 {activeFilters.map(({ id, label }) => (
-                  <button
+                  <Button
+                    variant="secondary"
                     key={id}
                     type="button"
                     className="filter-chip"
                     aria-label={`Quitar filtro: ${label}`}
                   >
                     {label} <span aria-hidden="true">×</span>
-                  </button>
+                  </Button>
                 ))}
-                <button
+                <Button
+                  variant="secondary"
                   type="button"
                   className="filter-chip dropdown-chip"
                   aria-haspopup="listbox"
                   aria-expanded="false"
                 >
                   Habilidades <span aria-hidden="true">▾</span>
-                </button>
+                </Button>
               </div>
 
-              <Link to="/filtrar-proyectos" className="btn-all-filters">
+              <Button variant="secondary" to="/filtrar-proyectos" className="btn-all-filters">
                 <SlidersHorizontal size={16} aria-hidden="true" />
                 Todos los filtros
-              </Link>
+              </Button>
             </div>
 
             <p className="results-count" aria-live="polite">
@@ -146,13 +120,12 @@ const ExplorarProyectos = () => {
             </p>
           </section>
 
-          {/* Listado de proyectos */}
           <section className="projects-section" aria-labelledby="results-heading">
             <h2 id="results-heading" className="sr-only">Resultados de búsqueda</h2>
 
             <div className="projects-grid">
               {projects.map(({ id, title, org, status, tags, details, href }) => (
-                <article className="project-card" key={id}>
+                <article className="panel project-card" key={id}>
                   <header className="project-card-header">
                     <div className="project-icon" aria-hidden="true"></div>
                     <span className="status-badge status-open">{status}</span>
@@ -168,13 +141,14 @@ const ExplorarProyectos = () => {
                   </div>
                   <footer className="project-card-footer">
                     <p className="project-details">{details}</p>
-                    <a
-                      href={href}
+                    <Button
+                      variant="icon"
+                      to={href}
                       className="btn-arrow"
                       aria-label={`Ver detalles de ${title}`}
                     >
                       →
-                    </a>
+                    </Button>
                   </footer>
                 </article>
               ))}
