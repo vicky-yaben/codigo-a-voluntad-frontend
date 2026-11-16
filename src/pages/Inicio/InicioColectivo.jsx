@@ -99,12 +99,12 @@ const DashboardOrganizacion = () => {
                     </ul>
                   </div>
 
-                  <footer className="project-card-footer">
+                  <div className="project-card-footer">
                     <p className="project-details">{details}</p>
                     <Button variant="icon" to={href} className="btn-arrow" aria-label={`Ver detalles de ${title}`}>
                       →
                     </Button>
-                  </footer>
+                  </div>
                 </article>
               ))}
             </div>

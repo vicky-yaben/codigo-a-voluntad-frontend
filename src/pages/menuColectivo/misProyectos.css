@@ -1,0 +1,220 @@
+.mis-proyectos-container .search-and-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+}
+
+.mis-proyectos-container .filters-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mis-proyectos-container .active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.mis-proyectos-container .filter-dropdown-wrapper {
+  position: relative;
+}
+
+.mis-proyectos-container .filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mis-proyectos-container .filter-chip.is-active {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.mis-proyectos-container .dropdown-chip {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.mis-proyectos-container .filter-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  min-width: 170px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 12px;
+  box-shadow: 0 14px 28px rgb(36 32 68 / 14%);
+}
+
+.mis-proyectos-container .dropdown-option {
+  justify-content: flex-start;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mis-proyectos-container .dropdown-option:hover:not(:disabled),
+.mis-proyectos-container .dropdown-option.is-selected {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.mis-proyectos-container .toolbar-actions-end {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mis-proyectos-container .btn-achievements,
+.mis-proyectos-container .btn-create {
+  min-height: 42px;
+  padding: 10px 18px;
+  font-size: 14px;
+}
+
+.mis-proyectos-container .results-count {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.mis-proyectos-container .project-card-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.mis-proyectos-container .project-card {
+  height: 100%;
+}
+
+.mis-proyectos-container .project-card-header-end {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.mis-proyectos-container .completion-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mis-proyectos-container .status-closed {
+  background: var(--color-divider);
+  color: var(--color-text-muted);
+}
+
+.mis-proyectos-container .btn-card-menu {
+  width: 34px;
+  min-height: 34px;
+  padding: 6px;
+}
+
+.mis-proyectos-container .project-footer-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.mis-proyectos-container .link-achievements {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mis-proyectos-container .link-achievements:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.mis-proyectos-container .project-quick-actions {
+  position: absolute;
+  top: 68px;
+  right: 24px;
+  z-index: 10;
+  min-width: 170px;
+  padding: 8px;
+  border-radius: 12px;
+  box-shadow: 0 14px 28px rgb(36 32 68 / 14%);
+}
+
+.mis-proyectos-container .project-quick-actions ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mis-proyectos-container .quick-action-item {
+  justify-content: flex-start;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.mis-proyectos-container .quick-action-item:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.mis-proyectos-container .quick-action-item.text-danger {
+  color: var(--color-danger);
+}
+
+.mis-proyectos-container .quick-action-item.text-danger:hover:not(:disabled) {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+@media (max-width: 640px) {
+  .mis-proyectos-container .search-and-filters,
+  .mis-proyectos-container .project-card {
+    padding: 20px;
+  }
+
+  .mis-proyectos-container .toolbar-actions-end,
+  .mis-proyectos-container .btn-achievements,
+  .mis-proyectos-container .btn-create {
+    width: 100%;
+  }
+}

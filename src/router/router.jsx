@@ -10,6 +10,10 @@ import ExplorarProyectos from '../pages/menuColaborador/explorarProyectos'
 import FiltrosBusqueda from '../pages/menuColaborador/filtrarProyectos'
 import PostulacionesEnviadas from '../pages/menuColaborador/misPostulaciones'
 import Notificaciones from '../pages/menuColaborador/notificaciones'
+import MisProyectos from '../pages/menuColectivo/misProyectos'
+import PostulacionesRecibidas from '../pages/menuColectivo/postulacionesRecibidas'
+import CrearProyecto from '../pages/featuresColectivo/crearProyectos'
+import ArmarEquipo from '../pages/featuresColectivo/crearPerfiles'
 import RegistrarseColaborador from '../pages/registrarse/RegistrarseColaborador';
 import RegistrarseColectivo from '../pages/registrarse/RegistrarseColectivo';
 import EditarPerfilColaborador from '../pages/editarPerfiles/EditarPerfilColaborador';
@@ -27,6 +31,10 @@ export const router = createBrowserRouter([
       { path: 'proyectos', element: <ExplorarProyectos /> },
       { path: 'filtrar-proyectos', element: <FiltrosBusqueda /> },
       { path: 'mis-postulaciones', element: <PostulacionesEnviadas /> },
+      { path: 'mis-proyectos', element: <MisProyectos /> },
+      { path: 'crear-proyecto', element: <CrearProyecto /> },
+      { path: 'crear-proyecto/perfiles', element: <ArmarEquipo /> },
+      { path: 'postulaciones', element: <PostulacionesRecibidas /> },
       { path: 'notificaciones', element: <Notificaciones /> },
       // { path: 'proyectos/:projectId', element: <ProjectDetailPage /> },
       { path: 'elegir-rol', element: <ElegirRol /> },
