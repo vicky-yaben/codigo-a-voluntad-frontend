@@ -16,13 +16,23 @@ const Brand = () => {
   )
 }
 
+const collaboratorRoutes = [
+  '/inicioColaborador',
+  '/proyectos',
+  '/filtrar-proyectos',
+  '/mis-postulaciones',
+  '/notificaciones',
+  '/mis-proyectos',
+  '/habilidades',
+]
+
 export default function AppHeader({ role, items }) {
   const { pathname } = useLocation()
   const activeRole =
     role ??
     (pathname.startsWith('/inicioColectivo')
       ? 'collective'
-      : pathname.startsWith('/inicioColaborador')
+      : collaboratorRoutes.some(route => pathname.startsWith(route))
         ? 'collaborator'
         : 'guest')
 

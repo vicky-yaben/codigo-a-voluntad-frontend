@@ -55,6 +55,14 @@ export const navigationItems = [
     roles: ['collaborator', 'collective'],
   },
   {
+    id: 'my-applications',
+    label: 'Mis Postulaciones',
+    to: '/mis-postulaciones',
+    type: 'page',
+    icon: ClipboardList,
+    roles: ['collaborator'],
+  },
+  {
     id: 'collaborators',
     label: 'Colaboradores',
     to: '/colaboradores',
