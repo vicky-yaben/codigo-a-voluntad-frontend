@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import './misPostulaciones.css';
 
@@ -146,13 +146,13 @@ const PostulacionesEnviadas = () => {
                   </div>
                   <footer className="card-right-actions">
                     <span className={`status-badge ${badgeClass}`}>{statusLabel}</span>
-                    <a
-                      href={href}
+                    <Link
+                      to={href}
                       className="link-action"
                       aria-label={`Ver proyecto ${title}`}
                     >
                       Ver proyecto ↗
-                    </a>
+                    </Link>
                   </footer>
                 </article>
               )

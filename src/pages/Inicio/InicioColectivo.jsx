@@ -1,4 +1,4 @@
-import React from 'react';
+import { Link } from 'react-router';
 import { Settings } from 'lucide-react';
 import './InicioColectivo.css';
 
@@ -45,7 +45,7 @@ const DashboardOrganizacion = () => {
         <header className="top-bar">
           <nav aria-label="Migas de pan" className="breadcrumbs">
             <ol>
-              <li><a href="/inicioColectivo">Inicio</a></li>
+              <li><Link to="/inicioColectivo">Inicio</Link></li>
               <li aria-current="page">Organización</li>
             </ol>
           </nav>
@@ -128,9 +128,9 @@ const DashboardOrganizacion = () => {
                   
                   <footer className="project-card-footer">
                     <p className="project-details">{details}</p>
-                    <a href={href} className="btn-arrow" aria-label={`Ver detalles de ${title}`}>
+                    <Link to={href} className="btn-arrow" aria-label={`Ver detalles de ${title}`}>
                       →
-                    </a>
+                    </Link>
                   </footer>
                 </article>
               ))}

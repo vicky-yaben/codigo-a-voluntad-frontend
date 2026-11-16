@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link, useNavigate } from 'react-router';
 import './filtrarProyectos.css';
 
@@ -65,7 +64,7 @@ const FiltrosBusqueda = () => {
             </h2>
 
             <div className="card filters-card">
-              <form action="/proyectos" method="GET" onSubmit={handleSubmit}>
+              <form onSubmit={handleSubmit}>
                 <div className="filters-form-grid">
                   <div className="form-group">
                     <label htmlFor="habilidades">Habilidades</label>

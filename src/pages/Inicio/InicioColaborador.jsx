@@ -1,4 +1,4 @@
-import React from 'react';
+import { Link } from 'react-router';
 import { Settings } from 'lucide-react';
 import './InicioColaborador.css';
 
@@ -39,74 +39,6 @@ const DashboardColaborador = () => {
 
   return (
     <div className="dashboard-layout">
-      {/* Barra lateral de navegación */}
-      {/* <aside className="sidebar" aria-label="Navegación principal de la plataforma">
-        <div className="sidebar-header">
-          <div className="logo">
-            <span className="logo-badge" aria-hidden="true">CV</span>
-            <span className="brand-name">Código a Voluntad</span>
-          </div>
-          <p className="sidebar-subtitle">ESPACIO COLABORADORA</p>
-        </div>
-
-        <nav className="sidebar-nav">
-          <ul>
-            <li>
-              <a href="/explorar" aria-current="page" className="nav-item active">
-                <span className="icon search-icon" aria-hidden="true"></span>
-                Explorar proyectos
-              </a>
-            </li>
-            <li>
-              <a href="/colaboradoras" className="nav-item">
-                <span className="icon users-icon" aria-hidden="true"></span>
-                Colaboradoras
-              </a>
-            </li>
-            <li>
-              <a href="/mis-proyectos" className="nav-item">
-                <span className="icon grid-icon" aria-hidden="true"></span>
-                Mis proyectos
-              </a>
-            </li>
-            <li>
-              <a href="/postulaciones" className="nav-item">
-                <span className="icon list-icon" aria-hidden="true"></span>
-                Postulaciones
-              </a>
-            </li>
-            <li>
-              <a href="/mensajes" className="nav-item">
-                <span className="icon mail-icon" aria-hidden="true"></span>
-                Mensajes
-                <span className="badge-count" aria-label="3 mensajes sin leer">3</span>
-              </a>
-            </li>
-            <li>
-              <a href="/notificaciones" className="nav-item">
-                <span className="icon bell-icon" aria-hidden="true"></span>
-                Notificaciones
-              </a>
-            </li>
-          </ul>
-        </nav>
-
-        <div className="sidebar-footer">
-          <div className="community-banner">
-            <p className="banner-title">Hacemos comunidad</p>
-            <p className="banner-subtitle">Un proyecto a la vez.</p>
-          </div>
-          
-          <div className="user-profile-widget">
-            <div className="avatar" aria-hidden="true">AM</div>
-            <div className="user-info">
-              <p className="user-name">Ana Martínez</p>
-              <a href="/perfil" className="profile-link" aria-label="Ir a mi perfil">Mi perfil ↗</a>
-            </div>
-          </div>
-        </div>
-      </aside> */}
-
       {/* Contenedor principal derecho */}
       <div className="inicio-page-container">
         
@@ -114,7 +46,7 @@ const DashboardColaborador = () => {
         <header className="top-bar">
           <nav aria-label="Migas de pan" className="breadcrumbs">
             <ol>
-              <li><a href="/Inicio">Inicio</a></li>
+              <li><Link to="/inicioColaborador">Inicio</Link></li>
               <li aria-current="page">Colaborador</li>
             </ol>
           </nav>
@@ -192,9 +124,9 @@ const DashboardColaborador = () => {
 
                   <footer className="project-card-footer">
                     <p className="project-details">{details}</p>
-                    <a href={href} className="btn-arrow" aria-label={`Ver detalles de ${title}`}>
+                    <Link to={href} className="btn-arrow" aria-label={`Ver detalles de ${title}`}>
                       →
-                    </a>
+                    </Link>
                   </footer>
                 </article>
               ))}

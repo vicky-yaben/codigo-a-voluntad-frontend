@@ -1,9 +1,8 @@
 import './ElegirRole.css';
 import { UserRound, LayoutGrid } from 'lucide-react';
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 
 export default function ElegirRol() {
-     const navigate = useNavigate();
     return (
         <main className="elegir-rol">
             <h1>¿Cómo querés participar?</h1>
@@ -18,12 +17,12 @@ export default function ElegirRol() {
                         Quiero aportar mis habilidades y participar
                         en proyectos.
                     </p>
-                    <button
-                        type="button"
-                        onClick={() => navigate('/registrarse/colaborador')}
+                    <Link
+                        className="elegir-rol__enlace"
+                        to="/registrarse/colaborador"
                     >
                         Elegir este espacio
-                    </button>
+                    </Link>
                 </article>
 
                 <article className="elegir-rol__tarjeta">
@@ -35,12 +34,12 @@ export default function ElegirRol() {
                         colaboradores.
                     </p>
 
-                    <button
-                        type="button"
-                        onClick={() => navigate('/registrarse/colectivo')}
+                    <Link
+                        className="elegir-rol__enlace"
+                        to="/registrarse/colectivo"
                     >
                         Elegir este espacio
-                    </button>
+                    </Link>
                 </article>
             </div>
         </main>

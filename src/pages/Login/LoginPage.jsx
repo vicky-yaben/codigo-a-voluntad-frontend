@@ -1,13 +1,12 @@
-import React from 'react';
 import { CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
 import './Login.css';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 const Login = () => {
   const navigate = useNavigate();
   const handleSubmit = (e) => {
     e.preventDefault();
-    navigate('/inicio');
+    navigate('/inicioColaborador');
   };
 
   return (
@@ -68,7 +67,7 @@ const Login = () => {
 
             <footer className="card-footer">
               <p>
-                ¿Todavía no tenés cuenta? <a href="/registro" className="link-primary">Crear cuenta</a>
+                ¿Todavía no tenés cuenta? <Link to="/elegir-rol" className="link-primary">Crear cuenta</Link>
               </p>
             </footer>
           </section>

@@ -17,7 +17,7 @@ const ExplorarProyectos = () => {
   const projects = [
     {
       id: 'red-alimentos',
-      title: 'Red de alimentos',
+      title: 'Red de alimentos',    
       org: 'Red Solidaria · Buenos Aires',
       status: 'Abierto',
       tags: ['React', 'Node.js'],

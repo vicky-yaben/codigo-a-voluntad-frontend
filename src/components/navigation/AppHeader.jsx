@@ -23,7 +23,7 @@ export default function AppHeader({ role = 'guest', items }) {
     <header className="app-header">
       <div className="app-header__inner">
         <div className="app-header__start">
-          <Sidebar role={activeRole} items={items} brand={<Brand />} />
+          <Sidebar role={role} items={items} brand={<Brand />} />
           <Brand />
         </div>
 

@@ -70,7 +70,8 @@
 }
 
 /* Botones */
-.elegir-rol__tarjeta button {
+.elegir-rol__enlace {
+    text-decoration: none;
     width: 100%;
     max-width: 260px;
     min-height: 48px;
@@ -92,7 +93,7 @@
 /* Hover para dispositivos con mouse */
 /* Ambos botones se vuelven violetas al pasar el mouse */
 @media (hover: hover) {
-    .elegir-rol__tarjeta button:hover {
+    .elegir-rol__enlace:hover {
         border-color: transparent;
         background: #7800df;
         color: #fff;
@@ -100,14 +101,14 @@
 }
 
 /* Color mientras se presiona el botón */
-.elegir-rol__tarjeta button:active {
+.elegir-rol__enlace:active {
     background: #7800df;
     color: #fff;
     border-color: transparent;
 }
 
 /* Navegación con teclado */
-.elegir-rol__tarjeta button:focus-visible {
+.elegir-rol__enlace:focus-visible {
     outline: 3px solid #b87aff;
     outline-offset: 4px;
     transition: background-color 0.2s, color 0.2s, border-color 0.2s;
@@ -128,7 +129,7 @@
         padding: 24px 20px;
     }
 
-    .elegir-rol__tarjeta button {
+    .elegir-rol__enlace {
         max-width: none;
         text-align: center;
     }

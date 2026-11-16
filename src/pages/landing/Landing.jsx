@@ -1,10 +1,9 @@
 import './Landing.css';
 import heroLogoImage from '/logo-hero.png';
 import { ArrowRight, Globe, UserRoundCheck, UsersRound, Sprout } from 'lucide-react';
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 
 const LandingPage = () => {
-  const navigate = useNavigate();
   const features = [
     {
       number: '01',
@@ -51,14 +50,13 @@ const LandingPage = () => {
           <span className="hero-circle-extra" aria-hidden="true" />
           <h1 id="hero-title">Código que une, Impacto que crece.</h1>
           <p>Unimos colaboradoras y colectivos para construir herramientas que mejoran la vida de las personas.</p>
-          <button
-            type="button"
+          <Link
             className="cta-button"
-            onClick={() => navigate('/elegir-rol')}
+            to="/elegir-rol"
           >
             Comenzar ahora
             <ArrowRight size={20} strokeWidth={2} />
-          </button>
+          </Link>
           <img src={heroLogoImage} alt="Ilustración de colaboración y tecnología" className="hero-image" />
         </section>
 
@@ -81,10 +79,10 @@ const LandingPage = () => {
                   </span>
                 </div>
                 <p>{description}</p>
-                <a className="feature-card__link" href={href}>
+                <Link className="feature-card__link" to={href}>
                   {label}
                   <ArrowRight size={20} aria-hidden="true" />
-                </a>
+                </Link>
               </article>
             ))}
           </div>
