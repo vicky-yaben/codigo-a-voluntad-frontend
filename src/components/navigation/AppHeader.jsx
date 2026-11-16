@@ -1,5 +1,6 @@
 import Button from '../ui/Button';
 import Sidebar from './Sidebar'
+import { getNavigationRole } from './navigation'
 import './AppHeader.css'
 import { Link, useLocation } from 'react-router';
 
@@ -16,15 +17,16 @@ const Brand = () => {
     </Link>
   )
 }
-export default function AppHeader({ role = 'guest', items }) {
+export default function AppHeader({ role, items }) {
   const { pathname } = useLocation();
-  const mostrarLogin = role === 'guest' && pathname !== '/elegir-rol';
+  const activeRole = role ?? getNavigationRole(pathname);
+  const mostrarLogin = activeRole === 'guest' && pathname !== '/elegir-rol';
 
   return (
     <header className="app-header">
       <div className="app-header__inner">
         <div className="app-header__start">
-          <Sidebar role={role} items={items} brand={<Brand />} />
+          <Sidebar role={activeRole} items={items} brand={<Brand />} />
           <Brand />
         </div>
 
