@@ -6,7 +6,7 @@ const Login = () => {
   const navigate = useNavigate();
   const handleSubmit = (e) => {
     e.preventDefault();
-    navigate('/inicioColaborador');
+    navigate('/inicio-colaborador');
   };
 
   return (

@@ -45,7 +45,7 @@ const DashboardOrganizacion = () => {
         <header className="top-bar">
           <nav aria-label="Migas de pan" className="breadcrumbs">
             <ol>
-              <li><Link to="/inicioColectivo">Inicio</Link></li>
+              <li><Link to="/inicio-colectivo">Inicio</Link></li>
               <li aria-current="page">Organización</li>
             </ol>
           </nav>

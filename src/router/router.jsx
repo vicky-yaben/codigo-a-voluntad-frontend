@@ -22,8 +22,8 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <LandingPage /> },
       { path: 'login', element: <Login /> },
-      { path: 'inicioColaborador', element: <DashboardColaborador /> },
-      { path: 'inicioColectivo', element: <DashboardOrganizacion /> },
+      { path: 'inicio-colaborador', element: <DashboardColaborador /> },
+      { path: 'inicio-colectivo', element: <DashboardOrganizacion /> },
       { path: 'proyectos', element: <ExplorarProyectos /> },
       { path: 'filtrar-proyectos', element: <FiltrosBusqueda /> },
       { path: 'mis-postulaciones', element: <PostulacionesEnviadas /> },

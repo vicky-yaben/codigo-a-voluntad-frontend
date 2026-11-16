@@ -21,7 +21,7 @@ const FiltrosBusqueda = () => {
         <header className="top-bar">
           <nav aria-label="Migas de pan" className="breadcrumbs">
             <ol>
-              <li><Link to="/inicioColaborador">Inicio</Link></li>
+              <li><Link to="/inicio-colaborador">Inicio</Link></li>
               <li><Link to="/proyectos">Explorar proyectos</Link></li>
               <li aria-current="page">Filtros</li>
             </ol>
