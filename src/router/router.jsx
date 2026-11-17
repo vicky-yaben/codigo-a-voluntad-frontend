@@ -11,6 +11,7 @@ import DetalleProyecto from '../pages/menuColaborador/detalleProyecto'
 import PostulacionesEnviadas from '../pages/menuColaborador/misPostulaciones'
 import Notificaciones from '../pages/menuColaborador/notificaciones'
 import MisProyectos from '../pages/menuColectivo/misProyectos'
+import ExplorarColaboradores from '../pages/menuColectivo/ExplorarColaboradores'
 import PostulacionesRecibidas from '../pages/menuColectivo/postulacionesRecibidas'
 import CrearProyecto from '../pages/featuresColectivo/crearProyectos'
 import ArmarEquipo from '../pages/featuresColectivo/crearPerfiles'
@@ -51,6 +52,7 @@ export const router = createBrowserRouter([
         element: <RequireSession roles={['collective']} />,
         children: [
           { path: 'inicio-colectivo', element: <DashboardOrganizacion /> },
+          { path: 'colaboradores', element: <ExplorarColaboradores /> },
           { path: 'colectivos/:id/editar', element: <EditarPerfilColectivo /> },
           { path: 'crear-proyecto', element: <CreacionProyecto />, children: [
             { index: true, element: <CrearProyecto /> },

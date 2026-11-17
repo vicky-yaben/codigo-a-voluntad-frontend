@@ -381,7 +381,7 @@ function EquipoProyecto({ proyecto, onBaja }) {
   const tituloRef = useRef(null);
   const colaboradores = [...new Map((proyecto.colaboraciones ?? []).map(item => [
     item.colaborador.idColaborador,
-    { id: item.colaborador.idColaborador, nombre: item.anonimo ? 'Colaborador anónimo'
+    { id: item.colaborador.idColaborador, idColaboracion: item.id, nombre: item.anonimo ? 'Colaborador anónimo'
       : item.colaborador.usuario || [item.colaborador.nombre, item.colaborador.apellido].filter(Boolean).join(' ') },
   ])).values()];
 
@@ -391,7 +391,7 @@ function EquipoProyecto({ proyecto, onBaja }) {
     setEnviando(true);
     setError('');
     try {
-      await colaboracionesService.abandonarProyecto(seleccionado.id, proyecto.idProyecto);
+      await colaboracionesService.eliminar(seleccionado.idColaboracion);
       onBaja(seleccionado.id);
       setMensaje(`${seleccionado.nombre} fue dado de baja del proyecto.`);
       setSeleccionado(null);

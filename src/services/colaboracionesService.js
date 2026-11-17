@@ -8,5 +8,9 @@ export const colaboracionesService = {
 
     abandonarProyecto(idColaborador, idProyecto) {
         return api(`/colaboradores/${encodeURIComponent(idColaborador)}/proyectos/${encodeURIComponent(idProyecto)}`, { method: 'DELETE' });
+    },
+
+    eliminar(idColaboracion) {
+        return api(`/colaboraciones/${encodeURIComponent(idColaboracion)}`, { method: 'DELETE' });
     }
 };

@@ -1,7 +1,7 @@
 import AppSnackbar from '../../components/ui/AppSnackbar';
 import { presentarProyecto } from '../../utils/datosProyectos';
 import { useEffect, useState } from 'react';
-import { Settings } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import { Link } from 'react-router';
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
@@ -49,7 +49,6 @@ export default function InicioColectivo() {
   }, [user, manejarErrorSesion]);
 
   const nombre = datos ? datos.perfil.nombre.trim() || user.usuario : '';
-  const iniciales = nombre.split(/\s+/).slice(0, 2).map(parte => parte[0]).join('').toUpperCase();
   const metricas = datos ? [
     { id: 'proyectos', valor: datos.proyectos.length, titulo: 'Proyectos' },
     { id: 'postulaciones', valor: datos.postulaciones.filter(postulacion => postulacion.estado === 'Pendiente').length, titulo: 'Postulaciones pendientes' },
@@ -74,8 +73,9 @@ export default function InicioColectivo() {
               <h1>{nombre ? `Hola, ${nombre}` : 'Hola'}</h1>
               <p>Todo lo que está pasando en tu comunidad.</p>
             </div>
-            <Button variant="icon" to={getProfileEditPath(user)} className="btn-settings" aria-label="Editar perfil de la organización">
-              <Settings size={20} strokeWidth={2} aria-hidden="true" />
+            <Button variant="secondary" to={getProfileEditPath(user)} aria-label="Editar perfil de la organización">
+              <Pencil size={18} aria-hidden="true" />
+              Editar perfil
             </Button>
           </header>
           <section className="hero-banner organization-banner" aria-labelledby="banner-title">

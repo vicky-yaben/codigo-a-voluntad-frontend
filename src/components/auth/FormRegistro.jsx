@@ -1,6 +1,7 @@
 import AppSnackbar from '../ui/AppSnackbar';
 import { useId } from 'react';
 import Input from '../ui/Input';
+import PasswordInput from '../ui/PasswordInput';
 
 export default function FormRegistro({
     usuario, password, confirmacionPassword, onChange, usuarioRef, error, onCloseError, autoFocus = false
@@ -29,10 +30,9 @@ export default function FormRegistro({
             </div>
             <div className="form-field">
                 <label htmlFor={`${id}-password`}>Contraseña *</label>
-                <Input
+                <PasswordInput
                     id={`${id}-password`}
                     name="password"
-                    type="password"
                     autoComplete="new-password"
                     value={password}
                     onChange={onChange}
@@ -44,10 +44,10 @@ export default function FormRegistro({
             </div>
             <div className="form-field">
                 <label htmlFor={`${id}-confirmacion`}>Repetir contraseña *</label>
-                <Input
+                <PasswordInput
                     id={`${id}-confirmacion`}
                     name="confirmacionPassword"
-                    type="password"
+                    visibilityLabel="confirmación de contraseña"
                     autoComplete="new-password"
                     value={confirmacionPassword}
                     onChange={onChange}

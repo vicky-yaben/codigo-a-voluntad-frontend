@@ -1,6 +1,7 @@
 import AppSnackbar from '../../components/ui/AppSnackbar';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
+import PasswordInput from '../../components/ui/PasswordInput';
 import { useState } from 'react';
 import { CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
 import './Login.css';
@@ -64,8 +65,7 @@ const Login = () => {
                                     <label htmlFor="password">
                                         Contraseña <span className="required" aria-hidden="true">*</span>
                                     </label>
-                                    <Input
-                                        type="password"
+                                    <PasswordInput
                                         id="password"
                                         name="password"
                                         autoComplete="current-password"

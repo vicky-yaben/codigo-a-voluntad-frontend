@@ -55,49 +55,6 @@
   font-weight: 600;
 }
 
-:where(.app-page) .top-bar-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-:where(.app-page) .btn-notification {
-  position: relative;
-  justify-content: center;
-  width: 42px;
-}
-
-:where(.app-page) .badge-count {
-  position: absolute;
-  top: -5px;
-  right: -5px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  border-radius: var(--radius-pill);
-  background: var(--color-primary);
-  color: var(--color-surface);
-  font-size: 11px;
-  font-weight: 700;
-  border: 2px solid var(--color-background);
-}
-
-:where(.app-page) .avatar {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: var(--gradient-primary);
-  color: var(--color-surface);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-}
-
 :where(.app-page) .main-content {
   display: flex;
   flex-direction: column;
@@ -109,6 +66,7 @@
 
 :where(.app-page) .dashboard-greeting {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
