@@ -43,7 +43,6 @@ export const router = createBrowserRouter([
           { path: 'proyectos', element: <ExplorarProyectos /> },
           { path: 'mis-postulaciones', element: <PostulacionesEnviadas /> },
           { path: 'colaboradores/:id/editar', element: <EditarPerfilColaborador /> },
-          { path: 'proyectos/:projectId', element: <DetalleProyecto /> },
         ],
       },
       {
@@ -60,6 +59,7 @@ export const router = createBrowserRouter([
         element: <RequireSession />,
         children: [
           { path: 'mis-proyectos', element: <MisProyectos /> },
+          { path: 'proyectos/:projectId', element: <DetalleProyecto /> },
           { path: 'notificaciones', element: <Notificaciones /> },
           { path: 'proyectos/:projectId/logros', element: <LogrosProyecto /> },
         ],
