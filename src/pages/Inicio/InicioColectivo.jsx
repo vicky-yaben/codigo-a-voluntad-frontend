@@ -5,11 +5,12 @@ import { Pencil } from 'lucide-react';
 import { Link } from 'react-router';
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
-import { getProfileEditPath, useSession } from '../../context/SessionContext';
+import { getProfileEditPath, obtenerIniciales, useSession } from '../../context/SessionContext';
 import { colectivoService } from '../../services/colectivoService';
 import { proyectosService } from '../../services/proyectosService';
 import { colaboracionesService } from '../../services/colaboracionesService';
 import { postulacionesService } from '../../services/postulacionesService';
+import { notificacionesService } from '../../services/notificacionesService';
 
 export default function InicioColectivo() {
   const { user, manejarErrorSesion } = useSession();
@@ -22,16 +23,17 @@ export default function InicioColectivo() {
 
     async function cargarInicio() {
       try {
-        const [perfil, proyectos, colaboraciones] = await Promise.all([
+        const [perfil, proyectos, colaboraciones, notificaciones] = await Promise.all([
           colectivoService.obtenerPorId(user.profileId, opciones),
           proyectosService.obtenerPropios(user, opciones),
-          colaboracionesService.obtenerTodas(opciones)
+          colaboracionesService.obtenerTodas(opciones),
+          notificacionesService.obtenerPorColectivo(user.profileId, opciones)
         ]);
         const postulaciones = (await Promise.all(proyectos.map(proyecto =>
           postulacionesService.obtenerPorProyecto(user.profileId, proyecto.idProyecto, opciones)
         ))).flat();
         if (!controlador.signal.aborted) {
-          establecerDatos({ perfil, proyectos, colaboraciones, postulaciones });
+          establecerDatos({ perfil, proyectos, colaboraciones, postulaciones, notificaciones });
         }
       } catch (error) {
         if (!controlador.signal.aborted) {
@@ -42,7 +44,8 @@ export default function InicioColectivo() {
     }
 
     cargarInicio();
-    return () => controlador.abort();
+    window.addEventListener('focus', cargarInicio);
+    return () => { controlador.abort(); window.removeEventListener('focus', cargarInicio); };
   }, [user, manejarErrorSesion]);
 
   const nombre = datos ? datos.perfil.nombre.trim() || user.usuario : '';
@@ -56,7 +59,12 @@ export default function InicioColectivo() {
   return (
     <div className="dashboard-layout">
       <div className="app-page inicio-colectivo-container">
-        <PageToolbar>
+        <PageToolbar
+          initials={obtenerIniciales(nombre)}
+          notificationCount={datos?.notificaciones.filter(notificacion => !notificacion.leida).length}
+          notificationsTo="/notificaciones"
+          profileLabel="Menú de organización"
+        >
           <li aria-current="page">Organización</li>
         </PageToolbar>
         <main className="main-content">

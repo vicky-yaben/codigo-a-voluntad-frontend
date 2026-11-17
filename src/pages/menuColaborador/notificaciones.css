@@ -58,6 +58,9 @@
 }
 
 .notificaciones-page-container .notification-footer {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
   padding-left: 48px;
 }
 
