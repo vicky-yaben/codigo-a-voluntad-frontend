@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
 import { Settings } from 'lucide-react';
@@ -6,50 +7,48 @@ const DashboardColaborador = () => {
   const user = {
     name: 'Ana',
     initials: 'AM',
-    unreadNotifications: 3
+    unreadNotifications: 3,
   };
 
   const metricas = [
     { id: 'activos', value: '02', label: 'Proyectos activos' },
     { id: 'postulaciones', value: '03', label: 'Postulaciones' },
     { id: 'invitaciones', value: '04', label: 'Invitaciones' },
-  ]
+  ];
 
-  const recommendedProjects = [
+  const activeProjects = [
     {
       id: 'red-alimentos',
       title: 'Red de alimentos',
       org: 'Red Solidaria · Buenos Aires',
-      status: 'Abierto',
+      status: 'En curso',
       tags: ['React', 'Node.js'],
-      details: '6 h / semana · Gratuito',
+      details: 'Tu rol: Desarrollo frontend · 6 h / semana',
       href: '/proyectos/red-alimentos',
     },
     {
       id: 'mapa-cuidados',
       title: 'Mapa de cuidados',
       org: 'Asamblea del Sur · Buenos Aires',
-      status: 'Abierto',
-      tags: ['React', 'Node.js'],
-      details: '6 h / semana · Gratuito',
+      status: 'En curso',
+      tags: ['React', 'Accesibilidad'],
+      details: 'Tu rol: Desarrollo frontend · 6 h / semana',
       href: '/proyectos/mapa-cuidados',
     },
   ];
 
   return (
     <div className="dashboard-layout">
-
       <div className="app-page inicio-page-container">
-
         <PageToolbar
           initials={user.initials}
           notificationCount={user.unreadNotifications}
+          notificationsTo="/notificaciones"
         >
           <li aria-current="page">Colaborador</li>
         </PageToolbar>
 
         <main className="main-content">
-
           <header className="dashboard-greeting">
             <div className="greeting-text">
               <h1>Hola, {user.name}</h1>
@@ -76,21 +75,25 @@ const DashboardColaborador = () => {
             ))}
           </section>
 
-          <section className="recommended-projects" aria-labelledby="recommendend-title">
-            <h2 id="recommended-title">Proyectos recomendados </h2>
+          <section className="recommended-projects" aria-labelledby="active-projects-title">
+            <h2 id="active-projects-title">Proyectos activos</h2>
             <div className="projects-grid">
-              {recommendedProjects.map(({ id, title, org, status, tags, details, href }) => (
-                <article className="panel project-card" key={id}>
-                  <header className="project-card-header">
+              {activeProjects.slice(0, 2).map(({ id, title, org, status, tags, details, href }) => (
+                <article className="panel project-card clickable-card" key={id}>
+                  <div className="project-card-header">
                     <div className="project-icon" aria-hidden="true" />
                     <span className="status-badge status-open">{status}</span>
-                  </header>
+                  </div>
 
                   <div className="project-card-body">
-                    <h3 className="project-title">{title}</h3>
+                    <h3 className="project-title">
+                      <Link to={href} className="card-main-link">
+                        {title}
+                      </Link>
+                    </h3>
                     <p className="project-org">{org}</p>
 
-                    <ul className="project-tags" aria-label="Tecnologías requeridas">
+                    <ul className="project-tags">
                       {tags.map((tag) => (
                         <li key={tag}>{tag}</li>
                       ))}
@@ -99,15 +102,11 @@ const DashboardColaborador = () => {
 
                   <div className="project-card-footer">
                     <p className="project-details">{details}</p>
-                    <Button variant="icon" to={href} className="btn-arrow" aria-label={`Ver detalles de ${title}`}>
-                      →
-                    </Button>
                   </div>
                 </article>
               ))}
             </div>
           </section>
-
         </main>
       </div>
     </div>

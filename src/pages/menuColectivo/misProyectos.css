@@ -115,34 +115,6 @@
   font-weight: 500;
 }
 
-/* Tarjeta clickeable completa + botón interno de Logros */
-.mis-proyectos-container .clickable-card {
-  position: relative;
-  cursor: pointer;
-}
-
-.mis-proyectos-container .card-main-link {
-  color: inherit;
-  text-decoration: none;
-}
-
-.mis-proyectos-container .card-main-link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: var(--radius-card);
-}
-
-.mis-proyectos-container .card-main-link:focus-visible {
-  outline: none;
-}
-
-.mis-proyectos-container .clickable-card:has(.card-main-link:focus-visible) {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 3px;
-}
-
 .mis-proyectos-container .project-card-header-end {
   display: flex;
   align-items: center;

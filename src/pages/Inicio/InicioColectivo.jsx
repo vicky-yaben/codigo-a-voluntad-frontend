@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
 import { Settings } from 'lucide-react';
@@ -38,19 +39,17 @@ const DashboardOrganizacion = () => {
 
   return (
     <div className="dashboard-layout">
-
       <div className="app-page inicio-colectivo-container">
-
         <PageToolbar
           initials={organization.initials}
           notificationCount={organization.unreadNotifications}
+          notificationsTo="/notificaciones"
           profileLabel="Menú de organización"
         >
           <li aria-current="page">Organización</li>
         </PageToolbar>
 
         <main className="main-content">
-
           <header className="dashboard-greeting">
             <div className="greeting-text">
               <h1>Hola, {organization.name}</h1>
@@ -82,17 +81,21 @@ const DashboardOrganizacion = () => {
 
             <div className="projects-grid">
               {activeProjects.map(({ id, title, org, status, tags, details, href }) => (
-                <article className="panel project-card" key={id}>
-                  <header className="project-card-header">
+                <article className="panel project-card clickable-card" key={id}>
+                  <div className="project-card-header">
                     <div className="project-icon" aria-hidden="true" />
                     <span className="status-badge status-open">{status}</span>
-                  </header>
+                  </div>
 
                   <div className="project-card-body">
-                    <h3 className="project-title">{title}</h3>
+                    <h3 className="project-title">
+                      <Link to={href} className="card-main-link">
+                        {title}
+                      </Link>
+                    </h3>
                     <p className="project-org">{org}</p>
 
-                    <ul className="project-tags" aria-label="Tecnologías requeridas">
+                    <ul className="project-tags">
                       {tags.map((tag) => (
                         <li key={tag}>{tag}</li>
                       ))}
@@ -101,15 +104,11 @@ const DashboardOrganizacion = () => {
 
                   <div className="project-card-footer">
                     <p className="project-details">{details}</p>
-                    <Button variant="icon" to={href} className="btn-arrow" aria-label={`Ver detalles de ${title}`}>
-                      →
-                    </Button>
                   </div>
                 </article>
               ))}
             </div>
           </section>
-
         </main>
       </div>
     </div>

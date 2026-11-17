@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Award, Plus } from 'lucide-react';
+import { useSession } from '../../context/SessionContext';
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
 import Checkbox from '../../components/ui/Checkbox';
 import SearchBar from '../../components/ui/SearchBar';
 import './misProyectos.css';
 
-const initialProjects = [
+const collectiveProjects = [
   {
     id: 'red-alimentos',
     title: 'Red de alimentos',
@@ -58,20 +59,45 @@ const initialProjects = [
   },
 ];
 
+const collaboratorProjects = [
+  {
+    id: 'red-alimentos',
+    title: 'Red de alimentos',
+    org: 'Red Solidaria · Buenos Aires',
+    status: 'En curso',
+    modality: 'Gratuito',
+    tags: ['React', 'Node.js'],
+    details: 'Tu rol: Desarrollo frontend · 6 h / semana',
+    completion: 75,
+    href: '/proyectos/red-alimentos',
+    achievementsHref: '/proyectos/red-alimentos/logros',
+  },
+  {
+    id: 'mapa-cuidados',
+    title: 'Mapa de cuidados',
+    org: 'Asamblea del Sur · Buenos Aires',
+    status: 'En curso',
+    modality: 'Gratuito',
+    tags: ['React', 'Accesibilidad'],
+    details: 'Tu rol: Desarrollo frontend · 6 h / semana',
+    completion: 60,
+    href: '/proyectos/mapa-cuidados',
+    achievementsHref: '/proyectos/mapa-cuidados/logros',
+  },
+];
+
 const modalityOptions = ['Todas', 'Gratuito', 'Pago', 'Contratación'];
 const skillOptions = ['React', 'Node.js', 'Accesibilidad', 'Diseño UX'];
 
 const MisProyectos = () => {
+  const { role } = useSession();
+  const isCollaborator = role === 'collaborator';
+
   const [openDropdown, setOpenDropdown] = useState(null); // 'modality' | 'skill' | null
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyOpen, setOnlyOpen] = useState(true);
   const [selectedModality, setSelectedModality] = useState('Gratuito');
   const [selectedSkills, setSelectedSkills] = useState([]);
-
-  const organization = {
-    initials: 'RS',
-    unreadNotifications: 3,
-  };
 
   const toggleDropdown = (name) => {
     setOpenDropdown((prev) => (prev === name ? null : name));
@@ -83,11 +109,16 @@ const MisProyectos = () => {
     );
   };
 
-  const filteredProjects = initialProjects.filter((project) => {
+  const sourceProjects = isCollaborator ? collaboratorProjects : collectiveProjects;
+
+  const filteredProjects = sourceProjects.filter((project) => {
     const matchesSearch =
       !searchQuery.trim() ||
       project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       project.org.toLowerCase().includes(searchQuery.toLowerCase());
+    if (isCollaborator) {
+      return matchesSearch;
+    }
     const matchesStatus = !onlyOpen || project.status === 'Abierto';
     const matchesModality =
       selectedModality === 'Todas' || project.modality === selectedModality;
@@ -109,18 +140,22 @@ const MisProyectos = () => {
     <div className="dashboard-layout">
       <div className="app-page mis-proyectos-container">
         <PageToolbar
-          initials={organization.initials}
-          notificationCount={organization.unreadNotifications}
+          initials={isCollaborator ? 'AM' : 'RS'}
+          notificationCount={3}
           notificationsTo="/notificaciones"
-          profileLabel="Menú de organización"
+          profileLabel={isCollaborator ? 'Menú de usuario' : 'Menú de organización'}
         >
           <li aria-current="page">Mis proyectos</li>
         </PageToolbar>
 
         <main className="main-content">
           <header className="page-header">
-            <h1>Tus proyectos</h1>
-            <p>Creá, acompañá y celebrá cada avance.</p>
+            <h1>{isCollaborator ? 'Mis proyectos activos' : 'Tus proyectos'}</h1>
+            <p>
+              {isCollaborator
+                ? 'Seguí el avance de las causas en las que estás participando.'
+                : 'Creá, acompañá y celebrá cada avance.'}
+            </p>
           </header>
 
           {/* Búsqueda y Filtros */}
@@ -137,114 +172,120 @@ const MisProyectos = () => {
               <div className="search-bar-wrapper">
                 <SearchBar
                   id="search-my-projects"
-                  label="Buscar proyectos, causas o colectivos"
-                  placeholder="Buscar proyectos, causas o colectivos"
+                  label="Buscar en mis proyectos"
+                  placeholder="Buscar por nombre de proyecto u organización"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
 
-              <div className="filters-container filters-with-action">
-                <div className="active-filters">
-                  {/* Filtro Abierto (se puede marcar / desmarcar) */}
-                  <Button
-                    variant="secondary"
-                    type="button"
-                    className={`filter-chip ${onlyOpen ? 'is-active' : 'dropdown-chip'}`}
-                    aria-pressed={onlyOpen}
-                    aria-label={onlyOpen ? 'Quitar filtro: Abierto' : 'Activar filtro: Abierto'}
-                    onClick={() => setOnlyOpen((prev) => !prev)}
-                  >
-                    Abierto <span aria-hidden="true">{onlyOpen ? '×' : '+'}</span>
-                  </Button>
-
-                  {/* Desplegable de Modalidad (Gratuito / Pago / Contratación / Todas) */}
-                  <div className="filter-dropdown-wrapper">
+              {!isCollaborator && (
+                <div className="filters-container filters-with-action">
+                  <div className="active-filters">
+                    {/* Filtro Abierto (se puede marcar / desmarcar) */}
                     <Button
                       variant="secondary"
                       type="button"
-                      className={`filter-chip ${
-                        selectedModality !== 'Todas' ? 'is-active' : 'dropdown-chip'
-                      }`}
-                      aria-haspopup="listbox"
-                      aria-expanded={openDropdown === 'modality'}
-                      onClick={() => toggleDropdown('modality')}
+                      className={`filter-chip ${onlyOpen ? 'is-active' : 'dropdown-chip'}`}
+                      aria-pressed={onlyOpen}
+                      onClick={() => setOnlyOpen((prev) => !prev)}
                     >
-                      {selectedModality === 'Todas' ? 'Modalidad' : selectedModality}{' '}
-                      <span aria-hidden="true">▾</span>
+                      Abierto <span aria-hidden="true">{onlyOpen ? '×' : '+'}</span>
                     </Button>
 
-                    {openDropdown === 'modality' && (
-                      <ul
-                        className="panel filter-dropdown-menu"
-                        role="listbox"
-                        aria-label="Filtrar por modalidad"
+                    {/* Desplegable de Modalidad (Gratuito / Pago / Contratación / Todas) */}
+                    <div className="filter-dropdown-wrapper">
+                      <Button
+                        variant="secondary"
+                        type="button"
+                        className={`filter-chip ${
+                          selectedModality !== 'Todas' ? 'is-active' : 'dropdown-chip'
+                        }`}
+                        aria-expanded={openDropdown === 'modality'}
+                        aria-controls="mis-proyectos-modality-menu"
+                        onClick={() => toggleDropdown('modality')}
                       >
-                        {modalityOptions.map((option) => (
-                          <li key={option} role="option" aria-selected={selectedModality === option}>
-                            <Button
-                              variant="ghost"
-                              type="button"
-                              className={`dropdown-option ${
-                                selectedModality === option ? 'is-selected' : ''
-                              }`}
-                              onClick={() => {
-                                setSelectedModality(option);
-                                setOpenDropdown(null);
-                              }}
+                        {selectedModality === 'Todas' ? 'Modalidad' : selectedModality}{' '}
+                        <span aria-hidden="true">▾</span>
+                      </Button>
+
+                      {openDropdown === 'modality' && (
+                        <ul
+                          id="mis-proyectos-modality-menu"
+                          className="panel filter-dropdown-menu"
+                        >
+                          {modalityOptions.map((option) => (
+                            <li key={option}>
+                              <Button
+                                variant="ghost"
+                                type="button"
+                                className={`dropdown-option ${
+                                  selectedModality === option ? 'is-selected' : ''
+                                }`}
+                                aria-pressed={selectedModality === option}
+                                onClick={() => {
+                                  setSelectedModality(option);
+                                  setOpenDropdown(null);
+                                }}
+                              >
+                                {option}
+                              </Button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+
+                    {/* Desplegable de Habilidades con Checkboxes */}
+                    <div className="filter-dropdown-wrapper">
+                      <Button
+                        variant="secondary"
+                        type="button"
+                        className={`filter-chip ${
+                          selectedSkills.length > 0 ? 'is-active' : 'dropdown-chip'
+                        }`}
+                        aria-expanded={openDropdown === 'skill'}
+                        aria-controls="mis-proyectos-skills-menu"
+                        onClick={() => toggleDropdown('skill')}
+                      >
+                        {skillsButtonLabel} <span aria-hidden="true">▾</span>
+                      </Button>
+
+                      {openDropdown === 'skill' && (
+                        <fieldset
+                          id="mis-proyectos-skills-menu"
+                          className="panel filter-dropdown-menu skills-checkbox-menu"
+                        >
+                          <legend className="sr-only">Filtrar por habilidades</legend>
+                          {skillOptions.map((skill) => (
+                            <label
+                              key={skill}
+                              className="checkbox-label dropdown-checkbox-option"
                             >
-                              {option}
-                            </Button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+                              <Checkbox
+                                name="habilidad"
+                                value={skill}
+                                checked={selectedSkills.includes(skill)}
+                                onChange={() => toggleSkill(skill)}
+                              />
+                              <span>{skill}</span>
+                            </label>
+                          ))}
+                        </fieldset>
+                      )}
+                    </div>
                   </div>
 
-                  {/* Desplegable de Habilidades con Checkboxes */}
-                  <div className="filter-dropdown-wrapper">
-                    <Button
-                      variant="secondary"
-                      type="button"
-                      className={`filter-chip ${
-                        selectedSkills.length > 0 ? 'is-active' : 'dropdown-chip'
-                      }`}
-                      aria-expanded={openDropdown === 'skill'}
-                      onClick={() => toggleDropdown('skill')}
-                    >
-                      {skillsButtonLabel} <span aria-hidden="true">▾</span>
-                    </Button>
-
-                    {openDropdown === 'skill' && (
-                      <fieldset className="panel filter-dropdown-menu skills-checkbox-menu">
-                        <legend className="sr-only">Filtrar por habilidades</legend>
-                        {skillOptions.map((skill) => (
-                          <label
-                            key={skill}
-                            className="checkbox-label dropdown-checkbox-option"
-                          >
-                            <Checkbox
-                              name="habilidad"
-                              value={skill}
-                              checked={selectedSkills.includes(skill)}
-                              onChange={() => toggleSkill(skill)}
-                            />
-                            <span>{skill}</span>
-                          </label>
-                        ))}
-                      </fieldset>
-                    )}
-                  </div>
+                  <Button to="/crear-proyecto" className="btn-create">
+                    <Plus size={18} aria-hidden="true" />
+                    Crear proyecto
+                  </Button>
                 </div>
-
-                <Button to="/crear-proyecto" className="btn-create">
-                  <Plus size={18} aria-hidden="true" />
-                  Crear proyecto
-                </Button>
-              </div>
+              )}
 
               <p className="results-count" aria-live="polite">
-                {filteredProjects.length} proyectos · Más recientes
+                {filteredProjects.length}{' '}
+                {isCollaborator ? 'proyectos en curso' : 'proyectos · Más recientes'}
               </p>
             </form>
           </section>
@@ -269,24 +310,23 @@ const MisProyectos = () => {
                   achievementsHref,
                 }) => (
                   <article className="panel project-card clickable-card" key={id}>
-                    <header className="project-card-header">
+                    <div className="project-card-header">
                       <div className="project-icon" aria-hidden="true"></div>
                       <div className="project-card-header-end">
-                        <span
-                          className="completion-badge"
-                          aria-label={`Completitud del proyecto: ${completion}%`}
-                        >
+                        <span className="completion-badge">
                           {completion}% completado
                         </span>
                         <span
                           className={`status-badge ${
-                            status === 'Abierto' ? 'status-open' : 'status-closed'
+                            status === 'Abierto' || status === 'En curso'
+                              ? 'status-open'
+                              : 'status-closed'
                           }`}
                         >
                           {status}
                         </span>
                       </div>
-                    </header>
+                    </div>
 
                     <div className="project-card-body">
                       <h3 className="project-title">
@@ -295,7 +335,7 @@ const MisProyectos = () => {
                         </Link>
                       </h3>
                       <p className="project-org">{org}</p>
-                      <ul className="project-tags" aria-label="Tecnologías requeridas">
+                      <ul className="project-tags">
                         {tags.map((tag) => (
                           <li key={tag}>{tag}</li>
                         ))}

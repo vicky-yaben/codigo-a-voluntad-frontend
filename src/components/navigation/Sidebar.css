@@ -146,7 +146,9 @@
   color: var(--color-primary);
 }
 
-.sidebar-login {
+.sidebar-login,
+.sidebar-logout {
+  width: 100%;
   justify-content: center;
 }
 

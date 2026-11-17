@@ -7,7 +7,7 @@ export default function PageToolbar({
   children,
   initials,
   notificationCount,
-  notificationsTo,
+  notificationsTo = '/notificaciones',
   active = false,
   profileLabel = 'Menú de usuario',
 }) {

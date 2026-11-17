@@ -1,7 +1,8 @@
 import Button from '../ui/Button';
 import { useEffect, useId, useRef, useState } from 'react'
-import { ArrowUpRight, LogIn, Menu, Sparkles, X } from 'lucide-react'
-import { Link, NavLink, useLocation } from 'react-router'
+import { ArrowUpRight, LogIn, LogOut, Menu, Sparkles, X } from 'lucide-react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router'
+import { useSession } from '../../context/SessionContext'
 import { navigationItems } from './navigation'
 import './Sidebar.css'
 
@@ -11,6 +12,8 @@ export default function Sidebar({
   brand,
 }) {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const { setDevelopmentRole } = useSession()
   const [open, setOpen] = useState(false)
   const dialogRef = useRef(null)
   const triggerRef = useRef(null)
@@ -132,6 +135,20 @@ export default function Sidebar({
             {role === 'guest' && pathname === '/' && (
               <Button to="/login" className="sidebar-login">
                 <LogIn size={19} aria-hidden="true" /> Iniciar sesión
+              </Button>
+            )}
+            {role !== 'guest' && (
+              <Button
+                variant="secondary"
+                type="button"
+                className="sidebar-logout"
+                onClick={() => {
+                  closeSidebar()
+                  setDevelopmentRole?.('guest')
+                  navigate('/')
+                }}
+              >
+                <LogOut size={19} aria-hidden="true" /> Cerrar sesión
               </Button>
             )}
           </div>

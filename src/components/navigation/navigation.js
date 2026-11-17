@@ -7,7 +7,7 @@ import {
   UsersRound,
   ClipboardList,
   Bell,
-  SlidersHorizontal,
+  CircleUserRound
 } from 'lucide-react'
 // Add entries with roles: ['collaborator'], ['collective'] or ['admin']
 // when their screens exist. Role filtering only controls navigation visibility.
@@ -37,6 +37,22 @@ export const navigationItems = [
     roles: ['guest'],
   },
   // Opciones de Colaborador y Colectivo / Organización
+  {
+    id: 'dashboard-collaborator',
+    label: 'Mi Perfil',
+    to: '/inicio-colaborador',
+    type: 'page',
+    icon: CircleUserRound,
+    roles: ['collaborator'],
+  },
+  {
+    id: 'dashboard-collective',
+    label: 'Mi Perfil',
+    to: '/inicio-colectivo',
+    type: 'page',
+    icon: CircleUserRound,
+    roles: ['collective'],
+  },
   {
     id: 'explore-projects',
     label: 'Explorar proyectos',
@@ -85,12 +101,15 @@ export const navigationItems = [
     icon: Bell,
     roles: ['collaborator', 'collective'],
   },
-  {
-    id: 'edit-skills',
-    label: 'Editar habilidades',
-    to: '/habilidades',
-    type: 'page',
-    icon: SlidersHorizontal,
-    roles: ['collaborator'],
-  },
+  
+
+  // },
+  // {
+  //   id: 'edit-skills',
+  //   label: 'Editar habilidades',
+  //   to: '/habilidades',
+  //   type: 'page',
+  //   icon: SlidersHorizontal,
+  //   roles: ['collaborator'],
+  // },
 ]

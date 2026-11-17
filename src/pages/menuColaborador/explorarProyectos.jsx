@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
 import Checkbox from '../../components/ui/Checkbox';
@@ -10,6 +11,8 @@ const initialProjects = [
     id: 'red-alimentos',
     title: 'Red de alimentos',
     org: 'Red Solidaria · Buenos Aires',
+    description:
+      'Una plataforma para coordinar donaciones de alimentos entre comedores comunitarios, comercios locales y voluntariado logístico en tiempo real.',
     status: 'Abierto',
     modality: 'Gratuito',
     tags: ['React', 'Node.js'],
@@ -20,6 +23,8 @@ const initialProjects = [
     id: 'mapa-cuidados',
     title: 'Mapa de cuidados',
     org: 'Asamblea del Sur · Buenos Aires',
+    description:
+      'Mapa colaborativo y accesible que georreferencia espacios comunitarios de cuidado infantil, apoyo escolar y acompañamiento a personas mayores.',
     status: 'Abierto',
     modality: 'Gratuito',
     tags: ['React', 'Accesibilidad'],
@@ -30,6 +35,8 @@ const initialProjects = [
     id: 'biblioteca-abierta',
     title: 'Biblioteca abierta',
     org: 'Fundación Leer · Buenos Aires',
+    description:
+      'Catálogo digital abierto para gestionar préstamos de libros, talleres de lectura y material pedagógico en bibliotecas populares.',
     status: 'Abierto',
     modality: 'Pago',
     tags: ['Node.js', 'Diseño UX'],
@@ -40,6 +47,8 @@ const initialProjects = [
     id: 'red-oficios',
     title: 'Red de oficios',
     org: 'ONG Puentes · Buenos Aires',
+    description:
+      'Directorio comunitario para conectar personas graduadas de talleres de oficios con vecinas y vecinos que buscan servicios en su barrio.',
     status: 'Cerrado',
     modality: 'Gratuito',
     tags: ['React', 'Node.js'],
@@ -124,7 +133,6 @@ const ExplorarProyectos = () => {
                     type="button"
                     className={`filter-chip ${onlyOpen ? 'is-active' : 'dropdown-chip'}`}
                     aria-pressed={onlyOpen}
-                    aria-label={onlyOpen ? 'Quitar filtro: Abierto' : 'Activar filtro: Abierto'}
                     onClick={() => setOnlyOpen((prev) => !prev)}
                   >
                     Abierto <span aria-hidden="true">{onlyOpen ? '×' : '+'}</span>
@@ -138,8 +146,8 @@ const ExplorarProyectos = () => {
                       className={`filter-chip ${
                         selectedModality !== 'Todas' ? 'is-active' : 'dropdown-chip'
                       }`}
-                      aria-haspopup="listbox"
                       aria-expanded={isModalityOpen}
+                      aria-controls="explorar-modality-menu"
                       onClick={() => setIsModalityOpen((prev) => !prev)}
                     >
                       {selectedModality === 'Todas' ? 'Modalidad' : selectedModality}{' '}
@@ -148,22 +156,18 @@ const ExplorarProyectos = () => {
 
                     {isModalityOpen && (
                       <ul
+                        id="explorar-modality-menu"
                         className="panel filter-dropdown-menu"
-                        role="listbox"
-                        aria-label="Filtrar por modalidad"
                       >
                         {modalityOptions.map((option) => (
-                          <li
-                            key={option}
-                            role="option"
-                            aria-selected={selectedModality === option}
-                          >
+                          <li key={option}>
                             <Button
                               variant="ghost"
                               type="button"
                               className={`dropdown-option ${
                                 selectedModality === option ? 'is-selected' : ''
                               }`}
+                              aria-pressed={selectedModality === option}
                               onClick={() => {
                                 setSelectedModality(option);
                                 setIsModalityOpen(false);
@@ -202,8 +206,8 @@ const ExplorarProyectos = () => {
 
             <div className="projects-grid">
               {filteredProjects.map(({ id, title, org, status, tags, details, href }) => (
-                <article className="panel project-card" key={id}>
-                  <header className="project-card-header">
+                <article className="panel project-card clickable-card" key={id}>
+                  <div className="project-card-header">
                     <div className="project-icon" aria-hidden="true"></div>
                     <span
                       className={`status-badge ${
@@ -212,11 +216,15 @@ const ExplorarProyectos = () => {
                     >
                       {status}
                     </span>
-                  </header>
+                  </div>
                   <div className="project-card-body">
-                    <h3 className="project-title">{title}</h3>
+                    <h3 className="project-title">
+                      <Link to={href} className="card-main-link">
+                        {title}
+                      </Link>
+                    </h3>
                     <p className="project-org">{org}</p>
-                    <ul className="project-tags" aria-label="Tecnologías requeridas">
+                    <ul className="project-tags">
                       {tags.map((tag) => (
                         <li key={tag}>{tag}</li>
                       ))}
@@ -224,14 +232,6 @@ const ExplorarProyectos = () => {
                   </div>
                   <div className="project-card-footer">
                     <p className="project-details">{details}</p>
-                    <Button
-                      variant="icon"
-                      to={href}
-                      className="btn-arrow"
-                      aria-label={`Ver detalles de ${title}`}
-                    >
-                      →
-                    </Button>
                   </div>
                 </article>
               ))}
