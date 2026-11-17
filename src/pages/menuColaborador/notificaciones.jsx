@@ -26,7 +26,8 @@ export default function Notificaciones() {
         const servicio = user.role === 'colaborador' ? colaboradorService : colectivoService;
         const [perfil, resultado] = await Promise.all([
           servicio.obtenerPorId(user.profileId, opciones),
-          user.role === 'colaborador' ? notificacionesService.obtenerPorColaborador(user.profileId, opciones) : []
+          user.role === 'colaborador' ? notificacionesService.obtenerPorColaborador(user.profileId, opciones)
+            : notificacionesService.obtenerPorColectivo(user.profileId, opciones)
         ]);
         if (!controlador.signal.aborted) {
           establecerPerfil(perfil);
@@ -41,14 +42,15 @@ export default function Notificaciones() {
     }
 
     cargarNotificaciones();
-    return () => controlador.abort();
+    window.addEventListener('focus', cargarNotificaciones);
+    return () => { controlador.abort(); window.removeEventListener('focus', cargarNotificaciones); };
   }, [user, manejarErrorSesion]);
 
   async function marcarComoLeida(idNotificacion) {
     establecerError('');
     setMensaje('');
     try {
-      const actualizada = await notificacionesService.marcarComoLeida(idNotificacion);
+      const actualizada = await notificacionesService.marcarComoLeida(idNotificacion, user.role);
       establecerNotificaciones(actuales => actuales.map(notificacion =>
         notificacion.idNotificacion === idNotificacion ? actualizada : notificacion
       ));
@@ -59,7 +61,7 @@ export default function Notificaciones() {
     }
   }
 
-  const lista = esColaborador ? notificaciones : [];
+  const lista = notificaciones;
   const sinLeer = lista?.filter(notificacion => !notificacion.leida).length;
 
   return (
@@ -84,11 +86,11 @@ export default function Notificaciones() {
           <section className="notifications-list" aria-labelledby="notifications-heading">
             <h2 id="notifications-heading" className="sr-only">Listado de notificaciones</h2>
             {lista?.length === 0 && <p>No tenés notificaciones por ahora.</p>}
-            {lista?.map(({ idNotificacion, mensaje, fechaCreacion, leida }) => (
+            {lista?.map(({ idNotificacion, idProyecto, mensaje, fechaCreacion, leida }) => (
               <article key={idNotificacion} className={`panel notification-card ${leida ? 'read-notification' : 'unread-notification'}`}>
                 <header className="notification-header">
                   <span className="notification-icon icon-primary" aria-hidden="true"><Mail size={18} strokeWidth={2} /></span>
-                  <h3 className="notification-title">Invitación a un proyecto</h3>
+                  <h3 className="notification-title">{esColaborador ? 'Invitación a un proyecto' : 'Nueva postulación'}</h3>
                 </header>
 
                 <div className="notification-body">
@@ -96,6 +98,9 @@ export default function Notificaciones() {
                 </div>
 
                 <div className="notification-footer">
+                  {!esColaborador && <Button variant="secondary" to={`/proyectos/${encodeURIComponent(idProyecto)}`}>
+                    Ver postulaciones del proyecto
+                  </Button>}
                   <p className="notification-meta">
                     <span className={`status-text ${leida ? 'text-muted' : 'text-primary'}`}>{leida ? 'Leída' : 'Sin leer'}</span>
                     {' · '}

@@ -16,6 +16,11 @@
   padding: 20px var(--page-gutter) 0;
 }
 
+:where(.app-page) .badge-cancelled {
+  background: var(--color-divider);
+  color: var(--color-text-muted);
+}
+
 :where(.app-page) .breadcrumbs ol {
   display: flex;
   align-items: center;
