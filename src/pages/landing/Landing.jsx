@@ -2,7 +2,6 @@ import Button from '../../components/ui/Button';
 import './Landing.css';
 import heroLogoImage from '/logo-hero.png';
 import { ArrowRight, Globe, UserRoundCheck, UsersRound, Sprout } from 'lucide-react';
-import { Link } from 'react-router';
 
 const LandingPage = () => {
   const features = [
@@ -11,32 +10,24 @@ const LandingPage = () => {
       title: 'Aportá tu talento',
       description: 'Elegí una causa social que te movilice y sumá tus habilidades en desarrollo, diseño o gestión para transformar realidades.',
       icon: UserRoundCheck,
-      label: 'Explorar causas',
-      href: '',
     },
     {
       number: '02',
       title: 'Impulsá tu colectivo',
       description: 'Publicá tus iniciativas y armá el equipo multidisciplinario que tu organización necesita para escalar su impacto.',
       icon: UsersRound,
-      label: 'Crear proyecto',
-      href: '',
     },
     {
       number: '03',
       title: 'Crecé en comunidad',
       description: 'Aprendé trabajando en proyectos reales junto a mentores y pares mientras construís un portfolio con propósito.',
       icon: Sprout,
-      label: 'Conocer la red',
-      href: '',
     },
     {
       number: '04',
       title: 'Generá impacto real',
       description: 'Cada línea de código y cada diseño se convierten en herramientas abiertas que mejoran la vida de las personas.',
       icon: Globe,
-      label: 'Ver resultados',
-      href: '',
     },
   ];
 
@@ -66,7 +57,7 @@ const LandingPage = () => {
             <h2 id="features-title">¿Por qué elegir nuestra plataforma?</h2>
           </div>
           <div className="features-grid">
-            {features.map(({ number, title, description, icon: Icon, label, href }) => (
+            {features.map(({ number, title, description, icon: Icon }) => (
               <article className="panel feature-card" key={number}>
                 <div className="feature-card__heading">
                   <span className="feature-card__icon" aria-hidden="true">
@@ -78,10 +69,6 @@ const LandingPage = () => {
                   </span>
                 </div>
                 <p>{description}</p>
-                <Link className="feature-card__link" to={href}>
-                  {label}
-                  <ArrowRight size={20} aria-hidden="true" />
-                </Link>
               </article>
             ))}
           </div>

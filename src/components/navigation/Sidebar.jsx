@@ -13,7 +13,10 @@ export default function Sidebar({
 }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const { setDevelopmentRole } = useSession()
+  const { user, cerrarSesion } = useSession()
+  const [cerrandoSesion, setCerrandoSesion] = useState(false)
+  const [errorSalida, setErrorSalida] = useState('')
+  const salidaEnCurso = useRef(false)
   const [open, setOpen] = useState(false)
   const dialogRef = useRef(null)
   const triggerRef = useRef(null)
@@ -32,6 +35,28 @@ export default function Sidebar({
 
   function closeSidebar() {
     dialogRef.current.close()
+  }
+
+  async function salir() {
+    if (salidaEnCurso.current) return
+    salidaEnCurso.current = true
+    setCerrandoSesion(true)
+    setErrorSalida('')
+    try {
+      await cerrarSesion(() => {
+        closeSidebar()
+        navigate('/', {
+          replace: true,
+          flushSync: true,
+          state: { feedback: { severity: 'success', message: 'Cerraste sesión correctamente.' } },
+        })
+      })
+    } catch (error) {
+      setErrorSalida(error.message)
+    } finally {
+      salidaEnCurso.current = false
+      setCerrandoSesion(false)
+    }
   }
 
   return (
@@ -137,18 +162,17 @@ export default function Sidebar({
                 <LogIn size={19} aria-hidden="true" /> Iniciar sesión
               </Button>
             )}
-            {role !== 'guest' && (
+            {errorSalida && <div className="form-error" role="alert">{errorSalida}</div>}
+            {user && (
               <Button
                 variant="secondary"
                 type="button"
                 className="sidebar-logout"
-                onClick={() => {
-                  closeSidebar()
-                  setDevelopmentRole?.('guest')
-                  navigate('/')
-                }}
+                disabled={cerrandoSesion}
+                aria-busy={cerrandoSesion}
+                onClick={salir}
               >
-                <LogOut size={19} aria-hidden="true" /> Cerrar sesión
+                <LogOut size={19} aria-hidden="true" /> {cerrandoSesion ? 'Cerrando sesión…' : 'Cerrar sesión'}
               </Button>
             )}
           </div>

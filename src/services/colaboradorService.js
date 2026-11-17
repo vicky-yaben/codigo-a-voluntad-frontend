@@ -10,6 +10,23 @@ export const colaboradorService = {
         return api(`/colaboradores?${parametros}`, { signal });
     },
 
+    async obtenerCompatiblesConProyecto(proyecto, { signal } = {}) {
+        const resultados = await Promise.all(proyecto.perfilesRequeridos.map(async perfil => ({
+            perfil,
+            candidatos: await colaboradorService.obtenerCandidatos(proyecto.idProyecto, perfil.id, { signal })
+        })));
+        const personas = new Map();
+        for (const { perfil, candidatos } of resultados) {
+            for (const candidato of candidatos) {
+                if (!personas.has(candidato.idColaborador)) {
+                    personas.set(candidato.idColaborador, { ...candidato, perfilesCompatibles: [] });
+                }
+                personas.get(candidato.idColaborador).perfilesCompatibles.push(perfil.descripcion);
+            }
+        }
+        return [...personas.values()];
+    },
+
     obtenerPorId(id, { signal } = {}) {
         return api(`/colaboradores/${encodeURIComponent(id)}`, { signal });
     },

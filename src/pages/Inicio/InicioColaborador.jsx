@@ -1,7 +1,7 @@
 import AppSnackbar from '../../components/ui/AppSnackbar';
 import { presentarProyecto } from '../../utils/datosProyectos';
 import { useEffect, useState } from 'react';
-import { Settings } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import { Link } from 'react-router';
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
@@ -45,10 +45,6 @@ export default function InicioColaborador() {
   }, [user, manejarErrorSesion]);
 
   const nombre = datos ? datos.perfil.nombre?.trim() || user.usuario : '';
-  const iniciales = datos
-    ? `${nombre} ${datos.perfil.apellido ?? ''}`.trim().split(/\s+/).slice(0, 2).map(parte => parte[0]).join('').toUpperCase()
-    : '';
-  const sinLeer = datos?.notificaciones.filter(notificacion => !notificacion.leida).length;
   const metricas = datos ? [
     { id: 'activos', valor: datos.propios.filter(proyecto => proyecto.estado === 'Abierto').length, titulo: 'Proyectos activos' },
     { id: 'recomendados', valor: datos.recomendados.length, titulo: 'Proyectos recomendados' },
@@ -65,7 +61,7 @@ export default function InicioColaborador() {
   return (
     <div className="dashboard-layout">
       <div className="app-page inicio-page-container">
-        <PageToolbar initials={iniciales} notificationCount={sinLeer} notificationsTo="/notificaciones">
+        <PageToolbar>
           <li aria-current="page">Colaborador</li>
         </PageToolbar>
         <main className="main-content">
@@ -74,8 +70,9 @@ export default function InicioColaborador() {
               <h1>{nombre ? `Hola, ${nombre}` : 'Hola'}</h1>
               <p>Hay proyectos que necesitan justo lo que sabés hacer.</p>
             </div>
-            <Button variant="icon" to={getProfileEditPath(user)} className="btn-settings" aria-label="Editar mi perfil">
-              <Settings size={20} strokeWidth={2} aria-hidden="true" />
+            <Button variant="secondary" to={getProfileEditPath(user)} aria-label="Editar mi perfil">
+              <Pencil size={18} aria-hidden="true" />
+              Editar perfil
             </Button>
           </header>
           <section className="hero-banner" aria-labelledby="banner-title">

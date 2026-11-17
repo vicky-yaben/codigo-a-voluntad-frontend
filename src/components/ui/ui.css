@@ -105,6 +105,24 @@
   resize: vertical;
 }
 
+.ui-password {
+  position: relative;
+  min-width: 0;
+}
+
+.ui-password > .ui-control {
+  padding-right: 56px;
+}
+
+.ui-password__toggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  width: 44px;
+  min-height: 40px;
+}
+
 .ui-checkbox {
   flex-shrink: 0;
   width: 20px;
