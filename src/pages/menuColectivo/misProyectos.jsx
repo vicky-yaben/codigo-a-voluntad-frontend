@@ -1,102 +1,49 @@
-import { useState } from 'react';
+import { useSession, useDatosCuenta } from '../../context/SessionContext';
+import { proyectosService } from '../../services/proyectosService';
+import { colectivoService } from '../../services/colectivoService';
+import { presentarProyecto } from '../../utils/datosProyectos';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Award, Plus } from 'lucide-react';
-import { useSession } from '../../context/SessionContext';
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
 import Checkbox from '../../components/ui/Checkbox';
 import SearchBar from '../../components/ui/SearchBar';
 import './misProyectos.css';
 
-const collectiveProjects = [
-  {
-    id: 'red-alimentos',
-    title: 'Red de alimentos',
-    org: 'Red Solidaria · Buenos Aires',
-    status: 'Abierto',
-    modality: 'Gratuito',
-    tags: ['React', 'Node.js'],
-    details: '6 h / semana · Gratuito',
-    completion: 75,
-    href: '/proyectos/red-alimentos',
-    achievementsHref: '/proyectos/red-alimentos/logros',
-  },
-  {
-    id: 'mapa-cuidados',
-    title: 'Mapa de cuidados',
-    org: 'Asamblea del Sur · Buenos Aires',
-    status: 'Abierto',
-    modality: 'Gratuito',
-    tags: ['React', 'Accesibilidad'],
-    details: '6 h / semana · Gratuito',
-    completion: 60,
-    href: '/proyectos/mapa-cuidados',
-    achievementsHref: '/proyectos/mapa-cuidados/logros',
-  },
-  {
-    id: 'biblioteca-abierta',
-    title: 'Biblioteca abierta',
-    org: 'Fundación Leer · Buenos Aires',
-    status: 'Abierto',
-    modality: 'Pago',
-    tags: ['Node.js', 'Diseño UX'],
-    details: '8 h / semana · Pago',
-    completion: 90,
-    href: '/proyectos/biblioteca-abierta',
-    achievementsHref: '/proyectos/biblioteca-abierta/logros',
-  },
-  {
-    id: 'red-oficios',
-    title: 'Red de oficios',
-    org: 'ONG Puentes · Buenos Aires',
-    status: 'Cerrado',
-    modality: 'Gratuito',
-    tags: ['React', 'Node.js'],
-    details: '6 h / semana · Gratuito',
-    completion: 100,
-    href: '/proyectos/red-oficios',
-    achievementsHref: '/proyectos/red-oficios/logros',
-  },
-];
-
-const collaboratorProjects = [
-  {
-    id: 'red-alimentos',
-    title: 'Red de alimentos',
-    org: 'Red Solidaria · Buenos Aires',
-    status: 'En curso',
-    modality: 'Gratuito',
-    tags: ['React', 'Node.js'],
-    details: 'Tu rol: Desarrollo frontend · 6 h / semana',
-    completion: 75,
-    href: '/proyectos/red-alimentos',
-    achievementsHref: '/proyectos/red-alimentos/logros',
-  },
-  {
-    id: 'mapa-cuidados',
-    title: 'Mapa de cuidados',
-    org: 'Asamblea del Sur · Buenos Aires',
-    status: 'En curso',
-    modality: 'Gratuito',
-    tags: ['React', 'Accesibilidad'],
-    details: 'Tu rol: Desarrollo frontend · 6 h / semana',
-    completion: 60,
-    href: '/proyectos/mapa-cuidados',
-    achievementsHref: '/proyectos/mapa-cuidados/logros',
-  },
-];
-
 const modalityOptions = ['Todas', 'Gratuito', 'Pago', 'Contratación'];
-const skillOptions = ['React', 'Node.js', 'Accesibilidad', 'Diseño UX'];
+
 
 const MisProyectos = () => {
-  const { role } = useSession();
+  const { role, user, manejarErrorSesion } = useSession();
+  const cuenta = useDatosCuenta();
+  const [datos, establecerDatos] = useState(null);
+  const [error, establecerError] = useState('');
+  useEffect(() => {
+    const controlador = new AbortController();
+    const opciones = { signal: controlador.signal };
+    async function cargarProyectos() {
+      try {
+        const [proyectos, colectivos] = await Promise.all([
+          proyectosService.obtenerPropios(user, opciones),
+          user.role === 'colectivo'
+            ? colectivoService.obtenerPorId(user.profileId, opciones).then(colectivo => [colectivo])
+            : colectivoService.obtenerTodos(opciones)
+        ]);
+        if (!controlador.signal.aborted) establecerDatos({ proyectos, colectivos });
+      } catch (error) {
+        if (!controlador.signal.aborted) { manejarErrorSesion(error); establecerError(error.message); }
+      }
+    }
+    cargarProyectos();
+    return () => controlador.abort();
+  }, [user, manejarErrorSesion]);
   const isCollaborator = role === 'collaborator';
 
   const [openDropdown, setOpenDropdown] = useState(null); // 'modality' | 'skill' | null
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyOpen, setOnlyOpen] = useState(true);
-  const [selectedModality, setSelectedModality] = useState('Gratuito');
+  const [selectedModality, setSelectedModality] = useState('Todas');
   const [selectedSkills, setSelectedSkills] = useState([]);
 
   const toggleDropdown = (name) => {
@@ -109,7 +56,10 @@ const MisProyectos = () => {
     );
   };
 
-  const sourceProjects = isCollaborator ? collaboratorProjects : collectiveProjects;
+  const sourceProjects = datos?.proyectos.map(proyecto => presentarProyecto(proyecto,
+    datos.colectivos.find(colectivo => colectivo.proyectos.some(propio => propio.idProyecto === proyecto.idProyecto))
+  )) ?? [];
+  const skillOptions = [...new Set(sourceProjects.flatMap(proyecto => proyecto.tags))];
 
   const filteredProjects = sourceProjects.filter((project) => {
     const matchesSearch =
@@ -121,7 +71,7 @@ const MisProyectos = () => {
     }
     const matchesStatus = !onlyOpen || project.status === 'Abierto';
     const matchesModality =
-      selectedModality === 'Todas' || project.modality === selectedModality;
+      selectedModality === 'Todas' || project.modalidades.includes(selectedModality);
     const matchesSkill =
       selectedSkills.length === 0 ||
       selectedSkills.some((skill) => project.tags.includes(skill));
@@ -140,8 +90,8 @@ const MisProyectos = () => {
     <div className="dashboard-layout">
       <div className="app-page mis-proyectos-container">
         <PageToolbar
-          initials={isCollaborator ? 'AM' : 'RS'}
-          notificationCount={3}
+          initials={cuenta.iniciales}
+          notificationCount={cuenta.sinLeer}
           notificationsTo="/notificaciones"
           profileLabel={isCollaborator ? 'Menú de usuario' : 'Menú de organización'}
         >
@@ -158,6 +108,8 @@ const MisProyectos = () => {
             </p>
           </header>
 
+          {(error || cuenta.error) && <p className="form-error" role="alert">{error || cuenta.error}</p>}
+          {!datos && !error && <p role="status">Cargando proyectos…</p>}
           {/* Búsqueda y Filtros */}
           <section aria-labelledby="search-heading">
             <h2 id="search-heading" className="sr-only">
@@ -284,8 +236,8 @@ const MisProyectos = () => {
               )}
 
               <p className="results-count" aria-live="polite">
-                {filteredProjects.length}{' '}
-                {isCollaborator ? 'proyectos en curso' : 'proyectos · Más recientes'}
+                {datos ? filteredProjects.length : '—'}{' '}
+                {isCollaborator ? 'proyectos en curso' : 'proyectos'}
               </p>
             </form>
           </section>
@@ -296,6 +248,7 @@ const MisProyectos = () => {
               Tus proyectos activos
             </h2>
 
+            {datos && filteredProjects.length === 0 && <p>No hay proyectos que coincidan con tu búsqueda.</p>}
             <div className="projects-grid">
               {filteredProjects.map(
                 ({

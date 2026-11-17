@@ -1,5 +1,7 @@
+import { presentarProyecto } from '../../utils/datosProyectos';
 import { useEffect, useState } from 'react';
 import { Settings } from 'lucide-react';
+import { Link } from 'react-router';
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
 import { getProfileEditPath, useSession } from '../../context/SessionContext';
@@ -52,6 +54,13 @@ export default function InicioColaborador() {
     { id: 'invitaciones', valor: datos.notificaciones.length, titulo: 'Invitaciones recibidas' }
   ] : [];
 
+  const proyectosActivos = (datos?.propios ?? [])
+    .filter(proyecto => proyecto.estado === 'Abierto')
+    .slice(0, 2)
+    .map(proyecto => presentarProyecto(proyecto, datos.colectivos.find(colectivo =>
+      colectivo.proyectos.some(propio => propio.idProyecto === proyecto.idProyecto)
+    )));
+
   return (
     <div className="dashboard-layout">
       <div className="app-page inicio-page-container">
@@ -87,8 +96,9 @@ export default function InicioColaborador() {
 
           <section className="recommended-projects" aria-labelledby="active-projects-title">
             <h2 id="active-projects-title">Proyectos activos</h2>
+            {datos && !datos.propios.some(proyecto => proyecto.estado === 'Abierto') && <p>No participás en proyectos activos por ahora.</p>}
             <div className="projects-grid">
-              {activeProjects.slice(0, 2).map(({ id, title, org, status, tags, details, href }) => (
+              {proyectosActivos.map(({ id, title, org, status, tags, details, href }) => (
                 <article className="panel project-card clickable-card" key={id}>
                   <div className="project-card-header">
                     <div className="project-icon" aria-hidden="true" />

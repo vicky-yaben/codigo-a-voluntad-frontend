@@ -1,209 +1,105 @@
-import { useState } from 'react';
+import { useSession, useDatosCuenta, obtenerIniciales } from '../../context/SessionContext';
+import { useEffect, useState } from 'react';
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
+import { proyectosService } from '../../services/proyectosService';
+import { postulacionesService } from '../../services/postulacionesService';
+import { estadosPostulacion } from '../../utils/datosPostulaciones';
 import './postulacionesRecibidas.css';
 
-const initialCandidates = [
-  {
-    id: 'ana-martinez',
-    initials: 'AM',
-    name: 'Ana Martínez',
-    role: 'Desarrollo frontend · React',
-    status: 'pending',
-    profileHref: '/colaboradores/ana-martinez',
-  },
-  {
-    id: 'lucia-perez',
-    initials: 'LP',
-    name: 'Lucía Pérez',
-    role: 'Desarrollo frontend · React',
-    status: 'pending',
-    profileHref: '/colaboradores/lucia-perez',
-  },
-  {
-    id: 'sofia-garcia',
-    initials: 'SG',
-    name: 'Sofía García',
-    role: 'Desarrollo frontend · React',
-    status: 'pending',
-    profileHref: '/colaboradores/sofia-garcia',
-  },
-  {
-    id: 'martin-lopez',
-    initials: 'ML',
-    name: 'Martín López',
-    role: 'Diseño UX/UI · Figma',
-    status: 'accepted',
-    profileHref: '/colaboradores/martin-lopez',
-  },
-  {
-    id: 'carla-gomez',
-    initials: 'CG',
-    name: 'Carla Gómez',
-    role: 'Desarrollo backend · Node.js',
-    status: 'accepted',
-    profileHref: '/colaboradores/carla-gomez',
-  },
-  {
-    id: 'diego-ruiz',
-    initials: 'DR',
-    name: 'Diego Ruiz',
-    role: 'Gestión de proyectos · Agile',
-    status: 'rejected',
-    profileHref: '/colaboradores/diego-ruiz',
-  },
-];
+export default function PostulacionesRecibidas() {
+  const { user, manejarErrorSesion } = useSession();
+  const cuenta = useDatosCuenta();
+  const [postulaciones, establecerPostulaciones] = useState(null);
+  const [estadoSeleccionado, establecerEstado] = useState('Pendiente');
+  const [error, establecerError] = useState('');
 
-const statusLabels = {
-  pending: { label: 'Pendiente', badgeClass: 'badge-pending' },
-  accepted: { label: 'Aceptada', badgeClass: 'badge-accepted' },
-  rejected: { label: 'Rechazada', badgeClass: 'badge-rejected' },
-};
+  useEffect(() => {
+    const controlador = new AbortController();
+    const opciones = { signal: controlador.signal };
+    async function cargarPostulaciones() {
+      try {
+        const proyectos = await proyectosService.obtenerPropios(user, opciones);
+        const resultado = (await Promise.all(proyectos.map(async proyecto => {
+          const recibidas = await postulacionesService.obtenerPorProyecto(user.profileId, proyecto.idProyecto, opciones);
+          return recibidas.map(postulacion => ({
+            ...postulacion,
+            proyecto,
+            descripcionPerfil: proyecto.perfilesRequeridos.find(perfil => perfil.id === postulacion.idPerfil)?.descripcion
+          }));
+        }))).flat();
+        if (!controlador.signal.aborted) establecerPostulaciones(resultado);
+      } catch (error) {
+        if (!controlador.signal.aborted) { manejarErrorSesion(error); establecerError(error.message); }
+      }
+    }
+    cargarPostulaciones();
+    return () => controlador.abort();
+  }, [user, manejarErrorSesion]);
 
-const PostulacionesRecibidas = () => {
-  const [candidates, setCandidates] = useState(initialCandidates);
-  const [selectedStatus, setSelectedStatus] = useState('pending');
+  async function resolverPostulacion(postulacion, estado) {
+    establecerError('');
+    try {
+      const actualizada = await postulacionesService.actualizarEstado(
+        user.profileId, postulacion.proyecto.idProyecto, postulacion.idPostulacion, estado
+      );
+      establecerPostulaciones(actuales => actuales.map(actual => actual.idPostulacion === actualizada.idPostulacion
+        ? { ...actual, ...actualizada } : actual));
+    } catch (error) {
+      manejarErrorSesion(error);
+      establecerError(error.message);
+    }
+  }
 
-  const organization = {
-    initials: 'RS',
-    unreadNotifications: 3,
-  };
-
-  const pendingCount = candidates.filter((c) => c.status === 'pending').length;
-  const acceptedCount = candidates.filter((c) => c.status === 'accepted').length;
-  const rejectedCount = candidates.filter((c) => c.status === 'rejected').length;
-
-  const visibleCandidates =
-    selectedStatus === 'all'
-      ? candidates
-      : candidates.filter((c) => c.status === selectedStatus);
-
-  const handleStatusChange = (id, nextStatus) => {
-    setCandidates((prev) =>
-      prev.map((candidate) =>
-        candidate.id === id ? { ...candidate, status: nextStatus } : candidate
-      )
-    );
-  };
+  const visibles = (postulaciones ?? []).filter(postulacion => !estadoSeleccionado || postulacion.estado === estadoSeleccionado);
 
   return (
     <div className="dashboard-layout">
       <div className="app-page postulaciones-recibidas-container">
-        <PageToolbar
-          initials={organization.initials}
-          notificationCount={organization.unreadNotifications}
-          notificationsTo="/notificaciones"
-          profileLabel="Menú de organización"
-        >
+        <PageToolbar initials={cuenta.iniciales} notificationCount={0} notificationsTo="/notificaciones" profileLabel="Menú de organización">
           <li aria-current="page">Postulaciones</li>
         </PageToolbar>
-
         <main className="main-content">
           <header className="page-header">
             <h1>Talento que quiere sumarse</h1>
-            <p>Red de alimentos · Postulaciones recibidas</p>
+            <p>Postulaciones recibidas en tus proyectos</p>
           </header>
-
-          {/* Filtros de estado de postulaciones */}
+          {(error || cuenta.error) && <p className="form-error" role="alert">{error || cuenta.error}</p>}
+          {!postulaciones && !error && <p role="status">Cargando postulaciones…</p>}
           <section className="status-filters" aria-label="Filtrar por estado de postulación">
-            <Button
-              variant="secondary"
-              type="button"
-              className="filter-pill pill-pending"
-              aria-pressed={selectedStatus === 'pending'}
-              onClick={() => setSelectedStatus('pending')}
-            >
-              Pendientes ({pendingCount})
-            </Button>
-            <Button
-              variant="secondary"
-              type="button"
-              className="filter-pill pill-accepted"
-              aria-pressed={selectedStatus === 'accepted'}
-              onClick={() => setSelectedStatus('accepted')}
-            >
-              Aceptadas ({acceptedCount})
-            </Button>
-            <Button
-              variant="secondary"
-              type="button"
-              className="filter-pill pill-rejected"
-              aria-pressed={selectedStatus === 'rejected'}
-              onClick={() => setSelectedStatus('rejected')}
-            >
-              Rechazadas ({rejectedCount})
-            </Button>
-            <Button
-              variant="secondary"
-              type="button"
-              className="filter-pill"
-              aria-pressed={selectedStatus === 'all'}
-              onClick={() => setSelectedStatus('all')}
-            >
-              Todas ({candidates.length})
+            {Object.entries(estadosPostulacion).map(([estado, { clave }]) => (
+              <Button key={estado} variant="secondary" type="button" className={`filter-pill pill-${clave}`}
+                aria-pressed={estadoSeleccionado === estado} onClick={() => establecerEstado(estado)}>
+                {estado === 'Pendiente' ? 'Pendientes' : estado === 'Aceptada' ? 'Aceptadas' : 'Rechazadas'} ({postulaciones ? postulaciones.filter(postulacion => postulacion.estado === estado).length : '—'})
+              </Button>
+            ))}
+            <Button variant="secondary" type="button" className="filter-pill" aria-pressed={!estadoSeleccionado} onClick={() => establecerEstado('')}>
+              Todas ({postulaciones?.length ?? '—'})
             </Button>
           </section>
-
-          {/* Listado de Postulantes */}
-          <section className="applications-list" aria-labelledby="candidates-heading">
-            <h2 id="candidates-heading" className="sr-only">
-              Listado de candidatos que se postularon
-            </h2>
-
-            {visibleCandidates.map(({ id, initials, name, role, status, profileHref }) => {
-              const statusInfo = statusLabels[status];
-
+          <section className="applications-list" aria-labelledby="applications-heading">
+            <h2 id="applications-heading" className="sr-only">Postulaciones recibidas</h2>
+            {postulaciones && visibles.length === 0 && <p>No hay postulaciones en este estado.</p>}
+            {visibles.map(postulacion => {
+              const colaborador = postulacion.colaborador;
+              const nombre = colaborador ? [colaborador.nombre, colaborador.apellido].filter(Boolean).join(' ') || colaborador.usuario : 'Identidad reservada';
               return (
-                <article
-                  className="panel application-card list-view-card reviewer-card"
-                  key={id}
-                >
+                <article className="panel application-card list-view-card reviewer-card" key={postulacion.idPostulacion}>
                   <header className="card-header-group">
                     <div className="card-left-group">
-                      <div className="avatar candidate-avatar" aria-hidden="true">
-                        {initials}
-                      </div>
+                      <div className="avatar candidate-avatar" aria-hidden="true">{colaborador ? obtenerIniciales(nombre) : '—'}</div>
                       <div className="candidate-info">
-                        <h3 className="candidate-name">{name}</h3>
-                        <p className="candidate-role">{role}</p>
+                        <h3 className="candidate-name">{nombre}</h3>
+                        <p className="candidate-role">{postulacion.proyecto.titulo} · {postulacion.descripcionPerfil ?? 'Perfil requerido no disponible'}</p>
+                        <p>{postulacion.habilidades.map(habilidad => habilidad.titulo).join(' · ')}</p>
                       </div>
                     </div>
-                    <Button
-                      variant="ghost"
-                      to={profileHref}
-                      className="link-action"
-                      aria-label={`Ver perfil y habilidades de ${name}`}
-                    >
-                      Ver perfil y habilidades ↗
-                    </Button>
                   </header>
-
                   <div className="card-actions-group">
-                    {status === 'pending' ? (
-                      <>
-                        <Button
-                          type="button"
-                          className="btn-decision"
-                          aria-label={`Aceptar postulación de ${name}`}
-                          onClick={() => handleStatusChange(id, 'accepted')}
-                        >
-                          Aceptar
-                        </Button>
-                        <Button
-                          variant="secondary"
-                          type="button"
-                          className="btn-decision btn-outline"
-                          aria-label={`Rechazar postulación de ${name}`}
-                          onClick={() => handleStatusChange(id, 'rejected')}
-                        >
-                          Rechazar
-                        </Button>
-                      </>
-                    ) : (
-                      <span className={`status-badge ${statusInfo.badgeClass}`}>
-                        {statusInfo.label}
-                      </span>
-                    )}
+                    {postulacion.estado === 'Pendiente' ? <>
+                      <Button type="button" className="btn-decision" onClick={() => resolverPostulacion(postulacion, 'Aceptada')}>Aceptar</Button>
+                      <Button variant="secondary" type="button" className="btn-decision btn-outline" onClick={() => resolverPostulacion(postulacion, 'Rechazada')}>Rechazar</Button>
+                    </> : <span className={`status-badge ${estadosPostulacion[postulacion.estado].clase}`}>{postulacion.estado}</span>}
                   </div>
                 </article>
               );
@@ -213,6 +109,4 @@ const PostulacionesRecibidas = () => {
       </div>
     </div>
   );
-};
-
-export default PostulacionesRecibidas;
+}

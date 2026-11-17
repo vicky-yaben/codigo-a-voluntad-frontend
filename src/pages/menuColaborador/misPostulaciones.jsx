@@ -1,48 +1,41 @@
+import { useSession, useDatosCuenta, obtenerIniciales } from '../../context/SessionContext';
+import { postulacionesService } from '../../services/postulacionesService';
+import { estadosPostulacion } from '../../utils/datosPostulaciones';
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './misPostulaciones.css';
 
 const PostulacionesEnviadas = () => {
   const [selectedStatus, setSelectedStatus] = useState('all');
 
-  const user = {
-    initials: 'AM',
-    unreadNotifications: 3,
-  };
-
-  const applications = [
-    {
-      id: 'red-alimentos',
-      initials: 'RA',
-      title: 'Red de alimentos',
-      role: 'Desarrollo frontend · React',
-      status: 'pending',
-      statusLabel: 'Pendiente',
-      badgeClass: 'badge-pending',
-      href: '/proyectos/red-alimentos',
-    },
-    {
-      id: 'mapa-cuidados',
-      initials: 'MC',
-      title: 'Mapa de cuidados',
-      role: 'Desarrollo frontend · React',
-      status: 'accepted',
-      statusLabel: 'Aceptada',
-      badgeClass: 'badge-accepted',
-      href: '/proyectos/mapa-cuidados',
-    },
-    {
-      id: 'biblioteca-abierta',
-      initials: 'BA',
-      title: 'Biblioteca abierta',
-      role: 'Desarrollo frontend · React',
-      status: 'rejected',
-      statusLabel: 'Rechazada',
-      badgeClass: 'badge-rejected',
-      href: '/proyectos/biblioteca-abierta',
-    },
-  ];
+  const { user, manejarErrorSesion } = useSession();
+  const cuenta = useDatosCuenta();
+  const [datos, establecerDatos] = useState(null);
+  const [error, establecerError] = useState('');
+  useEffect(() => {
+    const controlador = new AbortController();
+    async function cargarPostulaciones() {
+      try {
+        const resultado = await postulacionesService.obtenerPorColaborador(user.profileId, { signal: controlador.signal });
+        if (!controlador.signal.aborted) establecerDatos(resultado);
+      } catch (error) {
+        if (!controlador.signal.aborted) { manejarErrorSesion(error); establecerError(error.message); }
+      }
+    }
+    cargarPostulaciones();
+    return () => controlador.abort();
+  }, [user.profileId, manejarErrorSesion]);
+  const applications = (datos ?? []).map(postulacion => ({
+    id: postulacion.idPostulacion,
+    initials: postulacion.proyecto ? obtenerIniciales(postulacion.proyecto.titulo) : '—',
+    title: postulacion.proyecto?.titulo ?? 'Proyecto eliminado',
+    role: postulacion.perfil?.descripcion ?? 'Perfil requerido no disponible',
+    status: estadosPostulacion[postulacion.estado].clave,
+    statusLabel: postulacion.estado,
+    badgeClass: estadosPostulacion[postulacion.estado].clase,
+    href: postulacion.proyecto ? '/proyectos/' + encodeURIComponent(postulacion.proyecto.idProyecto) : null
+  }));
 
   const visibleApplications =
     selectedStatus === 'all'
@@ -54,8 +47,8 @@ const PostulacionesEnviadas = () => {
       <div className="app-page postulaciones-page-container">
 
         <PageToolbar
-          initials={user.initials}
-          notificationCount={user.unreadNotifications}
+          initials={cuenta.iniciales}
+          notificationCount={cuenta.sinLeer}
           notificationsTo="/notificaciones"
         >
           <li aria-current="page">Mis postulaciones</li>
@@ -67,6 +60,8 @@ const PostulacionesEnviadas = () => {
             <p>Seguí el estado de cada oportunidad.</p>
           </header>
 
+          {(error || cuenta.error) && <p className="form-error" role="alert">{error || cuenta.error}</p>}
+          {!datos && !error && <p role="status">Cargando postulaciones…</p>}
           <section className="status-filters" aria-label="Filtrar por estado de postulación">
             <Button
               variant="secondary"
@@ -75,7 +70,7 @@ const PostulacionesEnviadas = () => {
               aria-pressed={selectedStatus === 'all'}
               onClick={() => setSelectedStatus('all')}
             >
-              Todas ({applications.length})
+              Todas ({datos ? applications.length : '—'})
             </Button>
             <Button
               variant="secondary"
@@ -84,7 +79,7 @@ const PostulacionesEnviadas = () => {
               aria-pressed={selectedStatus === 'pending'}
               onClick={() => setSelectedStatus('pending')}
             >
-              Pendientes (1)
+              Pendientes ({datos ? applications.filter(postulacion => postulacion.status === 'pending').length : '—'})
             </Button>
             <Button
               variant="secondary"
@@ -93,7 +88,7 @@ const PostulacionesEnviadas = () => {
               aria-pressed={selectedStatus === 'accepted'}
               onClick={() => setSelectedStatus('accepted')}
             >
-              Aceptadas (1)
+              Aceptadas ({datos ? applications.filter(postulacion => postulacion.status === 'accepted').length : '—'})
             </Button>
             <Button
               variant="secondary"
@@ -102,7 +97,7 @@ const PostulacionesEnviadas = () => {
               aria-pressed={selectedStatus === 'rejected'}
               onClick={() => setSelectedStatus('rejected')}
             >
-              Rechazadas (1)
+              Rechazadas ({datos ? applications.filter(postulacion => postulacion.status === 'rejected').length : '—'})
             </Button>
           </section>
 
@@ -111,6 +106,7 @@ const PostulacionesEnviadas = () => {
               Listado de tus postulaciones
             </h2>
 
+            {datos && visibleApplications.length === 0 && <p>No tenés postulaciones en este estado.</p>}
             {visibleApplications.map(
               ({ id, initials, title, role, statusLabel, badgeClass, href }) => (
                 <article className="panel application-card list-view-card" key={id}>

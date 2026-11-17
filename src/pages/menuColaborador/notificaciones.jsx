@@ -1,27 +1,35 @@
+import { useSession, obtenerIniciales } from '../../context/SessionContext';
 import { useEffect, useState } from 'react';
 import { Mail } from 'lucide-react';
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
-import { useSession } from '../../context/SessionContext';
 import { notificacionesService } from '../../services/notificacionesService';
+import { colaboradorService } from '../../services/colaboradorService';
+import { colectivoService } from '../../services/colectivoService';
 import './notificaciones.css';
 
 export default function Notificaciones() {
   const { user, manejarErrorSesion } = useSession();
   const [notificaciones, establecerNotificaciones] = useState(null);
+  const [perfil, establecerPerfil] = useState(null);
   const [error, establecerError] = useState('');
   const esColaborador = user.role === 'colaborador';
 
   useEffect(() => {
-    if (user.role !== 'colaborador') return;
     const controlador = new AbortController();
 
     async function cargarNotificaciones() {
       try {
-        const resultado = await notificacionesService.obtenerPorColaborador(user.profileId, {
-          signal: controlador.signal
-        });
-        if (!controlador.signal.aborted) establecerNotificaciones(resultado);
+        const opciones = { signal: controlador.signal };
+        const servicio = user.role === 'colaborador' ? colaboradorService : colectivoService;
+        const [perfil, resultado] = await Promise.all([
+          servicio.obtenerPorId(user.profileId, opciones),
+          user.role === 'colaborador' ? notificacionesService.obtenerPorColaborador(user.profileId, opciones) : []
+        ]);
+        if (!controlador.signal.aborted) {
+          establecerPerfil(perfil);
+          establecerNotificaciones(resultado);
+        }
       } catch (error) {
         if (!controlador.signal.aborted) {
           manejarErrorSesion(error);
@@ -54,7 +62,7 @@ export default function Notificaciones() {
     <div className="dashboard-layout">
       <div className="app-page notificaciones-page-container">
         <PageToolbar
-          initials={user.usuario.slice(0, 2).toUpperCase()}
+          initials={perfil ? obtenerIniciales(`${perfil.nombre?.trim() || user.usuario} ${perfil.apellido ?? ''}`) : ''}
           notificationCount={sinLeer}
           notificationsTo="/notificaciones"
           active

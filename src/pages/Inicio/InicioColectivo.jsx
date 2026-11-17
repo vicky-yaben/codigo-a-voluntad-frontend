@@ -1,3 +1,4 @@
+import { presentarProyecto } from '../../utils/datosProyectos';
 import { useEffect, useState } from 'react';
 import { Settings } from 'lucide-react';
 import { Link } from 'react-router';
@@ -56,8 +57,8 @@ export default function InicioColectivo() {
     <div className="dashboard-layout">
       <div className="app-page inicio-colectivo-container">
         <PageToolbar
-          initials={organization.initials}
-          notificationCount={organization.unreadNotifications}
+          initials={iniciales}
+          notificationCount={0}
           notificationsTo="/notificaciones"
           profileLabel="Menú de organización"
         >
@@ -93,7 +94,7 @@ export default function InicioColectivo() {
             <h2 id="projects-title">Proyectos en marcha</h2>
             {datos && proyectosActivos.length === 0 && <p>No tenés proyectos en marcha.</p>}
             <div className="projects-grid">
-              {activeProjects.map(({ id, title, org, status, tags, details, href }) => (
+              {proyectosActivos.map(proyecto => presentarProyecto(proyecto, datos.perfil)).map(({ id, title, org, status, tags, details, href }) => (
                 <article className="panel project-card clickable-card" key={id}>
                   <div className="project-card-header">
                     <div className="project-icon" aria-hidden="true" />

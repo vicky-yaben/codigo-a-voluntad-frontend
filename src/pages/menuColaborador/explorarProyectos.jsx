@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import { useSession, useDatosCuenta } from '../../context/SessionContext';
+import { proyectosService } from '../../services/proyectosService';
+import { colectivoService } from '../../services/colectivoService';
+import { presentarProyecto } from '../../utils/datosProyectos';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
@@ -6,82 +10,52 @@ import Checkbox from '../../components/ui/Checkbox';
 import SearchBar from '../../components/ui/SearchBar';
 import './explorarProyectos.css';
 
-const initialProjects = [
-  {
-    id: 'red-alimentos',
-    title: 'Red de alimentos',
-    org: 'Red Solidaria · Buenos Aires',
-    description:
-      'Una plataforma para coordinar donaciones de alimentos entre comedores comunitarios, comercios locales y voluntariado logístico en tiempo real.',
-    status: 'Abierto',
-    modality: 'Gratuito',
-    tags: ['React', 'Node.js'],
-    details: '6 h / semana · Gratuito',
-    href: '/proyectos/red-alimentos',
-  },
-  {
-    id: 'mapa-cuidados',
-    title: 'Mapa de cuidados',
-    org: 'Asamblea del Sur · Buenos Aires',
-    description:
-      'Mapa colaborativo y accesible que georreferencia espacios comunitarios de cuidado infantil, apoyo escolar y acompañamiento a personas mayores.',
-    status: 'Abierto',
-    modality: 'Gratuito',
-    tags: ['React', 'Accesibilidad'],
-    details: '6 h / semana · Gratuito',
-    href: '/proyectos/mapa-cuidados',
-  },
-  {
-    id: 'biblioteca-abierta',
-    title: 'Biblioteca abierta',
-    org: 'Fundación Leer · Buenos Aires',
-    description:
-      'Catálogo digital abierto para gestionar préstamos de libros, talleres de lectura y material pedagógico en bibliotecas populares.',
-    status: 'Abierto',
-    modality: 'Pago',
-    tags: ['Node.js', 'Diseño UX'],
-    details: '8 h / semana · Pago',
-    href: '/proyectos/biblioteca-abierta',
-  },
-  {
-    id: 'red-oficios',
-    title: 'Red de oficios',
-    org: 'ONG Puentes · Buenos Aires',
-    description:
-      'Directorio comunitario para conectar personas graduadas de talleres de oficios con vecinas y vecinos que buscan servicios en su barrio.',
-    status: 'Cerrado',
-    modality: 'Gratuito',
-    tags: ['React', 'Node.js'],
-    details: '6 h / semana · Gratuito',
-    href: '/proyectos/red-oficios',
-  },
-];
-
 const modalityOptions = ['Todas', 'Gratuito', 'Pago', 'Contratación'];
-const userSkills = ['React', 'Accesibilidad'];
+
 
 const ExplorarProyectos = () => {
+  const { user, manejarErrorSesion } = useSession();
+  const cuenta = useDatosCuenta();
+  const [datos, establecerDatos] = useState(null);
+  const [error, establecerError] = useState('');
+  useEffect(() => {
+    const controlador = new AbortController();
+    const opciones = { signal: controlador.signal };
+    async function cargarProyectos() {
+      try {
+        const [proyectos, colectivos, compatibles] = await Promise.all([
+          proyectosService.obtenerTodos(opciones), colectivoService.obtenerTodos(opciones),
+          proyectosService.obtenerRecomendados(user.profileId, opciones)
+        ]);
+        if (!controlador.signal.aborted) establecerDatos({ proyectos, colectivos, compatibles });
+      } catch (error) {
+        if (!controlador.signal.aborted) { manejarErrorSesion(error); establecerError(error.message); }
+      }
+    }
+    cargarProyectos();
+    return () => controlador.abort();
+  }, [user.profileId, manejarErrorSesion]);
   const [isModalityOpen, setIsModalityOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyOpen, setOnlyOpen] = useState(true);
-  const [selectedModality, setSelectedModality] = useState('Gratuito');
+  const [selectedModality, setSelectedModality] = useState('Todas');
   const [onlyCompatible, setOnlyCompatible] = useState(false);
 
-  const user = {
-    initials: 'AM',
-    unreadNotifications: 3,
-  };
+  const proyectos = datos?.proyectos.map(proyecto => presentarProyecto(proyecto,
+    datos.colectivos.find(colectivo => colectivo.proyectos.some(propio => propio.idProyecto === proyecto.idProyecto))
+  )) ?? [];
+  const compatibles = new Set(datos?.compatibles.map(proyecto => proyecto.idProyecto));
 
-  const filteredProjects = initialProjects.filter((project) => {
+  const filteredProjects = proyectos.filter((project) => {
     const matchesSearch =
       !searchQuery.trim() ||
       project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       project.org.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = !onlyOpen || project.status === 'Abierto';
     const matchesModality =
-      selectedModality === 'Todas' || project.modality === selectedModality;
+      selectedModality === 'Todas' || project.modalidades.includes(selectedModality);
     const matchesCompatible =
-      !onlyCompatible || project.tags.some((tag) => userSkills.includes(tag));
+      !onlyCompatible || compatibles.has(project.id);
 
     return (
       matchesSearch && matchesStatus && matchesModality && matchesCompatible
@@ -92,8 +66,8 @@ const ExplorarProyectos = () => {
     <div className="dashboard-layout">
       <div className="app-page explorar-page-container">
         <PageToolbar
-          initials={user.initials}
-          notificationCount={user.unreadNotifications}
+          initials={cuenta.iniciales}
+          notificationCount={cuenta.sinLeer}
           notificationsTo="/notificaciones"
         >
           <li aria-current="page">Explorar proyectos</li>
@@ -105,6 +79,8 @@ const ExplorarProyectos = () => {
             <p>Pequeñas contribuciones. Grandes cambios.</p>
           </header>
 
+          {(error || cuenta.error) && <p className="form-error" role="alert">{error || cuenta.error}</p>}
+          {!datos && !error && <p role="status">Cargando proyectos…</p>}
           <section aria-labelledby="search-heading">
             <h2 id="search-heading" className="sr-only">
               Búsqueda y filtros de proyectos
@@ -194,7 +170,7 @@ const ExplorarProyectos = () => {
               </div>
 
               <p className="results-count" aria-live="polite">
-                {filteredProjects.length} proyectos mostrados · Más recientes
+                {datos ? filteredProjects.length : '—'} proyectos mostrados
               </p>
             </form>
           </section>
@@ -204,6 +180,7 @@ const ExplorarProyectos = () => {
               Resultados de búsqueda
             </h2>
 
+            {datos && filteredProjects.length === 0 && <p>No hay proyectos que coincidan con tu búsqueda.</p>}
             <div className="projects-grid">
               {filteredProjects.map(({ id, title, org, status, tags, details, href }) => (
                 <article className="panel project-card clickable-card" key={id}>

@@ -1,6 +1,10 @@
 import { api } from './api';
 
 export const postulacionesService = {
+    obtenerPorColaborador(idColaborador, { signal } = {}) {
+        return api(`/colaboradores/${encodeURIComponent(idColaborador)}/postulaciones`, { signal });
+    },
+
     crear({ idProyecto, idColaborador, idPerfil, anonimo = false }) {
         return api('/postulaciones', {
             method: 'POST',
