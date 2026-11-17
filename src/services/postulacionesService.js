@@ -12,6 +12,10 @@ export const postulacionesService = {
         });
     },
 
+    cancelar(idPostulacion) {
+        return api(`/postulaciones/${encodeURIComponent(idPostulacion)}/cancelacion`, { method: 'PATCH' });
+    },
+
     obtenerPorProyecto(idColectivo, idProyecto, { signal } = {}) {
         return api(`/colectivos/${encodeURIComponent(idColectivo)}/proyectos/${encodeURIComponent(idProyecto)}/postulaciones`, { signal });
     },

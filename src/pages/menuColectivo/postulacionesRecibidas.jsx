@@ -37,7 +37,8 @@ export default function PostulacionesRecibidas() {
       }
     }
     cargarPostulaciones();
-    return () => controlador.abort();
+    window.addEventListener('focus', cargarPostulaciones);
+    return () => { controlador.abort(); window.removeEventListener('focus', cargarPostulaciones); };
   }, [user, manejarErrorSesion]);
 
   async function resolverPostulacion(postulacion, estado) {
@@ -64,7 +65,7 @@ export default function PostulacionesRecibidas() {
   return (
     <div className="dashboard-layout">
       <div className="app-page postulaciones-recibidas-container">
-        <PageToolbar initials={cuenta.iniciales} notificationCount={0} notificationsTo="/notificaciones" profileLabel="Menú de organización">
+        <PageToolbar initials={cuenta.iniciales} notificationCount={cuenta.sinLeer} notificationsTo="/notificaciones" profileLabel="Menú de organización">
           <li aria-current="page">Postulaciones</li>
         </PageToolbar>
         <main className="main-content">
@@ -79,7 +80,7 @@ export default function PostulacionesRecibidas() {
             {Object.entries(estadosPostulacion).map(([estado, { clave }]) => (
               <Button key={estado} variant="secondary" type="button" className={`filter-pill pill-${clave}`}
                 aria-pressed={estadoSeleccionado === estado} onClick={() => establecerEstado(estado)}>
-                {estado === 'Pendiente' ? 'Pendientes' : estado === 'Aceptada' ? 'Aceptadas' : 'Rechazadas'} ({postulaciones ? postulaciones.filter(postulacion => postulacion.estado === estado).length : '—'})
+                {estado === 'Pendiente' ? 'Pendientes' : estado === 'Aceptada' ? 'Aceptadas' : estado === 'Cancelada' ? 'Canceladas' : 'Rechazadas'} ({postulaciones ? postulaciones.filter(postulacion => postulacion.estado === estado).length : '—'})
               </Button>
             ))}
             <Button variant="secondary" type="button" className="filter-pill" aria-pressed={!estadoSeleccionado} onClick={() => establecerEstado('')}>

@@ -5,8 +5,13 @@ export const notificacionesService = {
         return api(`/colaboradores/${encodeURIComponent(idColaborador)}/notificaciones`, { signal });
     },
 
-    marcarComoLeida(idNotificacion) {
-        return api(`/colaboradores/notificaciones/${encodeURIComponent(idNotificacion)}/leida`, { method: 'PATCH' });
+    obtenerPorColectivo(idColectivo, { signal } = {}) {
+        return api(`/colectivos/${encodeURIComponent(idColectivo)}/notificaciones`, { signal });
+    },
+
+    marcarComoLeida(idNotificacion, role = 'colaborador') {
+        const recurso = role === 'colectivo' ? 'colectivos' : 'colaboradores';
+        return api(`/${recurso}/notificaciones/${encodeURIComponent(idNotificacion)}/leida`, { method: 'PATCH' });
     },
 
     enviarInvitacion(idProyecto, idPerfil, { idColaborador, mensaje }) {

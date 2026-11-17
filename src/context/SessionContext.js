@@ -57,7 +57,8 @@ export function useDatosCuenta() {
         const servicio = esColaborador ? colaboradorService : colectivoService
         const [perfil, notificaciones] = await Promise.all([
           servicio.obtenerPorId(user.profileId, opciones),
-          esColaborador ? notificacionesService.obtenerPorColaborador(user.profileId, opciones) : []
+          esColaborador ? notificacionesService.obtenerPorColaborador(user.profileId, opciones)
+            : notificacionesService.obtenerPorColectivo(user.profileId, opciones)
         ])
         if (!controlador.signal.aborted) establecerDatos({ perfil, notificaciones })
       } catch (error) {
@@ -69,7 +70,8 @@ export function useDatosCuenta() {
     }
 
     cargarCuenta()
-    return () => controlador.abort()
+    window.addEventListener('focus', cargarCuenta)
+    return () => { controlador.abort(); window.removeEventListener('focus', cargarCuenta) }
   }, [user, manejarErrorSesion])
 
   const nombre = datos ? datos.perfil.nombre?.trim() || user.usuario : ''

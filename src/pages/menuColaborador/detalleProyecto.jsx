@@ -11,6 +11,7 @@ import { presentarProyecto } from '../../utils/datosProyectos';
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
 import Checkbox from '../../components/ui/Checkbox';
+import { estadosPostulacion } from '../../utils/datosPostulaciones';
 import './detalleProyecto.css';
 
 export default function DetalleProyecto() {
@@ -21,6 +22,10 @@ export default function DetalleProyecto() {
   const [resultado, establecerResultado] = useState(null);
   const [pendiente, setPendiente] = useState(false);
   const [errorAccion, setErrorAccion] = useState('');
+  const [resolviendo, setResolviendo] = useState(null);
+  const [errorPostulaciones, setErrorPostulaciones] = useState('');
+  const [mensajePostulaciones, setMensajePostulaciones] = useState('');
+  const resolviendoRef = useRef(false);
   const esColectivo = role === 'collective';
   const volverA = esColectivo ? '/mis-proyectos' : '/proyectos';
   const etiquetaVolver = esColectivo ? 'Mis proyectos' : 'Explorar proyectos';
@@ -43,7 +48,7 @@ export default function DetalleProyecto() {
           ? await Promise.all([
             colaboracionesService.obtenerTodas(opciones),
             postulacionesService.obtenerPorColaborador(user.profileId, opciones),
-          ]) : [[], []];
+          ]) : [[], await postulacionesService.obtenerPorProyecto(user.profileId, projectId, opciones)];
         const participa = colaboraciones.some(item => item.proyecto?.idProyecto === projectId);
         if (!controlador.signal.aborted) {
           establecerResultado({ id: projectId, datos: { proyecto, colectivo, participa, colaboraciones, postulaciones } });
@@ -57,7 +62,8 @@ export default function DetalleProyecto() {
     }
 
     cargarProyecto();
-    return () => controlador.abort();
+    window.addEventListener('focus', cargarProyecto);
+    return () => { controlador.abort(); window.removeEventListener('focus', cargarProyecto); };
   }, [projectId, user, manejarErrorSesion]);
 
   const datos = resultado?.id === projectId ? resultado.datos : null;
@@ -81,6 +87,33 @@ export default function DetalleProyecto() {
       }
     } catch (error) { manejarErrorSesion(error); setErrorAccion(error.message); }
     finally { setPendiente(false); }
+  }
+
+  async function resolverPostulacion(postulacion, estado) {
+    if (resolviendoRef.current) return;
+    resolviendoRef.current = true;
+    setResolviendo(postulacion.idPostulacion);
+    setErrorPostulaciones('');
+    setMensajePostulaciones('');
+    let guardada = false;
+    try {
+      const actualizada = await postulacionesService.actualizarEstado(user.profileId, projectId, postulacion.idPostulacion, estado);
+      guardada = true;
+      establecerResultado(actual => actual?.id === projectId ? { ...actual, datos: { ...actual.datos,
+        postulaciones: actual.datos.postulaciones.map(item => item.idPostulacion === actualizada.idPostulacion ? actualizada : item),
+      } } : actual);
+      if (estado === 'Aceptada') {
+        const proyectoActualizado = await proyectosService.obtenerPorId(projectId);
+        establecerResultado(actual => actual?.id === projectId ? { ...actual, datos: { ...actual.datos, proyecto: proyectoActualizado } } : actual);
+      }
+      setMensajePostulaciones(estado === 'Aceptada' ? 'Postulación aceptada. El equipo y los cupos se actualizaron.' : 'Postulación rechazada.');
+    } catch (error) {
+      manejarErrorSesion(error);
+      setErrorPostulaciones(guardada ? 'La decisión se guardó, pero no pudimos actualizar el proyecto. Volvé a abrir el detalle.' : error.message);
+    } finally {
+      resolviendoRef.current = false;
+      setResolviendo(null);
+    }
   }
 
   return (
@@ -189,10 +222,41 @@ export default function DetalleProyecto() {
                     onCreada={postulacion => establecerResultado(actual => actual?.id === projectId
                       ? { ...actual, datos: { ...actual.datos, postulaciones: [...actual.datos.postulaciones, postulacion] } }
                       : actual)}
+                    onCancelada={postulacion => establecerResultado(actual => actual?.id === projectId
+                      ? { ...actual, datos: { ...actual.datos, postulaciones: actual.datos.postulaciones.map(item => item.idPostulacion === postulacion.idPostulacion ? postulacion : item) } }
+                      : actual)}
                   />}
                 </article>)}
               </div>
             </section>
+            {esPropietario && <section className="panel project-received-applications" aria-labelledby="postulaciones-proyecto">
+              <header className="project-section-heading">
+                <span className="project-detail-symbol"><ListChecks size={21} aria-hidden="true" /></span>
+                <div><h2 id="postulaciones-proyecto">Postulaciones del proyecto</h2><p>Revisá los aportes para cada perfil y decidí quién se suma al equipo.</p></div>
+                <span className="project-detail-count">{datos.postulaciones.filter(item => item.estado === 'Pendiente').length}</span>
+              </header>
+              {errorPostulaciones && <AppSnackbar severity="error" onClose={() => setErrorPostulaciones('')}>{errorPostulaciones}</AppSnackbar>}
+              {mensajePostulaciones && <AppSnackbar severity="success" onClose={() => setMensajePostulaciones('')}>{mensajePostulaciones}</AppSnackbar>}
+              {datos.postulaciones.length === 0 && <p>Este proyecto todavía no recibió postulaciones.</p>}
+              <ul className="project-received-applications__list">
+                {datos.postulaciones.map(postulacion => <li key={postulacion.idPostulacion} className="project-received-applications__item">
+                  <div className="project-received-applications__heading">
+                    <div><h3>{postulacion.colaborador
+                      ? [postulacion.colaborador.nombre, postulacion.colaborador.apellido].filter(Boolean).join(' ') || postulacion.colaborador.usuario
+                      : 'Identidad reservada'}</h3>
+                      <p>{proyecto.perfilesRequeridos.find(perfil => perfil.id === postulacion.idPerfil)?.descripcion ?? 'Perfil no disponible'}</p>
+                    </div>
+                    <span className={`status-badge ${estadosPostulacion[postulacion.estado].clase}`}>{postulacion.estado}</span>
+                  </div>
+                  <ul className="project-tags">{postulacion.habilidades.map(habilidad => <li key={habilidad.codigoHabilidad}>{habilidad.titulo}</li>)}</ul>
+                  {postulacion.estado === 'Pendiente' && <div className="project-received-applications__actions">
+                    <Button disabled={!!resolviendo} aria-label={`Aceptar postulación a ${proyecto.perfilesRequeridos.find(perfil => perfil.id === postulacion.idPerfil)?.descripcion ?? 'perfil no disponible'}`}
+                      onClick={() => resolverPostulacion(postulacion, 'Aceptada')}><Check size={16} aria-hidden="true" />{resolviendo === postulacion.idPostulacion ? 'Procesando…' : 'Aceptar'}</Button>
+                    <Button variant="secondary" disabled={!!resolviendo} onClick={() => resolverPostulacion(postulacion, 'Rechazada')}>Rechazar</Button>
+                  </div>}
+                </li>)}
+              </ul>
+            </section>}
             {esColectivo && datos.colectivo?.id === user.profileId && <EquipoProyecto key={projectId}
               proyecto={proyecto} onBaja={idColaborador => establecerResultado(actual => ({ ...actual,
                 datos: { ...actual.datos, proyecto: { ...actual.datos.proyecto,
@@ -227,7 +291,7 @@ export default function DetalleProyecto() {
   );
 }
 
-function PostulacionPerfil({ proyecto, perfil, habilidades, postulaciones, colaboraciones, onCreada }) {
+function PostulacionPerfil({ proyecto, perfil, habilidades, postulaciones, colaboraciones, onCreada, onCancelada }) {
   const { user, manejarErrorSesion } = useSession();
   const [anonimo, setAnonimo] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -267,10 +331,26 @@ function PostulacionPerfil({ proyecto, perfil, habilidades, postulaciones, colab
     }
   }
 
+  async function cancelar() {
+    if (enCurso.current) return;
+    enCurso.current = true;
+    setEnviando(true);
+    setError('');
+    try {
+      const actualizada = await postulacionesService.cancelar(postulacionPendiente.idPostulacion);
+      onCancelada(actualizada);
+      setMensaje('Postulación cancelada.');
+    } catch (error) { manejarErrorSesion(error); setError(error.message); }
+    finally { enCurso.current = false; setEnviando(false); }
+  }
+
   return <div className="project-application" aria-busy={enviando}>
     {error && <AppSnackbar severity="error" onClose={() => setError('')}>{error}</AppSnackbar>}
     {mensaje && <AppSnackbar severity="success" onClose={() => setMensaje('')}>{mensaje}</AppSnackbar>}
-    {postulacionPendiente ? <p className="project-application__pending" role="status"><Clock3 size={17} aria-hidden="true" />Postulación pendiente{postulacionPendiente.anonimo ? ' · Anónima' : ''}</p> : <>
+    {postulacionPendiente ? <>
+      <p className="project-application__pending" role="status"><Clock3 size={17} aria-hidden="true" />Postulación pendiente{postulacionPendiente.anonimo ? ' · Anónima' : ''}</p>
+      <Button variant="secondary" disabled={enviando} onClick={cancelar}>{enviando ? 'Cancelando…' : 'Cancelar postulación'}</Button>
+    </> : <>
       {motivo && <p className="project-application__reason" id={`motivo-${perfil.id}`}>{motivo}</p>}
       <label className="project-application__anonymous">
         <span className="project-application__checkbox">
