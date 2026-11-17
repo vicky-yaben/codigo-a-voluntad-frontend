@@ -51,7 +51,6 @@ export const router = createBrowserRouter([
         children: [
           { path: 'inicio-colectivo', element: <DashboardOrganizacion /> },
           { path: 'colectivos/:id/editar', element: <EditarPerfilColectivo /> },
-          { path: 'mis-proyectos', element: <MisProyectos /> },
           { path: 'crear-proyecto', element: <CrearProyecto /> },
           { path: 'crear-proyecto/perfiles', element: <ArmarEquipo /> },
           { path: 'postulaciones', element: <PostulacionesRecibidas /> },
@@ -60,6 +59,7 @@ export const router = createBrowserRouter([
       {
         element: <RequireSession />,
         children: [
+          { path: 'mis-proyectos', element: <MisProyectos /> },
           { path: 'notificaciones', element: <Notificaciones /> },
           { path: 'proyectos/:projectId/logros', element: <LogrosProyecto /> },
         ],

@@ -58,6 +58,16 @@
   opacity: 0.6;
 }
 
+.ui-button--danger {
+  background: var(--color-danger);
+  color: var(--color-surface);
+}
+
+.ui-button--danger:hover:not(:disabled) {
+  background: var(--color-danger);
+  box-shadow: 0 0 0 3px var(--color-danger-soft);
+}
+
 .ui-control {
   display: block;
   width: 100%;

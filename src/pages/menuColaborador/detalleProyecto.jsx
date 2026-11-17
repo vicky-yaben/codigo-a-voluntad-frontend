@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useDatosCuenta, useSession } from '../../context/SessionContext';
 import { proyectosService } from '../../services/proyectosService';
 import { colectivoService } from '../../services/colectivoService';
+import { colaboracionesService } from '../../services/colaboracionesService';
 import { presentarProyecto } from '../../utils/datosProyectos';
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
@@ -31,8 +32,11 @@ export default function DetalleProyecto() {
         const colectivo = colectivos.find(colectivo =>
           colectivo.proyectos.some(propio => propio.idProyecto === proyecto.idProyecto)
         );
+        const colaboraciones = user.role === 'colaborador'
+          ? await colaboracionesService.obtenerTodas(opciones) : [];
+        const participa = colaboraciones.some(item => item.proyecto?.idProyecto === projectId);
         if (!controlador.signal.aborted) {
-          establecerResultado({ id: projectId, datos: { proyecto, colectivo } });
+          establecerResultado({ id: projectId, datos: { proyecto, colectivo, participa } });
         }
       } catch (error) {
         if (!controlador.signal.aborted) {
@@ -90,7 +94,7 @@ export default function DetalleProyecto() {
                 </span>
               </div>
               <div className="project-detail-body">
-                <h2 id="project-detail-title" className="project-detail-title">{proyecto.titulo}</h2>
+                <h2 id="project-detail-title" className="project-detail-title" tabIndex={-1}>{proyecto.titulo}</h2>
                 {presentacion.org && <p className="project-org">{presentacion.org}</p>}
                 <div className="project-description-block">
                   <h3 className="detail-section-label">Descripción</h3>
@@ -107,12 +111,63 @@ export default function DetalleProyecto() {
               <div className="project-detail-footer">
                 {esColectivo
                   ? <Button variant="secondary" to={presentacion.achievementsHref}>Ver logros del proyecto</Button>
-                  : <Button type="button" disabled title="La postulación desde esta pantalla todavía no está disponible.">Postularme</Button>}
+                  : datos.participa
+                    ? <Button variant="secondary" to={presentacion.achievementsHref}>Ver logros del proyecto</Button>
+                    : <Button type="button" disabled title="La postulación desde esta pantalla todavía no está disponible.">Postularme</Button>}
               </div>
+              {role === 'collaborator' && datos.participa && <BajaProyecto key={projectId} proyecto={proyecto}
+                onBaja={() => establecerResultado(actual => ({ ...actual,
+                  datos: { ...actual.datos, participa: false }, bajaRealizada: true,
+                }))} />}
+              <p role="status">{resultado?.id === projectId && resultado.bajaRealizada
+                ? `Te diste de baja de ${proyecto.titulo}. Ya no participás en este proyecto.` : ''}</p>
             </article>
           </>}
         </main>
       </div>
     </div>
   );
+}
+
+function BajaProyecto({ proyecto, onBaja }) {
+  const { user, manejarErrorSesion } = useSession();
+  const [confirmando, setConfirmando] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState('');
+  const enCurso = useRef(false);
+  const botonRef = useRef(null);
+
+  async function confirmar() {
+    if (enCurso.current) return;
+    enCurso.current = true;
+    setEnviando(true);
+    setError('');
+    try {
+      await colaboracionesService.abandonarProyecto(user.profileId, proyecto.idProyecto);
+      onBaja();
+      document.getElementById('project-detail-title')?.focus();
+    } catch (error) {
+      manejarErrorSesion(error);
+      setError(error.message);
+    } finally {
+      enCurso.current = false;
+      setEnviando(false);
+    }
+  }
+
+  return <section className="project-withdrawal" aria-label="Baja del proyecto" aria-busy={enviando}>
+    {confirmando ? <>
+      <h3>¿Darte de baja de {proyecto.titulo}?</h3>
+      <p>Dejarás de participar en este proyecto. Esta acción es permanente y no se puede deshacer.</p>
+      {error && <p className="form-error" role="alert">{error}</p>}
+      <div className="project-withdrawal__actions">
+        <Button variant="secondary" autoFocus disabled={enviando} onClick={() => {
+          setConfirmando(false); setError(''); requestAnimationFrame(() => botonRef.current?.focus());
+        }}>Cancelar</Button>
+        <Button variant="danger" disabled={enviando} onClick={confirmar}>
+          {enviando ? 'Procesando baja…' : 'Confirmar baja permanente'}
+        </Button>
+      </div>
+    </> : <Button ref={botonRef} variant="danger" onClick={() => setConfirmando(true)}>Darse de baja</Button>}
+  </section>;
 }

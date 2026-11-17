@@ -71,6 +71,31 @@
   font-weight: 600;
 }
 
+.detalle-proyecto-container .project-withdrawal {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-divider);
+  font-size: 14px;
+}
+
+.project-withdrawal h3 {
+  font-size: 18px;
+}
+
+.project-withdrawal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .project-withdrawal__actions > .ui-button {
+    width: 100%;
+  }
+}
+
 @media (max-width: 640px) {
   .detalle-proyecto-container .project-detail-card {
     padding: 22px 20px;

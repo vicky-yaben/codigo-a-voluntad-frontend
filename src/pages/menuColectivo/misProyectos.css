@@ -147,6 +147,8 @@
   font-size: 13px;
 }
 
+
+
 @media (max-width: 640px) {
   .mis-proyectos-container .search-and-filters,
   .mis-proyectos-container .project-card {
