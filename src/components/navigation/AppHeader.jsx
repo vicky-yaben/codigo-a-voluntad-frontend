@@ -5,7 +5,7 @@ import { Bell } from 'lucide-react';
 import './AppHeader.css'
 import { Link, useLocation } from 'react-router';
 
-const logoUrl = 'https://cdn.discordapp.com/attachments/1488965558933393602/1568637637164535950/logo-codigo-a-voluntad.png?ex=6af08b24&is=6aef39a4&hm=a8e20335afa537b35951afea54c35a7e77ef492eef596ae5815fa04abec873a4&'
+const logoUrl = '/logo-codigo-a-voluntad.png'
 
 const Brand = () => {
   const { role } = useSession();
