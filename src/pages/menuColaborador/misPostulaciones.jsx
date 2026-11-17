@@ -1,3 +1,4 @@
+import AppSnackbar from '../../components/ui/AppSnackbar';
 import { useSession, useDatosCuenta, obtenerIniciales } from '../../context/SessionContext';
 import { postulacionesService } from '../../services/postulacionesService';
 import { estadosPostulacion } from '../../utils/datosPostulaciones';
@@ -60,7 +61,7 @@ const PostulacionesEnviadas = () => {
             <p>Seguí el estado de cada oportunidad.</p>
           </header>
 
-          {(error || cuenta.error) && <p className="form-error" role="alert">{error || cuenta.error}</p>}
+          {(error || cuenta.error) && <AppSnackbar severity="error">{error || cuenta.error}</AppSnackbar>}
           {!datos && !error && <p role="status">Cargando postulaciones…</p>}
           <section className="status-filters" aria-label="Filtrar por estado de postulación">
             <Button

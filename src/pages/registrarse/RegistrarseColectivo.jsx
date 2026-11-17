@@ -1,3 +1,4 @@
+import AppSnackbar from '../../components/ui/AppSnackbar';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import Select from '../../components/ui/Select';
@@ -5,7 +6,7 @@ import Textarea from '../../components/ui/Textarea';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ubicacionService } from '../../services/ubicacionService';
-import { getHomePath, useSession } from '../../context/SessionContext';
+import { getHomePath, getSessionRole, useSession } from '../../context/SessionContext';
 import FormRegistro from '../../components/auth/FormRegistro';
 import InputEditarCredenciales  from '../../components/auth/InputEditarCredenciales';
 import { validarCredencialesRegistro } from '../../utils/validarRegistro.js';
@@ -149,12 +150,13 @@ export default function RegistrarseColectivo({ modo = 'registro', datosIniciales
             if (onGuardar) {
                 await onGuardar(nuevoColectivo);
             } else {
-                await registrar({
+                const nuevaCuenta = await registrar({
                     usuario: credenciales.usuario.trim().toLowerCase(),
                     password: credenciales.password,
                     tipoCuenta: 'colectivo',
                     perfil: nuevoColectivo
                 });
+                navigate(getHomePath(getSessionRole(nuevaCuenta)), { replace: true, flushSync: true, state: { feedback: { severity: 'success', message: 'Tu cuenta se registró correctamente. ¡Bienvenido/a!' } } });
             }
 
         } catch (error) {
@@ -313,9 +315,7 @@ export default function RegistrarseColectivo({ modo = 'registro', datosIniciales
 
                             {errorUbicaciones && (
                                 <>
-                                    <p role="status">
-                                        {errorUbicaciones}
-                                    </p>
+                                    <AppSnackbar severity="error">{errorUbicaciones}</AppSnackbar>
 
                                     <Button
                                         variant="secondary"
@@ -334,14 +334,7 @@ export default function RegistrarseColectivo({ modo = 'registro', datosIniciales
                     </fieldset>
 
                     {error && (
-                        <p
-                            ref={mensajeRef}
-                            className="form-error"
-                            role="alert"
-                            tabIndex={-1}
-                        >
-                            {error}
-                        </p>
+                        <AppSnackbar ref={mensajeRef} tabIndex={-1} severity="error" onClose={() => setError('')}>{error}</AppSnackbar>
                     )}
 
                     {enviando && (

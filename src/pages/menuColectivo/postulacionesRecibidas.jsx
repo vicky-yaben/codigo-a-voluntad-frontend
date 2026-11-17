@@ -1,3 +1,4 @@
+import AppSnackbar from '../../components/ui/AppSnackbar';
 import { useSession, useDatosCuenta, obtenerIniciales } from '../../context/SessionContext';
 import { useEffect, useState } from 'react';
 import PageToolbar from '../../components/navigation/PageToolbar';
@@ -13,6 +14,8 @@ export default function PostulacionesRecibidas() {
   const [postulaciones, establecerPostulaciones] = useState(null);
   const [estadoSeleccionado, establecerEstado] = useState('Pendiente');
   const [error, establecerError] = useState('');
+  const [mensaje, setMensaje] = useState('');
+  const [resolviendo, setResolviendo] = useState(false);
 
   useEffect(() => {
     const controlador = new AbortController();
@@ -39,15 +42,20 @@ export default function PostulacionesRecibidas() {
 
   async function resolverPostulacion(postulacion, estado) {
     establecerError('');
+    setMensaje('');
+    setResolviendo(true);
     try {
       const actualizada = await postulacionesService.actualizarEstado(
         user.profileId, postulacion.proyecto.idProyecto, postulacion.idPostulacion, estado
       );
       establecerPostulaciones(actuales => actuales.map(actual => actual.idPostulacion === actualizada.idPostulacion
         ? { ...actual, ...actualizada } : actual));
+      setMensaje(estado === 'Aceptada' ? 'Postulación aceptada correctamente.' : 'Postulación rechazada correctamente.');
     } catch (error) {
       manejarErrorSesion(error);
       establecerError(error.message);
+    } finally {
+      setResolviendo(false);
     }
   }
 
@@ -64,7 +72,8 @@ export default function PostulacionesRecibidas() {
             <h1>Talento que quiere sumarse</h1>
             <p>Postulaciones recibidas en tus proyectos</p>
           </header>
-          {(error || cuenta.error) && <p className="form-error" role="alert">{error || cuenta.error}</p>}
+          {(error || cuenta.error) && <AppSnackbar severity="error">{error || cuenta.error}</AppSnackbar>}
+          {mensaje && <AppSnackbar severity="success" onClose={() => setMensaje('')}>{mensaje}</AppSnackbar>}
           {!postulaciones && !error && <p role="status">Cargando postulaciones…</p>}
           <section className="status-filters" aria-label="Filtrar por estado de postulación">
             {Object.entries(estadosPostulacion).map(([estado, { clave }]) => (
@@ -97,8 +106,8 @@ export default function PostulacionesRecibidas() {
                   </header>
                   <div className="card-actions-group">
                     {postulacion.estado === 'Pendiente' ? <>
-                      <Button type="button" className="btn-decision" onClick={() => resolverPostulacion(postulacion, 'Aceptada')}>Aceptar</Button>
-                      <Button variant="secondary" type="button" className="btn-decision btn-outline" onClick={() => resolverPostulacion(postulacion, 'Rechazada')}>Rechazar</Button>
+                      <Button type="button" className="btn-decision" disabled={resolviendo} onClick={() => resolverPostulacion(postulacion, 'Aceptada')}>Aceptar</Button>
+                      <Button variant="secondary" type="button" className="btn-decision btn-outline" disabled={resolviendo} onClick={() => resolverPostulacion(postulacion, 'Rechazada')}>Rechazar</Button>
                     </> : <span className={`status-badge ${estadosPostulacion[postulacion.estado].clase}`}>{postulacion.estado}</span>}
                   </div>
                 </article>

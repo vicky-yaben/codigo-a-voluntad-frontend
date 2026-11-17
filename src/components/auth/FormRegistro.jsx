@@ -1,8 +1,9 @@
+import AppSnackbar from '../ui/AppSnackbar';
 import { useId } from 'react';
 import Input from '../ui/Input';
 
 export default function FormRegistro({
-    usuario, password, confirmacionPassword, onChange, usuarioRef, error, autoFocus = false
+    usuario, password, confirmacionPassword, onChange, usuarioRef, error, onCloseError, autoFocus = false
 }) {
     const id = useId();
     const errorId = `${id}-error`;
@@ -54,7 +55,7 @@ export default function FormRegistro({
                     aria-describedby={error ? errorId : undefined}
                 />
             </div>
-            {error && <p id={errorId} className="form-error form-field--full" role="alert">{error}</p>}
+            {error && <AppSnackbar id={errorId} severity="error" onClose={onCloseError}>{error}</AppSnackbar>}
         </>
     );
 }

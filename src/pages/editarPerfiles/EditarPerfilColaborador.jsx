@@ -1,3 +1,4 @@
+import AppSnackbar from '../../components/ui/AppSnackbar';
 import Button from '../../components/ui/Button';
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
@@ -53,7 +54,7 @@ export default function EditarPerfilColaborador() {
     async function guardarPerfil(datos) {
         try {
             await colaboradorService.actualizar(profileId, datos);
-            navigate(getHomePath(role), { replace: true });
+            navigate(getHomePath(role), { replace: true, state: { feedback: { severity: 'success', message: 'Perfil actualizado correctamente.' } } });
         } catch (error) {
             manejarErrorSesion(error);
             throw error;
@@ -79,7 +80,7 @@ export default function EditarPerfilColaborador() {
                 <div className="form-page__content editar-colaborador__estado">
                 <h1>No pudimos abrir el perfil</h1>
 
-                <p role="alert">{error}</p>
+                <AppSnackbar severity="error">{error}</AppSnackbar>
 
                 <Button
                     type="button"

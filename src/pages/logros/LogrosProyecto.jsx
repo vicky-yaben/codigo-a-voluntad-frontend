@@ -1,3 +1,6 @@
+import { proyectosService } from '../../services/proyectosService';
+import { colectivoService } from '../../services/colectivoService';
+import AppSnackbar from '../../components/ui/AppSnackbar';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { ArrowUpRight, Check, Plus, X } from 'lucide-react';
@@ -23,7 +26,8 @@ export default function LogrosProyecto() {
 }
 
 function AvanceProyecto({ projectId }) {
-  const { role, collectiveId } = useSession();
+  const { role, user, manejarErrorSesion } = useSession();
+  const collectiveId = role === 'collective' ? user.profileId : null;
   const demo = import.meta.env.DEV && projectId === 'demo-colectivo';
   const [proyecto, setProyecto] = useState(() => demo ? {
     titulo: 'Red de alimentos',
@@ -42,7 +46,9 @@ function AvanceProyecto({ projectId }) {
   const [errorPropietario, setErrorPropietario] = useState('');
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [mensaje, setMensaje] = useState('');
-  const endpoint = `${API_URL}/proyectos/${encodeURIComponent(projectId)}`;
+  const [actualizando, setActualizando] = useState(false);
+  const [errorActualizacion, setErrorActualizacion] = useState('');
+
   const puedeAgregar = demo || (role === 'collective' && Boolean(collectiveId) && propietario === collectiveId);
 
   useEffect(() => {
@@ -52,20 +58,17 @@ function AvanceProyecto({ projectId }) {
       setCargando(true);
       setErrorCarga('');
       try {
-        const respuesta = await fetch(endpoint, { credentials: 'include', signal: controller.signal });
-        if (!respuesta.ok) throw new Error(respuesta.status === 404
-          ? 'No encontramos el proyecto.' : 'No pudimos cargar el avance del proyecto.');
-        const datos = await respuesta.json();
+        const datos = await proyectosService.obtenerPorId(projectId, { signal: controller.signal });
         if (!controller.signal.aborted) setProyecto(datos);
       } catch (error) {
-        if (!controller.signal.aborted) setErrorCarga(error.message || 'No pudimos conectar con el servidor.');
+        if (!controller.signal.aborted) { manejarErrorSesion(error); setErrorCarga(error.message || 'No pudimos conectar con el servidor.'); }
       } finally {
         if (!controller.signal.aborted) setCargando(false);
       }
     }
     cargar();
     return () => controller.abort();
-  }, [endpoint, intento, demo]);
+  }, [projectId, intento, demo, manejarErrorSesion]);
 
   useEffect(() => {
     if (demo || role !== 'collective' || !collectiveId) return;
@@ -74,22 +77,17 @@ function AvanceProyecto({ projectId }) {
       setPropietario(null);
       setErrorPropietario('');
       try {
-        const respuesta = await fetch(`${API_URL}/colectivos/${encodeURIComponent(collectiveId)}`, {
-          credentials: 'include',
-          signal: controller.signal,
-        });
-        if (!respuesta.ok) throw new Error('No pudimos comprobar si administrás este proyecto.');
-        const colectivo = await respuesta.json();
+        const colectivo = await colectivoService.obtenerPorId(collectiveId, { signal: controller.signal });
         if (!controller.signal.aborted && colectivo.proyectos.some(item => item.idProyecto === projectId)) {
           setPropietario(collectiveId);
         }
       } catch (error) {
-        if (!controller.signal.aborted) setErrorPropietario(error.message || 'No pudimos comprobar si administrás este proyecto.');
+        if (!controller.signal.aborted) { manejarErrorSesion(error); setErrorPropietario(error.message || 'No pudimos comprobar si administrás este proyecto.'); }
       }
     }
     comprobarPropiedad();
     return () => controller.abort();
-  }, [collectiveId, role, projectId, intento, demo]);
+  }, [collectiveId, role, projectId, intento, demo, manejarErrorSesion]);
 
   const logros = proyecto?.logros ?? [];
   const completados = logros.filter(logro => logro.completado).length;
@@ -103,6 +101,19 @@ function AvanceProyecto({ projectId }) {
     setMensaje(demo ? 'Logro agregado a la demostración. Se pierde al recargar.' : 'Logro agregado correctamente.');
   }
 
+  async function actualizarLogro(logro) {
+    setMensaje('');
+    setErrorActualizacion('');
+    setActualizando(true);
+    try {
+      const datos = { descripcion: logro.descripcion, completado: !logro.completado };
+      const actualizado = demo ? { ...logro, ...datos } : await proyectosService.actualizarLogro(projectId, logro.logroId, datos);
+      setProyecto(actual => ({ ...actual, logros: actual.logros.map(item => item.logroId === logro.logroId ? actualizado : item) }));
+      setMensaje(demo ? 'Logro actualizado en la demostración.' : 'Logro actualizado correctamente.');
+    } catch (error) { manejarErrorSesion(error); setErrorActualizacion(error.message); }
+    finally { setActualizando(false); }
+  }
+
   return (
     <main className="app-page logros-page">
       <div className="main-content">
@@ -114,7 +125,7 @@ function AvanceProyecto({ projectId }) {
         {cargando || errorCarga ? (
           <section className="panel logros-estado" aria-busy={cargando}>
             {cargando ? <p role="status">Cargando avance del proyecto…</p> : <>
-              <p className="form-error" role="alert">{errorCarga}</p>
+              <AppSnackbar severity="error">{errorCarga}</AppSnackbar>
               <Button onClick={() => setIntento(actual => actual + 1)}>Reintentar</Button>
             </>}
           </section>
@@ -138,6 +149,9 @@ function AvanceProyecto({ projectId }) {
                       : <X className="logros-icono--pendiente" size={20} aria-hidden="true" />}
                     <span className="sr-only">{logro.completado ? 'Completado: ' : 'Pendiente: '}</span>
                     <span>{logro.descripcion}</span>
+                    {puedeAgregar && <Button variant="ghost" disabled={actualizando} onClick={() => actualizarLogro(logro)}>
+                      {logro.completado ? 'Marcar pendiente' : 'Completar'}<span className="sr-only">: {logro.descripcion}</span>
+                    </Button>}
                   </li>)}
                 </ul> : <p className="panel logros-vacio">Este proyecto todavía no tiene logros cargados.</p>}
               </div>
@@ -154,23 +168,25 @@ function AvanceProyecto({ projectId }) {
                   aria-controls="agregar-logro" onClick={() => { setMostrarFormulario(actual => !actual); setMensaje(''); }}>
                   <Plus size={18} aria-hidden="true" /> Agregar logro
                 </Button>}
-                {puedeAgregar && mostrarFormulario && <CrearLogro key={collectiveId} endpoint={endpoint} demo={demo}
+                {puedeAgregar && mostrarFormulario && <CrearLogro key={collectiveId} projectId={projectId} demo={demo}
                   onGuardar={agregarLogro} onCancelar={() => setMostrarFormulario(false)} />}
-                {role === 'collective' && errorPropietario && <div role="alert">
-                  <p className="form-error">{errorPropietario}</p>
+                {role === 'collective' && errorPropietario && <div>
+                  <AppSnackbar severity="error">{errorPropietario}</AppSnackbar>
                   <Button variant="ghost" onClick={() => setIntento(actual => actual + 1)}>Reintentar</Button>
                 </div>}
               </aside>
             </div>
           </section>
         </>}
-        <p className="logros-feedback" role="status">{mensaje}</p>
+        {errorActualizacion && <AppSnackbar severity="error" onClose={() => setErrorActualizacion('')}>{errorActualizacion}</AppSnackbar>}
+        {mensaje && <AppSnackbar severity="success" onClose={() => setMensaje('')}>{mensaje}</AppSnackbar>}
       </div>
     </main>
   );
 }
 
-function CrearLogro({ endpoint, onGuardar, onCancelar, demo }) {
+function CrearLogro({ projectId, onGuardar, onCancelar, demo }) {
+  const { manejarErrorSesion } = useSession();
   const [descripcion, setDescripcion] = useState('');
   const [estado, setEstado] = useState('pendiente');
   const [guardando, setGuardando] = useState(false);
@@ -189,15 +205,10 @@ function CrearLogro({ endpoint, onGuardar, onCancelar, demo }) {
     }
     setGuardando(true);
     try {
-      const respuesta = await fetch(`${endpoint}/logros`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ descripcion: descripcion.trim(), completado: estado === 'completado' }),
-      });
-      if (!respuesta.ok) throw new Error('No se pudo guardar el logro. Intentá nuevamente.');
-      onGuardar(await respuesta.json());
+      const logro = await proyectosService.crearLogro(projectId, { descripcion: descripcion.trim(), completado: estado === 'completado' });
+      onGuardar(logro);
     } catch (error) {
+      manejarErrorSesion(error);
       setError(error.message || 'No pudimos conectar con el servidor.');
     } finally {
       setGuardando(false);
@@ -221,7 +232,7 @@ function CrearLogro({ endpoint, onGuardar, onCancelar, demo }) {
       </Select>
     </div>
     <p className="logros-nota">Los campos con * son obligatorios.</p>
-    {error && <p className="form-error" role="alert">{error}</p>}
+    {error && <AppSnackbar severity="error" onClose={() => setError('')}>{error}</AppSnackbar>}
     <div className="logros-formulario__acciones">
       <Button type="submit" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar logro'}</Button>
       <Button variant="secondary" disabled={guardando} onClick={onCancelar}>Cancelar</Button>

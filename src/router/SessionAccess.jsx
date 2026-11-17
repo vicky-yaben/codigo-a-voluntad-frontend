@@ -1,3 +1,4 @@
+import AppSnackbar from '../components/ui/AppSnackbar';
 import { Navigate, Outlet } from 'react-router'
 import Button from '../components/ui/Button'
 import { getHomePath, useSession } from '../context/SessionContext'
@@ -11,7 +12,7 @@ function SessionPending() {
         {status === 'error' ? (
           <div className="panel">
             <h1>No pudimos comprobar tu sesión</h1>
-            <p className="form-error" role="alert">{sessionError}</p>
+            <AppSnackbar severity="error">{sessionError}</AppSnackbar>
             <Button onClick={recuperarSesion}>Reintentar</Button>
           </div>
         ) : <p role="status">Comprobando tu sesión…</p>}

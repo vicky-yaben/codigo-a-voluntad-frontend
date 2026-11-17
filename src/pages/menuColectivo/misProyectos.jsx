@@ -1,3 +1,4 @@
+import AppSnackbar from '../../components/ui/AppSnackbar';
 import { useSession, useDatosCuenta } from '../../context/SessionContext';
 import { proyectosService } from '../../services/proyectosService';
 import { colectivoService } from '../../services/colectivoService';
@@ -108,7 +109,7 @@ const MisProyectos = () => {
             </p>
           </header>
 
-          {(error || cuenta.error) && <p className="form-error" role="alert">{error || cuenta.error}</p>}
+          {(error || cuenta.error) && <AppSnackbar severity="error">{error || cuenta.error}</AppSnackbar>}
           {!datos && !error && <p role="status">Cargando proyectos…</p>}
           {/* Búsqueda y Filtros */}
           <section aria-labelledby="search-heading">

@@ -107,6 +107,8 @@
   color: var(--color-primary);
 }
 
+.crear-perfiles-container .publish-actions {
+  margin-top: 4px;
 .crear-perfiles-container .profile-details {
   display: flex;
   align-items: center;

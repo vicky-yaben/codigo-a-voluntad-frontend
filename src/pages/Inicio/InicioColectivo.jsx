@@ -1,3 +1,4 @@
+import AppSnackbar from '../../components/ui/AppSnackbar';
 import { presentarProyecto } from '../../utils/datosProyectos';
 import { useEffect, useState } from 'react';
 import { Settings } from 'lucide-react';
@@ -80,7 +81,7 @@ export default function InicioColectivo() {
               <p>Revisá postulaciones y acompañá a tu equipo.</p>
             </div>
           </section>
-          {error && <p className="form-error" role="alert">{error}</p>}
+          {error && <AppSnackbar severity="error">{error}</AppSnackbar>}
           {!datos && !error && <p role="status">Cargando tu inicio…</p>}
           <section className="metrics-grid" aria-label="Resumen de tu actividad">
             {metricas.map(({ id, valor, titulo }) => (

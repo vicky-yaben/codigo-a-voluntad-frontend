@@ -1,3 +1,4 @@
+import AppSnackbar from '../ui/AppSnackbar';
 import Button from '../ui/Button';
 import Sidebar from './Sidebar'
 import { useState } from 'react'
@@ -29,7 +30,11 @@ export default function AppHeader({ items }) {
   async function salir() {
     setErrorSalida('');
     try {
-      await cerrarSesion(() => navigate('/', { replace: true, flushSync: true }));
+      await cerrarSesion(() => navigate('/', {
+        replace: true,
+        flushSync: true,
+        state: { feedback: { severity: 'success', message: 'Cerraste sesión correctamente.' } },
+      }));
     } catch (error) {
       setErrorSalida(error.message);
     }
@@ -50,7 +55,7 @@ export default function AppHeader({ items }) {
             </Button>
           )}
           {user && <Button variant="secondary" onClick={salir}>Cerrar sesión</Button>}
-          {errorSalida && <p className="form-error" role="alert">{errorSalida}</p>}
+          {errorSalida && <AppSnackbar severity="error" onClose={() => setErrorSalida('')}>{errorSalida}</AppSnackbar>}
         </div>
       </div>
     </header>

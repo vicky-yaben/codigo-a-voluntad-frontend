@@ -1,3 +1,4 @@
+import AppSnackbar from '../../components/ui/AppSnackbar';
 import Button from '../../components/ui/Button';
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
@@ -45,7 +46,7 @@ export default function EditarPerfilColectivo() {
     async function guardarPerfil(datos) {
         try {
             await colectivoService.actualizar(profileId, datos);
-            navigate(getHomePath(role), { replace: true });
+            navigate(getHomePath(role), { replace: true, state: { feedback: { severity: 'success', message: 'Perfil actualizado correctamente.' } } });
         } catch (error) {
             manejarErrorSesion(error);
             throw error;
@@ -62,7 +63,7 @@ export default function EditarPerfilColectivo() {
                     <div className="panel editar-colectivo__estado">
                         {cargando ? <p role="status">Cargando el perfil del colectivo…</p> : (
                             <>
-                                <p className="form-error" role="alert">{error}</p>
+                                <AppSnackbar severity="error">{error}</AppSnackbar>
                                 <Button type="button" onClick={() => setIntento(actual => actual + 1)}>
                                     Reintentar
                                 </Button>

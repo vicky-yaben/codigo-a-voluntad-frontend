@@ -86,8 +86,7 @@
   flex-shrink: 0;
 }
 
-.logros-icono--completado,
-.logros-feedback {
+.logros-icono--completado {
   color: var(--color-success);
 }
 
@@ -141,7 +140,6 @@ a.logros-enlace:hover {
   gap: 12px;
 }
 
-.logros-feedback,
 .logros-vacio {
   font-size: 14px;
 }
@@ -198,3 +196,5 @@ a.logros-enlace:hover {
     grid-template-columns: 1fr;
   }
 }
+
+.logros-item { flex-wrap: wrap; }

@@ -1,3 +1,5 @@
+import { useNavigate } from 'react-router';
+import AppSnackbar from '../../components/ui/AppSnackbar';
 import SearchBar from '../../components/ui/SearchBar';
 import Button from '../../components/ui/Button';
 import Checkbox from '../../components/ui/Checkbox';
@@ -6,7 +8,7 @@ import Select from '../../components/ui/Select';
 import Textarea from '../../components/ui/Textarea';
 import { useEffect, useRef, useState } from 'react';
 import { habilidadService } from '../../services/habilidadService';
-import { getHomePath, useSession } from '../../context/SessionContext';
+import { getHomePath, getSessionRole, useSession } from '../../context/SessionContext';
 import FormRegistro from '../../components/auth/FormRegistro';
 import InputEditarCredenciales from '../../components/auth/InputEditarCredenciales';
 import { validarCredencialesRegistro } from '../../utils/validarRegistro.js';
@@ -32,6 +34,7 @@ export default function RegistrarseColaborador({
     onGuardar
 }) {
     const esEdicion = modo === 'edicion';
+    const navigate = useNavigate();
     const { registrar, role } = useSession();
     const [credenciales, setCredenciales] = useState({ password: '', confirmacionPassword: '' });
 
@@ -294,12 +297,13 @@ export default function RegistrarseColaborador({
             if (onGuardar) {
                 await onGuardar(datos);
             } else {
-                await registrar({
+                const nuevaCuenta = await registrar({
                     usuario: identidad.usuario.trim().toLowerCase(),
                     password: credenciales.password,
                     tipoCuenta: 'colaborador',
                     perfil: datos
                 });
+                navigate(getHomePath(getSessionRole(nuevaCuenta)), { replace: true, flushSync: true, state: { feedback: { severity: 'success', message: 'Tu cuenta se registró correctamente. ¡Bienvenido/a!' } } });
             }
         } catch (error) {
             setErrorGuardado(error.message);
@@ -348,6 +352,7 @@ export default function RegistrarseColaborador({
                                 onChange={actualizarCredencial}
                                 usuarioRef={usuarioRef}
                                 error={errorIdentidad}
+                                onCloseError={() => setErrorIdentidad('')}
                             />}
 
                             <div className="form-field">
@@ -495,9 +500,7 @@ export default function RegistrarseColaborador({
                             </p>
                         ) : errorHabilidades ? (
                             <>
-                                <p role="alert">
-                                    {errorHabilidades}
-                                </p>
+                                <AppSnackbar severity="error">{errorHabilidades}</AppSnackbar>
 
                                 <Button
                                     type="button"
@@ -676,7 +679,7 @@ export default function RegistrarseColaborador({
                         ))}
 
                         {errorContacto && (
-                            <p role="alert">{errorContacto}</p>
+                            <AppSnackbar severity="error" onClose={() => setErrorContacto('')}>{errorContacto}</AppSnackbar>
                         )}
                         {mediosContacto.length === 0 && (
                             <Button
@@ -732,7 +735,7 @@ export default function RegistrarseColaborador({
                         <p role="status">
                             {guardando ? 'Guardando tus datos…' : ''}
                         </p>
-                        {errorGuardado && <p className="form-error" role="alert">{errorGuardado}</p>}
+                        {errorGuardado && <AppSnackbar severity="error" onClose={() => setErrorGuardado('')}>{errorGuardado}</AppSnackbar>}
                     </form>
                 )}
             </div>

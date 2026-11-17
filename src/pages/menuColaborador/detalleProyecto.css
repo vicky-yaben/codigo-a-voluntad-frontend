@@ -71,13 +71,6 @@
   border-top: 1px solid var(--color-divider);
 }
 
-.detalle-proyecto-container .apply-feedback {
-  margin: 0;
-  color: var(--color-success);
-  font-size: 14px;
-  font-weight: 600;
-}
-
 @media (max-width: 640px) {
   .detalle-proyecto-container .project-detail-card {
     padding: 22px 20px;

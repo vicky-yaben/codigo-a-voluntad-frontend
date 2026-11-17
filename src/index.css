@@ -175,11 +175,6 @@ button, input, select, textarea {
   line-height: 1.7;
 }
 
-.form-error,
-.form-field > .form-error {
-  color: var(--color-danger);
-}
-
 .form-actions > .ui-button {
   flex: 1;
   max-width: 260px;

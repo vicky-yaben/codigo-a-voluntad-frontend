@@ -74,9 +74,8 @@ export async function api(path, {
     }
 
     if (!response.ok) {
-        const message = typeof data?.message === 'string' && data.message.trim()
-            ? data.message
-            : REQUEST_ERROR;
+        const message = [data?.issues?.[0]?.message, data?.errors?.[0], data?.message]
+            .find(value => typeof value === 'string' && value.trim()) || REQUEST_ERROR;
 
         throw new ApiError(message, {
             status: response.status,

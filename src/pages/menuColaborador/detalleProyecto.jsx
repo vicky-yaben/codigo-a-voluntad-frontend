@@ -1,3 +1,4 @@
+import AppSnackbar from '../../components/ui/AppSnackbar';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Trash2 } from 'lucide-react';
@@ -87,12 +88,12 @@ export default function DetalleProyecto() {
         </PageToolbar>
 
         <main className="main-content">
-          {cuenta.error && <p className="form-error" role="alert">{cuenta.error}</p>}
+          {cuenta.error && <AppSnackbar severity="error">{cuenta.error}</AppSnackbar>}
           {!proyecto && !error && <p role="status">Cargando el proyecto…</p>}
           {error && (
             <section className="panel project-detail-card" aria-labelledby="error-proyecto">
               <h1 id="error-proyecto">{noEncontrado ? 'No encontramos este proyecto' : 'No pudimos cargar el proyecto'}</h1>
-              <p className="form-error" role="alert">{error.message}</p>
+              <AppSnackbar severity="error">{error.message}</AppSnackbar>
               <div className="project-detail-footer">
                 <Button variant="secondary" to={volverA}>Volver a {etiquetaVolver.toLowerCase()}</Button>
               </div>

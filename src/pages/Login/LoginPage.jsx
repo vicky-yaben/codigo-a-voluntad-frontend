@@ -1,20 +1,27 @@
+import AppSnackbar from '../../components/ui/AppSnackbar';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import { useState } from 'react';
 import { CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
 import './Login.css';
-import { Link } from 'react-router';
-import { useSession } from '../../context/SessionContext';
+import { Link, useNavigate } from 'react-router';
+import { getHomePath, getSessionRole, useSession } from '../../context/SessionContext';
 
 const Login = () => {
     const [error, setError] = useState('');
     const { iniciarSesion } = useSession();
+    const navigate = useNavigate();
     const handleSubmit = async (e) => {
         e.preventDefault();
         const datos = new FormData(e.currentTarget);
         setError('');
         try {
-            await iniciarSesion({ usuario: datos.get('usuario'), password: datos.get('password') });
+            const cuenta = await iniciarSesion({ usuario: datos.get('usuario'), password: datos.get('password') });
+            navigate(getHomePath(getSessionRole(cuenta)), {
+                replace: true,
+                flushSync: true,
+                state: { feedback: { severity: 'success', message: 'Iniciaste sesión correctamente.' } },
+            });
         } catch (error) {
             setError(error.message);
         }
@@ -70,7 +77,7 @@ const Login = () => {
                             </div>
 
                             <Button type="submit" className="full-width login-submit">Ingresar</Button>
-                            {error && <p className="form-error" role="alert">{error}</p>}
+                            {error && <AppSnackbar severity="error" onClose={() => setError('')}>{error}</AppSnackbar>}
                         </form>
 
                         <div className="card-footer">

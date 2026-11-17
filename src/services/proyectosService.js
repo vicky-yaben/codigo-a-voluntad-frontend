@@ -44,6 +44,14 @@ export const proyectosService = {
         return api(`/colectivos/${encodeURIComponent(idColectivo)}/proyectos/${encodeURIComponent(idProyecto)}/cierre`, { method: 'PATCH' });
     },
 
+    crearLogro(idProyecto, datos) {
+        return api(`/proyectos/${encodeURIComponent(idProyecto)}/logros`, { method: 'POST', body: datos });
+    },
+
+    actualizarLogro(idProyecto, idLogro, datos) {
+        return api(`/proyectos/${encodeURIComponent(idProyecto)}/logros/${encodeURIComponent(idLogro)}`, { method: 'PUT', body: datos });
+    },
+
     obtenerColaboradores(idProyecto, { signal } = {}) {
         return api(`/proyectos/${encodeURIComponent(idProyecto)}/colaboradores`, { signal });
     },

@@ -1,3 +1,4 @@
+import AppSnackbar from '../../components/ui/AppSnackbar';
 import { useSession, obtenerIniciales } from '../../context/SessionContext';
 import { useEffect, useState } from 'react';
 import { Mail } from 'lucide-react';
@@ -13,6 +14,7 @@ export default function Notificaciones() {
   const [notificaciones, establecerNotificaciones] = useState(null);
   const [perfil, establecerPerfil] = useState(null);
   const [error, establecerError] = useState('');
+  const [mensaje, setMensaje] = useState('');
   const esColaborador = user.role === 'colaborador';
 
   useEffect(() => {
@@ -44,11 +46,13 @@ export default function Notificaciones() {
 
   async function marcarComoLeida(idNotificacion) {
     establecerError('');
+    setMensaje('');
     try {
       const actualizada = await notificacionesService.marcarComoLeida(idNotificacion);
       establecerNotificaciones(actuales => actuales.map(notificacion =>
         notificacion.idNotificacion === idNotificacion ? actualizada : notificacion
       ));
+      setMensaje('Notificación marcada como leída.');
     } catch (error) {
       manejarErrorSesion(error);
       establecerError(error.message);
@@ -74,7 +78,8 @@ export default function Notificaciones() {
             <h1>Lo nuevo en tu comunidad</h1>
             <p>Invitaciones y novedades, en un solo lugar.</p>
           </header>
-          {error && <p className="form-error" role="alert">{error}</p>}
+          {error && <AppSnackbar severity="error">{error}</AppSnackbar>}
+          {mensaje && <AppSnackbar severity="success" onClose={() => setMensaje('')}>{mensaje}</AppSnackbar>}
           {!lista && !error && <p role="status">Cargando notificaciones…</p>}
           <section className="notifications-list" aria-labelledby="notifications-heading">
             <h2 id="notifications-heading" className="sr-only">Listado de notificaciones</h2>
