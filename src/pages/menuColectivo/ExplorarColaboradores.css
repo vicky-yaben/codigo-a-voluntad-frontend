@@ -62,6 +62,17 @@
   font-size: 13px;
 }
 
+.colaboradores-invitacion {
+  display: grid;
+  gap: 16px;
+  margin-top: auto;
+}
+
+.colaboradores-invitacion__accion {
+  display: flex;
+  justify-content: flex-end;
+}
+
 @media (max-width: 640px) {
   .colaboradores-filtros {
     padding: 20px;

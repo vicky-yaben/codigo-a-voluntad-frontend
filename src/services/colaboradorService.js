@@ -19,9 +19,10 @@ export const colaboradorService = {
         for (const { perfil, candidatos } of resultados) {
             for (const candidato of candidatos) {
                 if (!personas.has(candidato.idColaborador)) {
-                    personas.set(candidato.idColaborador, { ...candidato, perfilesCompatibles: [] });
+                    personas.set(candidato.idColaborador, { ...candidato, perfilesCompatibles: [], idsPerfilesCompatibles: [] });
                 }
                 personas.get(candidato.idColaborador).perfilesCompatibles.push(perfil.descripcion);
+                personas.get(candidato.idColaborador).idsPerfilesCompatibles.push(perfil.id);
             }
         }
         return [...personas.values()];
