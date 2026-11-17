@@ -249,7 +249,11 @@ const MisProyectos = () => {
               Tus proyectos activos
             </h2>
 
-            {datos && filteredProjects.length === 0 && <p>No hay proyectos que coincidan con tu búsqueda.</p>}
+            {datos && filteredProjects.length === 0 && <p>
+              {isCollaborator && sourceProjects.length === 0
+                ? 'Todavía no participás en ningún proyecto.'
+                : 'No hay proyectos que coincidan con tu búsqueda.'}
+            </p>}
             <div className="projects-grid">
               {filteredProjects.map(
                 ({
@@ -308,6 +312,7 @@ const MisProyectos = () => {
                         Logros
                       </Button>
                     </div>
+
                   </article>
                 )
               )}
