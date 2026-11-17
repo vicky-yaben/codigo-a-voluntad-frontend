@@ -5,7 +5,7 @@ import { Pencil } from 'lucide-react';
 import { Link } from 'react-router';
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
-import { getProfileEditPath, useSession } from '../../context/SessionContext';
+import { getProfileEditPath, obtenerIniciales, useSession } from '../../context/SessionContext';
 import { colectivoService } from '../../services/colectivoService';
 import { proyectosService } from '../../services/proyectosService';
 import { colaboracionesService } from '../../services/colaboracionesService';
@@ -60,7 +60,7 @@ export default function InicioColectivo() {
     <div className="dashboard-layout">
       <div className="app-page inicio-colectivo-container">
         <PageToolbar
-          initials={iniciales}
+          initials={obtenerIniciales(nombre)}
           notificationCount={datos?.notificaciones.filter(notificacion => !notificacion.leida).length}
           notificationsTo="/notificaciones"
           profileLabel="Menú de organización"
