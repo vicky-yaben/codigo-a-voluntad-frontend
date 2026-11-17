@@ -34,10 +34,17 @@
 }
 
 .detalle-proyecto-container .project-description-block,
-.detalle-proyecto-container .project-meta-block {
+.detalle-proyecto-container .project-meta-block,
+.detalle-proyecto-container .project-detail-profiles,
+.detalle-proyecto-container .project-detail-profiles article {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.detalle-proyecto-container .project-detail-profiles {
+  gap: 24px;
+  overflow-wrap: anywhere;
 }
 
 .detalle-proyecto-container .detail-section-label {

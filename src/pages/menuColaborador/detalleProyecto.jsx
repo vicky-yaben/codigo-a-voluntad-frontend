@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
+import { Trash2 } from 'lucide-react';
 import { useDatosCuenta, useSession } from '../../context/SessionContext';
 import { proyectosService } from '../../services/proyectosService';
 import { colectivoService } from '../../services/colectivoService';
@@ -10,9 +11,12 @@ import './detalleProyecto.css';
 
 export default function DetalleProyecto() {
   const { projectId } = useParams();
+  const navigate = useNavigate();
   const { user, role, manejarErrorSesion } = useSession();
   const cuenta = useDatosCuenta();
   const [resultado, establecerResultado] = useState(null);
+  const [pendiente, setPendiente] = useState(false);
+  const [errorAccion, setErrorAccion] = useState('');
   const esColectivo = role === 'collective';
   const volverA = esColectivo ? '/mis-proyectos' : '/proyectos';
   const etiquetaVolver = esColectivo ? 'Mis proyectos' : 'Explorar proyectos';
@@ -51,6 +55,23 @@ export default function DetalleProyecto() {
   const noEncontrado = resultado?.id === projectId && resultado.noEncontrado;
   const proyecto = datos?.proyecto;
   const presentacion = proyecto ? presentarProyecto(proyecto, datos.colectivo) : null;
+  const esPropietario = esColectivo && !!datos?.colectivo;
+
+  async function gestionarProyecto(accion) {
+    if (!window.confirm(accion === 'eliminar' ? '¿Eliminar este proyecto?' : '¿Finalizar este proyecto?')) return;
+    setPendiente(true);
+    setErrorAccion('');
+    try {
+      if (accion === 'eliminar') {
+        await proyectosService.eliminar(projectId);
+        navigate('/mis-proyectos');
+      } else {
+        await proyectosService.finalizar(user.profileId, projectId);
+        establecerResultado(actual => ({ ...actual, datos: { ...actual.datos, proyecto: { ...actual.datos.proyecto, estado: 'Finalizado' } } }));
+      }
+    } catch (error) { manejarErrorSesion(error); setErrorAccion(error.message); }
+    finally { setPendiente(false); }
+  }
 
   return (
     <div className="dashboard-layout">
@@ -103,13 +124,31 @@ export default function DetalleProyecto() {
                   </ul>
                 </div>
                 <p className="project-details">{presentacion.details}</p>
+                <p>{proyecto.busquedaAbierta ? 'Búsqueda abierta' : 'Búsqueda cerrada'}</p>
+                {proyecto.fechaLimiteBusqueda && <p>Fecha límite de búsqueda: {new Date(proyecto.fechaLimiteBusqueda).toLocaleString('es-AR')}</p>}
               </div>
               <div className="project-detail-footer">
                 {esColectivo
                   ? <Button variant="secondary" to={presentacion.achievementsHref}>Ver logros del proyecto</Button>
                   : <Button type="button" disabled title="La postulación desde esta pantalla todavía no está disponible.">Postularme</Button>}
               </div>
+              {esPropietario && <div className="project-detail-footer">
+                <Button variant="secondary" to={`/proyectos/${encodeURIComponent(projectId)}/editar`}>Editar proyecto y perfiles</Button>
+                {proyecto.estado !== 'Finalizado' && <Button disabled={pendiente} onClick={() => gestionarProyecto('finalizar')}>Finalizar proyecto</Button>}
+                <Button variant="danger" disabled={pendiente} onClick={() => gestionarProyecto('eliminar')}><Trash2 size={16} aria-hidden="true" />Eliminar proyecto</Button>
+              </div>}
+              {errorAccion && <p className="form-error" role="alert">{errorAccion}</p>}
             </article>
+            <section className="panel project-detail-profiles" aria-labelledby="perfiles-detalle">
+              <h2 id="perfiles-detalle">Perfiles requeridos</h2>
+              {proyecto.perfilesRequeridos.map(perfil => <article key={perfil.id}>
+                <h3>{perfil.descripcion}</h3>
+                <p>Requeridas: {perfil.habilidadesRequeridas.map(habilidad => habilidad.titulo).join(' · ')}</p>
+                {!!perfil.habilidadesOpcionales.length && <p>Opcionales: {perfil.habilidadesOpcionales.map(habilidad => habilidad.titulo).join(' · ')}</p>}
+                <p>{perfil.cantidadDeHoras} h · {perfil.horasCompromiso} · {perfil.tipoModalidad}</p>
+                <p>Cupo: {perfil.limiteColaboraciones ?? 'Sin tope'}{perfil.cuposDisponibles != null && ` · Disponibles: ${perfil.cuposDisponibles}`}</p>
+              </article>)}
+            </section>
           </>}
         </main>
       </div>

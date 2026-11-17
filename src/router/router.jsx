@@ -14,6 +14,8 @@ import MisProyectos from '../pages/menuColectivo/misProyectos'
 import PostulacionesRecibidas from '../pages/menuColectivo/postulacionesRecibidas'
 import CrearProyecto from '../pages/featuresColectivo/crearProyectos'
 import ArmarEquipo from '../pages/featuresColectivo/crearPerfiles'
+import CreacionProyecto from '../pages/featuresColectivo/CreacionProyecto'
+import EditarProyecto from '../pages/featuresColectivo/EditarProyecto'
 import RegistrarseColaborador from '../pages/registrarse/RegistrarseColaborador';
 import RegistrarseColectivo from '../pages/registrarse/RegistrarseColectivo';
 import EditarPerfilColaborador from '../pages/editarPerfiles/EditarPerfilColaborador';
@@ -43,7 +45,6 @@ export const router = createBrowserRouter([
           { path: 'proyectos', element: <ExplorarProyectos /> },
           { path: 'mis-postulaciones', element: <PostulacionesEnviadas /> },
           { path: 'colaboradores/:id/editar', element: <EditarPerfilColaborador /> },
-          { path: 'proyectos/:projectId', element: <DetalleProyecto /> },
         ],
       },
       {
@@ -52,14 +53,18 @@ export const router = createBrowserRouter([
           { path: 'inicio-colectivo', element: <DashboardOrganizacion /> },
           { path: 'colectivos/:id/editar', element: <EditarPerfilColectivo /> },
           { path: 'mis-proyectos', element: <MisProyectos /> },
-          { path: 'crear-proyecto', element: <CrearProyecto /> },
-          { path: 'crear-proyecto/perfiles', element: <ArmarEquipo /> },
+          { path: 'crear-proyecto', element: <CreacionProyecto />, children: [
+            { index: true, element: <CrearProyecto /> },
+            { path: 'perfiles', element: <ArmarEquipo /> },
+          ] },
+          { path: 'proyectos/:projectId/editar', element: <EditarProyecto /> },
           { path: 'postulaciones', element: <PostulacionesRecibidas /> },
         ],
       },
       {
         element: <RequireSession />,
         children: [
+          { path: 'proyectos/:projectId', element: <DetalleProyecto /> },
           { path: 'notificaciones', element: <Notificaciones /> },
           { path: 'proyectos/:projectId/logros', element: <LogrosProyecto /> },
         ],

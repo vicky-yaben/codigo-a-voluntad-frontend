@@ -1,0 +1,64 @@
+.project-form {
+  background: var(--color-surface);
+}
+
+.project-form legend > svg,
+.project-form .form-field > label > svg {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 4px;
+  color: var(--color-primary);
+}
+
+.project-form .project-search-setting {
+  padding: 18px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.project-form .project-search-setting:has(:checked) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.project-search-setting strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--font-size-control);
+}
+
+.project-search-setting small {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.project-search-checkbox {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+}
+
+.project-search-checkbox > * {
+  grid-area: 1 / 1;
+}
+
+.project-search-checkbox > svg {
+  color: var(--color-surface);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.project-search-checkbox > :checked + svg {
+  visibility: visible;
+}
+
+@media (forced-colors: active) {
+  .project-search-checkbox > svg {
+    color: HighlightText;
+  }
+}

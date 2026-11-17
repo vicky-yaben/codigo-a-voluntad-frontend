@@ -115,6 +115,7 @@ Las pantallas compartidas conservan una única URL y adaptan sus datos y accione
 - Hay enlaces cuyo destino todavía no está implementado. No asumir que una opción del menú equivale a una ruta funcional.
 - La vista de avance está en `/proyectos/:projectId/logros`. Calcula el porcentaje con los logros del proyecto. La carga de logros requiere el rol `collective`, un `collectiveId` de sesión y comprobar la pertenencia mediante `/colectivos/:id`. El dominio del backend define `linkSistema` y `codigoFuente`, pero su esquema persistido todavía no los incluye; la vista informa cuando esos enlaces no están disponibles.
 - El router y los archivos fuente son la referencia del estado actual. Actualizar estas notas cuando se resuelvan las limitaciones.
+- La creación de proyectos comparte un borrador en memoria mediante el Outlet de `/crear-proyecto`: el primer paso no persiste y el segundo envía un único POST con al menos un perfil. Recargar descarta el borrador y el acceso directo al segundo paso vuelve al primero. El detalle `/proyectos/:projectId` admite ambos roles; el colectivo propietario puede editar, finalizar y eliminar. `/proyectos/:projectId/editar` guarda los datos generales con los IDs de los perfiles actuales y administra cada perfil mediante sus endpoints específicos. Los payloads se construyen con campos explícitos, códigos de habilidades y sin fecha o cupo vacíos.
 
 ## 8. Procedimiento: implementar una pantalla
 

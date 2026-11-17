@@ -40,6 +40,17 @@
   color: var(--color-primary);
 }
 
+.ui-button--danger {
+  border-color: var(--color-danger);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.ui-button--danger:hover:not(:disabled) {
+  background: var(--color-danger);
+  color: var(--color-surface);
+}
+
 .ui-button--ghost:hover:not(:disabled) {
   background: transparent;
   color: var(--color-primary-hover);
@@ -103,6 +114,30 @@
   cursor: pointer;
 }
 
+.ui-checkbox--rounded {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--color-primary);
+  border-radius: 7px;
+  background: var(--color-surface);
+}
+
+.ui-checkbox--rounded:checked {
+  background: var(--color-primary);
+}
+
+.ui-checkbox--rounded:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@media (forced-colors: active) {
+  .ui-checkbox--rounded:checked {
+    background: Highlight;
+  }
+}
+
 .ui-search {
   position: relative;
   width: 100%;
@@ -119,4 +154,67 @@
 
 .ui-search .ui-control {
   padding-left: 42px;
+}
+
+.ui-skill-input {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+
+.ui-skill-input > .ui-control {
+  flex: 1 1 140px;
+  width: 0;
+  border: 0;
+}
+
+.ui-skill-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding-left: 10px;
+  border-radius: var(--radius-control);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 14px;
+}
+
+.ui-skill-badge > .ui-button {
+  min-height: 36px;
+  padding: 4px 10px;
+}
+
+.ui-skill-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ui-skill-options .ui-button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.ui-skill-options .ui-button:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.ui-skill-options .ui-skill-more {
+  border-style: dashed;
+  background: var(--color-surface);
 }
