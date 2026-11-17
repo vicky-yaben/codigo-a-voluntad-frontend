@@ -1,18 +1,22 @@
 import Button from '../../components/ui/Button';
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router';
+import { Navigate, useNavigate, useParams } from 'react-router';
 import RegistrarseColectivo from '../registrarse/RegistrarseColectivo';
-
-const API_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
+import { colectivoService } from '../../services/colectivoService';
+import { getHomePath, getProfileEditPath, useSession } from '../../context/SessionContext';
 
 export default function EditarPerfilColectivo() {
     const { id } = useParams();
+    const { user, role, manejarErrorSesion } = useSession();
+    const navigate = useNavigate();
+    const profileId = user.profileId;
     const [perfil, setPerfil] = useState(null);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState('');
     const [intento, setIntento] = useState(0);
 
     useEffect(() => {
+        if (id !== profileId) return;
         const controller = new AbortController();
 
         async function cargarPerfil() {
@@ -20,17 +24,15 @@ export default function EditarPerfilColectivo() {
             setError('');
             setPerfil(null);
             try {
-                const respuesta = await fetch(`${API_URL}/colectivos/${encodeURIComponent(id)}`, {
+                const datos = await colectivoService.obtenerPorId(profileId, {
                     signal: controller.signal
                 });
-                if (!respuesta.ok) {
-                    throw new Error(respuesta.status === 404
-                        ? 'No encontramos ese colectivo.' : 'No pudimos cargar el perfil del colectivo.');
-                }
-                const datos = await respuesta.json();
                 if (!controller.signal.aborted) setPerfil(datos);
             } catch (error) {
-                if (!controller.signal.aborted) setError(error.message || 'No pudimos cargar el perfil.');
+                if (!controller.signal.aborted) {
+                    manejarErrorSesion(error);
+                    setError(error.message);
+                }
             } finally {
                 if (!controller.signal.aborted) setCargando(false);
             }
@@ -38,16 +40,19 @@ export default function EditarPerfilColectivo() {
 
         cargarPerfil();
         return () => controller.abort();
-    }, [id, intento]);
+    }, [id, profileId, intento, manejarErrorSesion]);
 
     async function guardarPerfil(datos) {
-        const respuesta = await fetch(`${API_URL}/colectivos/${encodeURIComponent(id)}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(datos)
-        });
-        if (!respuesta.ok) throw new Error('No se pudieron guardar los cambios.');
+        try {
+            await colectivoService.actualizar(profileId, datos);
+            navigate(getHomePath(role), { replace: true });
+        } catch (error) {
+            manejarErrorSesion(error);
+            throw error;
+        }
     }
+
+    if (id !== profileId) return <Navigate to={getProfileEditPath(user)} replace />;
 
     if (cargando || error) {
         return (
@@ -69,5 +74,5 @@ export default function EditarPerfilColectivo() {
         );
     }
 
-    return <RegistrarseColectivo key={id} modo="edicion" datosIniciales={perfil} onGuardar={guardarPerfil} />;
+    return <RegistrarseColectivo key={profileId} modo="edicion" datosIniciales={perfil} onGuardar={guardarPerfil} />;
 }

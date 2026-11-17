@@ -1,76 +1,86 @@
-import { Link } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Settings } from 'lucide-react';
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
-import { Settings } from 'lucide-react';
+import { getProfileEditPath, useSession } from '../../context/SessionContext';
+import { colaboradorService } from '../../services/colaboradorService';
+import { colectivoService } from '../../services/colectivoService';
+import { proyectosService } from '../../services/proyectosService';
+import { notificacionesService } from '../../services/notificacionesService';
 
-const DashboardColaborador = () => {
-  const user = {
-    name: 'Ana',
-    initials: 'AM',
-    unreadNotifications: 3,
-  };
+export default function InicioColaborador() {
+  const { user, manejarErrorSesion } = useSession();
+  const [datos, establecerDatos] = useState(null);
+  const [error, establecerError] = useState('');
 
-  const metricas = [
-    { id: 'activos', value: '02', label: 'Proyectos activos' },
-    { id: 'postulaciones', value: '03', label: 'Postulaciones' },
-    { id: 'invitaciones', value: '04', label: 'Invitaciones' },
-  ];
+  useEffect(() => {
+    const controlador = new AbortController();
+    const opciones = { signal: controlador.signal };
 
-  const activeProjects = [
-    {
-      id: 'red-alimentos',
-      title: 'Red de alimentos',
-      org: 'Red Solidaria · Buenos Aires',
-      status: 'En curso',
-      tags: ['React', 'Node.js'],
-      details: 'Tu rol: Desarrollo frontend · 6 h / semana',
-      href: '/proyectos/red-alimentos',
-    },
-    {
-      id: 'mapa-cuidados',
-      title: 'Mapa de cuidados',
-      org: 'Asamblea del Sur · Buenos Aires',
-      status: 'En curso',
-      tags: ['React', 'Accesibilidad'],
-      details: 'Tu rol: Desarrollo frontend · 6 h / semana',
-      href: '/proyectos/mapa-cuidados',
-    },
-  ];
+    async function cargarInicio() {
+      try {
+        const [perfil, recomendados, propios, notificaciones, colectivos] = await Promise.all([
+          colaboradorService.obtenerPorId(user.profileId, opciones),
+          proyectosService.obtenerRecomendados(user.profileId, opciones),
+          proyectosService.obtenerPropios(user, opciones),
+          notificacionesService.obtenerPorColaborador(user.profileId, opciones),
+          colectivoService.obtenerTodos(opciones)
+        ]);
+        if (!controlador.signal.aborted) {
+          establecerDatos({ perfil, recomendados, propios, notificaciones, colectivos });
+        }
+      } catch (error) {
+        if (!controlador.signal.aborted) {
+          manejarErrorSesion(error);
+          establecerError(error.message);
+        }
+      }
+    }
+
+    cargarInicio();
+    return () => controlador.abort();
+  }, [user, manejarErrorSesion]);
+
+  const nombre = datos ? datos.perfil.nombre?.trim() || user.usuario : '';
+  const iniciales = datos
+    ? `${nombre} ${datos.perfil.apellido ?? ''}`.trim().split(/\s+/).slice(0, 2).map(parte => parte[0]).join('').toUpperCase()
+    : '';
+  const sinLeer = datos?.notificaciones.filter(notificacion => !notificacion.leida).length;
+  const metricas = datos ? [
+    { id: 'activos', valor: datos.propios.filter(proyecto => proyecto.estado === 'Abierto').length, titulo: 'Proyectos activos' },
+    { id: 'recomendados', valor: datos.recomendados.length, titulo: 'Proyectos recomendados' },
+    { id: 'invitaciones', valor: datos.notificaciones.length, titulo: 'Invitaciones recibidas' }
+  ] : [];
 
   return (
     <div className="dashboard-layout">
       <div className="app-page inicio-page-container">
-        <PageToolbar
-          initials={user.initials}
-          notificationCount={user.unreadNotifications}
-          notificationsTo="/notificaciones"
-        >
+        <PageToolbar initials={iniciales} notificationCount={sinLeer} notificationsTo="/notificaciones">
           <li aria-current="page">Colaborador</li>
         </PageToolbar>
-
         <main className="main-content">
           <header className="dashboard-greeting">
             <div className="greeting-text">
-              <h1>Hola, {user.name}</h1>
+              <h1>{nombre ? `Hola, ${nombre}` : 'Hola'}</h1>
               <p>Hay proyectos que necesitan justo lo que sabés hacer.</p>
             </div>
-            <Button variant="icon" type="button" className="btn-settings" aria-label="Ajustes">
+            <Button variant="icon" to={getProfileEditPath(user)} className="btn-settings" aria-label="Editar mi perfil">
               <Settings size={20} strokeWidth={2} aria-hidden="true" />
             </Button>
           </header>
-
           <section className="hero-banner" aria-labelledby="banner-title">
             <div className="banner-content">
-              <h2 id="banner-title">Tu próxima contribución<br/>está más cerca.</h2>
+              <h2 id="banner-title">Tu próxima contribución<br />está más cerca.</h2>
               <p>Explorá proyectos compatibles con vos.</p>
             </div>
           </section>
-
+          {error && <p className="form-error" role="alert">{error}</p>}
+          {!datos && !error && <p role="status">Cargando tu inicio…</p>}
           <section className="metrics-grid" aria-label="Resumen de tu actividad">
-            {metricas.map(({ id, value, label }) => (
+            {metricas.map(({ id, valor, titulo }) => (
               <article className="panel metric-card" key={id}>
-                <p className="metric-value">{value}</p>
-                <h3 className="metric-label">{label}</h3>
+                <p className="metric-value">{valor}</p>
+                <h3 className="metric-label">{titulo}</h3>
               </article>
             ))}
           </section>
@@ -111,6 +121,4 @@ const DashboardColaborador = () => {
       </div>
     </div>
   );
-};
-
-export default DashboardColaborador;
+}

@@ -1,14 +1,15 @@
 import Button from '../../components/ui/Button';
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router';
+import { Navigate, useNavigate, useParams } from 'react-router';
 import RegistrarseColaborador from '../registrarse/RegistrarseColaborador';
-
-const API_URL = (
-    import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
-).replace(/\/$/, '');
+import { colaboradorService } from '../../services/colaboradorService';
+import { getHomePath, getProfileEditPath, useSession } from '../../context/SessionContext';
 
 export default function EditarPerfilColaborador() {
     const { id } = useParams();
+    const { user, role, manejarErrorSesion } = useSession();
+    const navigate = useNavigate();
+    const profileId = user.profileId;
 
     const [perfil, setPerfil] = useState(null);
     const [cargando, setCargando] = useState(true);
@@ -16,6 +17,7 @@ export default function EditarPerfilColaborador() {
     const [intento, setIntento] = useState(0);
 
     useEffect(() => {
+        if (id !== profileId) return;
         const controller = new AbortController();
 
         async function cargarPerfil() {
@@ -24,29 +26,17 @@ export default function EditarPerfilColaborador() {
             setPerfil(null);
 
             try {
-                const respuesta = await fetch(
-                    `${API_URL}/colaboradores/${encodeURIComponent(id)}`,
-                    { signal: controller.signal }
-                );
-
-                if (!respuesta.ok) {
-                    throw new Error(
-                        respuesta.status === 404
-                            ? 'No encontramos ese perfil.'
-                            : 'No pudimos cargar el perfil.'
-                    );
-                }
-
-                const datos = await respuesta.json();
+                const datos = await colaboradorService.obtenerPorId(profileId, {
+                    signal: controller.signal
+                });
 
                 if (!controller.signal.aborted) {
                     setPerfil(datos);
                 }
             } catch (error) {
                 if (!controller.signal.aborted) {
-                    setError(
-                        error.message || 'No pudimos cargar el perfil.'
-                    );
+                    manejarErrorSesion(error);
+                    setError(error.message);
                 }
             } finally {
                 if (!controller.signal.aborted) {
@@ -58,26 +48,19 @@ export default function EditarPerfilColaborador() {
         cargarPerfil();
 
         return () => controller.abort();
-    }, [id, intento]);
+    }, [id, profileId, intento, manejarErrorSesion]);
 
     async function guardarPerfil(datos) {
-        const respuesta = await fetch(
-            `${API_URL}/colaboradores/${encodeURIComponent(id)}`,
-            {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(datos)
-            }
-        );
-
-        if (!respuesta.ok) {
-            throw new Error(
-                'No se pudieron guardar los cambios. Tus datos siguen en el formulario.'
-            );
+        try {
+            await colaboradorService.actualizar(profileId, datos);
+            navigate(getHomePath(role), { replace: true });
+        } catch (error) {
+            manejarErrorSesion(error);
+            throw error;
         }
     }
+
+    if (id !== profileId) return <Navigate to={getProfileEditPath(user)} replace />;
 
     if (cargando) {
         return (
@@ -111,7 +94,7 @@ export default function EditarPerfilColaborador() {
 
     return (
         <RegistrarseColaborador
-            key={id}
+            key={profileId}
             modo="edicion"
             datosIniciales={perfil}
             onGuardar={guardarPerfil}

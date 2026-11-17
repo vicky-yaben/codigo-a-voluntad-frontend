@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://localhost:3000', // Puerto de tu backend para desarrollo (modificar en el back el prefijo de las rutas a /api)
+        target: 'http://localhost:3000',
         changeOrigin: true,
       },
     },

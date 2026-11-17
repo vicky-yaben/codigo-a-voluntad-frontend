@@ -160,7 +160,15 @@
   }
 }
 
-.registro-colaborador__medio .form-actions button {
+.registro-colaborador__acciones-contacto {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.registro-colaborador__acciones-contacto > .ui-button {
   flex: 0 1 140px;
   max-width: 140px;
   min-height: 44px;

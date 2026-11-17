@@ -1,115 +1,98 @@
+import { useEffect, useState } from 'react';
+import { Mail } from 'lucide-react';
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
-import { useState } from 'react';
-import { Mail, CheckCircle2 } from 'lucide-react';
+import { useSession } from '../../context/SessionContext';
+import { notificacionesService } from '../../services/notificacionesService';
 import './notificaciones.css';
 
-const Notificaciones = () => {
-  const [notifications, setNotifications] = useState([
-    {
-      id: 'invitacion-red-alimentos',
-      title: 'Te invitaron a Red de alimentos',
-      body: 'Desarrollo frontend · Red Solidaria',
-      time: 'Hoy 10:42',
-      unread: true,
-      type: 'invite',
-    },
-    {
-      id: 'postulacion-aceptada',
-      title: 'Tu postulación fue aceptada',
-      body: 'Tu comunidad sigue avanzando.',
-      time: 'Ayer',
-      unread: false,
-      type: 'success',
-    },
-    {
-      id: 'logro-biblioteca',
-      title: 'Nuevo logro en Biblioteca abierta',
-      body: 'Tu comunidad sigue avanzando.',
-      time: 'Ayer',
-      unread: false,
-      type: 'success',
-    },
-  ]);
+export default function Notificaciones() {
+  const { user, manejarErrorSesion } = useSession();
+  const [notificaciones, establecerNotificaciones] = useState(null);
+  const [error, establecerError] = useState('');
+  const esColaborador = user.role === 'colaborador';
 
-  const unreadCount = notifications.filter((n) => n.unread).length;
+  useEffect(() => {
+    if (user.role !== 'colaborador') return;
+    const controlador = new AbortController();
 
-  const markAsRead = (id) => {
-    setNotifications((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, unread: false } : item))
-    );
-  };
+    async function cargarNotificaciones() {
+      try {
+        const resultado = await notificacionesService.obtenerPorColaborador(user.profileId, {
+          signal: controlador.signal
+        });
+        if (!controlador.signal.aborted) establecerNotificaciones(resultado);
+      } catch (error) {
+        if (!controlador.signal.aborted) {
+          manejarErrorSesion(error);
+          establecerError(error.message);
+        }
+      }
+    }
+
+    cargarNotificaciones();
+    return () => controlador.abort();
+  }, [user, manejarErrorSesion]);
+
+  async function marcarComoLeida(idNotificacion) {
+    establecerError('');
+    try {
+      const actualizada = await notificacionesService.marcarComoLeida(idNotificacion);
+      establecerNotificaciones(actuales => actuales.map(notificacion =>
+        notificacion.idNotificacion === idNotificacion ? actualizada : notificacion
+      ));
+    } catch (error) {
+      manejarErrorSesion(error);
+      establecerError(error.message);
+    }
+  }
+
+  const lista = esColaborador ? notificaciones : [];
+  const sinLeer = lista?.filter(notificacion => !notificacion.leida).length;
 
   return (
     <div className="dashboard-layout">
       <div className="app-page notificaciones-page-container">
-
         <PageToolbar
-          initials="AM"
-          notificationCount={unreadCount}
+          initials={user.usuario.slice(0, 2).toUpperCase()}
+          notificationCount={sinLeer}
+          notificationsTo="/notificaciones"
           active
         >
           <li aria-current="page">Notificaciones</li>
         </PageToolbar>
-
         <main className="main-content">
           <header className="page-header">
             <h1>Lo nuevo en tu comunidad</h1>
             <p>Invitaciones y novedades, en un solo lugar.</p>
           </header>
-
+          {error && <p className="form-error" role="alert">{error}</p>}
+          {!lista && !error && <p role="status">Cargando notificaciones…</p>}
           <section className="notifications-list" aria-labelledby="notifications-heading">
-            <h2 id="notifications-heading" className="sr-only">
-              Listado de notificaciones recientes
-            </h2>
-
-            {notifications.map(({ id, title, body, time, unread, type }) => (
-              <article
-                key={id}
-                className={`panel notification-card ${
-                  unread ? 'unread-notification' : 'read-notification'
-                }`}
-              >
+            <h2 id="notifications-heading" className="sr-only">Listado de notificaciones</h2>
+            {lista?.length === 0 && <p>No tenés notificaciones por ahora.</p>}
+            {lista?.map(({ idNotificacion, mensaje, fechaCreacion, leida }) => (
+              <article key={idNotificacion} className={`panel notification-card ${leida ? 'read-notification' : 'unread-notification'}`}>
                 <header className="notification-header">
-                  <span
-                    className={`notification-icon ${
-                      type === 'invite' ? 'icon-primary' : 'icon-success'
-                    }`}
-                    aria-hidden="true"
-                  >
-                    {type === 'invite' ? (
-                      <Mail size={18} strokeWidth={2} />
-                    ) : (
-                      <CheckCircle2 size={18} strokeWidth={2} />
-                    )}
-                  </span>
-                  <h3 className="notification-title">{title}</h3>
+                  <span className="notification-icon icon-primary" aria-hidden="true"><Mail size={18} strokeWidth={2} /></span>
+                  <h3 className="notification-title">Invitación a un proyecto</h3>
                 </header>
 
                 <div className="notification-body">
-                  <p>{body}</p>
+                  <p>{mensaje}</p>
                 </div>
 
                 <div className="notification-footer">
                   <p className="notification-meta">
-                    <span className={`status-text ${unread ? 'text-primary' : 'text-muted'}`}>
-                      {unread ? 'Sin leer' : 'Leída'}
-                    </span>
+                    <span className={`status-text ${leida ? 'text-muted' : 'text-primary'}`}>{leida ? 'Leída' : 'Sin leer'}</span>
                     {' · '}
-                    <span>{time}</span>
-                    {unread && (
-                      <>
-                        {' · '}
-                        <Button
-                          variant="ghost"
-                          type="button"
-                          className="btn-link-action"
-                          onClick={() => markAsRead(id)}
-                        >
-                          Marcar como leída
-                        </Button>
-                      </>
-                    )}
+                    <time dateTime={fechaCreacion}>{new Date(fechaCreacion).toLocaleString('es-AR')}</time>
+                    {!leida && <>
+                      {' · '}
+                      <Button variant="ghost" type="button" className="btn-link-action" onClick={() => marcarComoLeida(idNotificacion)}>
+                        Marcar como leída
+                      </Button>
+                    </>}
                   </p>
                 </div>
               </article>
@@ -119,6 +102,4 @@ const Notificaciones = () => {
       </div>
     </div>
   );
-};
-
-export default Notificaciones;
+}

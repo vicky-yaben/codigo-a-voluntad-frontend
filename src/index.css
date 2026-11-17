@@ -124,7 +124,6 @@ button, input, select, textarea {
   padding: 32px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
-  background: var(--color-surface);
   box-shadow: var(--shadow-card);
 }
 
@@ -228,6 +227,15 @@ button, input, select, textarea {
 
 .form-actions--end {
   justify-content: flex-end;
+}
+
+.form-actions--main {
+  justify-content: center;
+}
+
+.form-actions--main > .ui-button {
+  flex: 1 1 0;
+  max-width: 320px;
 }
 
 .form-actions--stack {

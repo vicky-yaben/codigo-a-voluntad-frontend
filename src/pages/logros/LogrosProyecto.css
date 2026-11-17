@@ -150,6 +150,49 @@ a.logros-enlace:hover {
   margin-top: 20px;
 }
 
+/* Lista informativa en Guía rápida */
+.info-list {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.info-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: #f3ecfc;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.info-list__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  margin-top: 1px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+}
+
+.info-footer {
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.info-footer .legend {
+  padding-top: 16px;
+  border-top: 1px solid rgb(255 255 255 / 18%);
+  color: #d6c5f0;
+  font-size: 13px;
+}
+
 @media (max-width: 850px) {
   .logros-columnas {
     grid-template-columns: 1fr;

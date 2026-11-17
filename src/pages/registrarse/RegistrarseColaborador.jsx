@@ -5,11 +5,12 @@ import Input from '../../components/ui/Input';
 import Select from '../../components/ui/Select';
 import Textarea from '../../components/ui/Textarea';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
-import { useSession } from '../../context/SessionContext';
-import { API_URL, validarCredenciales } from '../../api/auth';
+import { habilidadService } from '../../services/habilidadService';
+import { getHomePath, useSession } from '../../context/SessionContext';
+import FormRegistro from '../../components/auth/FormRegistro';
+import InputEditarCredenciales from '../../components/auth/InputEditarCredenciales';
+import { validarCredencialesRegistro } from '../../utils/validarRegistro.js';
 import './RegistrarseColaborador.css';
-
 
 const OPCIONES_PRONOMBRES = [
     { value: 'ella/ellas', label: 'Ella / ellas' },
@@ -31,15 +32,13 @@ export default function RegistrarseColaborador({
     onGuardar
 }) {
     const esEdicion = modo === 'edicion';
-    const navigate = useNavigate();
-    const { register } = useSession();
-    const [password, setPassword] = useState('');
+    const { registrar, role } = useSession();
+    const [credenciales, setCredenciales] = useState({ password: '', confirmacionPassword: '' });
 
     const [paso, setPaso] = useState(1);
     const [errorIdentidad, setErrorIdentidad] = useState('');
     const [guardando, setGuardando] = useState(false);
     const [errorGuardado, setErrorGuardado] = useState('');
-    const [guardado, setGuardado] = useState(false);
     const guardandoRef = useRef(false);
 
     const [identidad, setIdentidad] = useState({
@@ -82,6 +81,7 @@ export default function RegistrarseColaborador({
     );
 
     const usuarioRef = useRef(null);
+    const nombreRef = useRef(null);
     const buscadorHabilidadesRef = useRef(null);
     const tituloRef = useRef(null);
     const siguienteContactoId = useRef((datosIniciales?.mediosContacto?.length ?? 0) + 1);
@@ -89,13 +89,13 @@ export default function RegistrarseColaborador({
     // Ubica el foco al entrar a cada paso.
     useEffect(() => {
         if (paso === 1) {
-            usuarioRef.current?.focus();
+            (esEdicion ? nombreRef : usuarioRef).current?.focus();
         } else if (paso === 2) {
             buscadorHabilidadesRef.current?.focus();
         } else {
             tituloRef.current?.focus();
         }
-    }, [paso]);
+    }, [paso, esEdicion]);
 
     // Obtiene las habilidades del backend.
     useEffect(() => {
@@ -106,24 +106,16 @@ export default function RegistrarseColaborador({
             setErrorHabilidades('');
 
             try {
-                const respuesta = await fetch(`${API_URL}/habilidades`, {
+                const habilidades = await habilidadService.obtenerTodas({
                     signal: controller.signal
                 });
-
-                if (!respuesta.ok) {
-                    throw new Error('No se pudieron cargar las habilidades.');
-                }
-
-                const habilidades = await respuesta.json();
 
                 if (!controller.signal.aborted) {
                     setHabilidadesDisponibles(habilidades);
                 }
-            } catch {
+            } catch (error) {
                 if (!controller.signal.aborted) {
-                    setErrorHabilidades(
-                        'No pudimos cargar las habilidades. Probá nuevamente.'
-                    );
+                    setErrorHabilidades(error.message);
                 }
             } finally {
                 if (!controller.signal.aborted) {
@@ -145,9 +137,6 @@ export default function RegistrarseColaborador({
             [name]: value
         }));
 
-        if (name === 'usuario') {
-            setErrorIdentidad('');
-        }
     }
 
     function actualizarPronombres(event) {
@@ -161,18 +150,27 @@ export default function RegistrarseColaborador({
         }));
     }
 
+    function actualizarCredencial(event) {
+        const { name, value } = event.target;
+        if (name === 'usuario') {
+            setIdentidad(actual => ({ ...actual, usuario: value }));
+        } else {
+            setCredenciales(actual => ({ ...actual, [name]: value }));
+        }
+        setErrorIdentidad('');
+        setErrorGuardado('');
+    }
+
     function continuarIdentidad(event) {
         event.preventDefault();
 
         if (!esEdicion) {
-            const errorCredenciales = validarCredenciales(identidad.usuario, password);
-            if (errorCredenciales) { setErrorIdentidad(errorCredenciales); return; }
-        }
-
-        if (!identidad.usuario.trim()) {
-            setErrorIdentidad('Ingresá un usuario o nombre de fantasía.');
-            usuarioRef.current?.focus();
-            return;
+            const validacion = validarCredencialesRegistro({ ...credenciales, usuario: identidad.usuario });
+            if (validacion) {
+                setErrorIdentidad(validacion.mensaje);
+                event.currentTarget.elements.namedItem(validacion.campo)?.focus();
+                return;
+            }
         }
 
         setErrorIdentidad('');
@@ -266,14 +264,25 @@ export default function RegistrarseColaborador({
         event.preventDefault();
         if (guardandoRef.current || hayContactosPendientes) return;
 
+        if (!esEdicion) {
+            const validacion = validarCredencialesRegistro({ ...credenciales, usuario: identidad.usuario });
+            if (validacion) {
+                setErrorIdentidad(validacion.mensaje);
+                setPaso(1);
+                return;
+            }
+        }
+
         guardandoRef.current = true;
         setGuardando(true);
         setErrorGuardado('');
-        setGuardado(false);
 
         const datos = {
-            ...identidad,
-            usuario: identidad.usuario.trim(),
+            nombre: identidad.nombre,
+            apellido: identidad.apellido,
+            usuarioGit: identidad.usuarioGit,
+            pronombres: identidad.pronombres,
+            descripcion: identidad.descripcion,
             habilidades: habilidadesSeleccionadas,
             mediosContacto: mediosContacto
                 .filter(medio => medio.confirmado)
@@ -285,14 +294,15 @@ export default function RegistrarseColaborador({
             if (onGuardar) {
                 await onGuardar(datos);
             } else {
-                const { usuario, ...perfil } = datos;
-                await register({ usuario, password, tipoCuenta: 'colaborador', perfil });
-                setPassword('');
-                navigate('/inicio-colaborador', { replace: true });
+                await registrar({
+                    usuario: identidad.usuario.trim().toLowerCase(),
+                    password: credenciales.password,
+                    tipoCuenta: 'colaborador',
+                    perfil: datos
+                });
             }
-            setGuardado(true);
         } catch (error) {
-            setErrorGuardado(error.message || 'No pudimos guardar los datos. Siguen en el formulario para que puedas reintentar.');
+            setErrorGuardado(error.message);
         } finally {
             guardandoRef.current = false;
             setGuardando(false);
@@ -325,65 +335,28 @@ export default function RegistrarseColaborador({
                     <form
                         className="panel"
                         onSubmit={continuarIdentidad}
-                        onChange={() => setGuardado(false)}
                     >
                         <p className="form-note">
                             Los campos con * son obligatorios.
                         </p>
 
                         <div className="form-columns">
-                            <div className="form-field form-field--full">
-                                <label htmlFor="usuario">
-                                    Usuario / nombre de fantasía *
-                                </label>
+                            {esEdicion ? <InputEditarCredenciales /> : <FormRegistro
+                                usuario={identidad.usuario}
+                                password={credenciales.password}
+                                confirmacionPassword={credenciales.confirmacionPassword}
+                                onChange={actualizarCredencial}
+                                usuarioRef={usuarioRef}
+                                error={errorIdentidad}
+                            />}
 
-                                <Input
-                                    ref={usuarioRef}
-                                    id="usuario"
-                                    name="usuario"
-                                    type="text"
-                                    autoComplete="username"
-                                    value={identidad.usuario}
-                                    onChange={actualizarCampo}
-                                    aria-describedby={
-                                        errorIdentidad
-                                            ? 'usuario-ayuda usuario-error'
-                                            : 'usuario-ayuda'
-                                    }
-                                    aria-invalid={Boolean(errorIdentidad)}
-                                    required
-                                />
-
-                                <p id="usuario-ayuda">
-                                    Podés usar un alias. No necesitás indicar
-                                    tu nombre real para participar.
-                                </p>
-
-                                {errorIdentidad && (
-                                    <p
-                                        id="usuario-error"
-                                        className="form-error"
-                                        role="alert"
-                                    >
-                                        {errorIdentidad}
-                                    </p>
-                                )}
-                            </div>
-
-                            {!esEdicion && <div className="form-field form-field--full">
-                                <label htmlFor="password-colaborador">Contraseña *</label>
-                                <Input id="password-colaborador" name="password" type="password"
-                                    autoComplete="new-password" required minLength={8}
-                                    aria-describedby="password-colaborador-ayuda"
-                                    value={password} onChange={event => { setPassword(event.target.value); setErrorIdentidad(''); }} />
-                                <p id="password-colaborador-ayuda">Al menos 8 caracteres.</p>
-                            </div>}
                             <div className="form-field">
                                 <label htmlFor="nombre">
                                     Nombre (opcional)
                                 </label>
 
                                 <Input
+                                    ref={nombreRef}
                                     id="nombre"
                                     name="nombre"
                                     type="text"
@@ -480,7 +453,8 @@ export default function RegistrarseColaborador({
                             </div>
                         </div>
 
-                        <div className="form-actions form-actions--end">
+                        <div className="form-actions form-actions--main">
+                            {esEdicion && <Button variant="secondary" to={getHomePath(role)}>Volver al inicio</Button>}
                             <Button type="submit">
                                 Continuar
                             </Button>
@@ -492,7 +466,6 @@ export default function RegistrarseColaborador({
                     <form
                         className="panel"
                         onSubmit={continuarHabilidades}
-                        onChange={() => setGuardado(false)}
                     >
                         <div className="form-field">
                             <SearchBar
@@ -574,7 +547,7 @@ export default function RegistrarseColaborador({
                             </fieldset>
                         )}
 
-                        <div className="form-actions">
+                        <div className="form-actions form-actions--main">
                             <Button
                               variant="secondary"
                                 type="button"
@@ -600,7 +573,6 @@ export default function RegistrarseColaborador({
                     <form
                         className="panel"
                         onSubmit={enviarFormulario}
-                        onChange={() => setGuardado(false)}
                         aria-busy={guardando}
                     >
                         <fieldset className="registro-colaborador__grupo" disabled={guardando}>
@@ -679,7 +651,7 @@ export default function RegistrarseColaborador({
                                     </div>
                                 </div>
 
-                                <div className="form-actions">
+                                <div className="registro-colaborador__acciones-contacto">
                                     <Button
                                       variant="secondary"
                                         type="button"
@@ -744,23 +716,21 @@ export default function RegistrarseColaborador({
                             </p>
                         )}
 
-                        <div className="form-actions">
+                        <div className="form-actions form-actions--main">
                             <Button variant="secondary" type="button" onClick={() => setPaso(2)}>
                                 Atrás
                             </Button>
 
                             <Button
                                 type="submit"
-                                disabled={hayContactosPendientes || guardando || (!esEdicion && guardado)}
+                                disabled={hayContactosPendientes || guardando}
                             >
                                 {guardando ? 'Guardando…' : esEdicion ? 'Guardar cambios' : 'Crear cuenta'}
                             </Button>
                         </div>
                         </fieldset>
                         <p role="status">
-                            {guardando ? 'Guardando tus datos…' : guardado
-                                ? esEdicion ? 'Los cambios se guardaron correctamente.' : 'Tu cuenta se creó correctamente.'
-                                : ''}
+                            {guardando ? 'Guardando tus datos…' : ''}
                         </p>
                         {errorGuardado && <p className="form-error" role="alert">{errorGuardado}</p>}
                     </form>

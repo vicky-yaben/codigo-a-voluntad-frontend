@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { ArrowUpRight, Check, Plus, X } from 'lucide-react';
 import { useSession } from '../../context/SessionContext';
-import { API_URL } from '../../api/auth';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import Select from '../../components/ui/Select';

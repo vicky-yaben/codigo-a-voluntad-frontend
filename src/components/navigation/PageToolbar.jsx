@@ -1,7 +1,7 @@
 import { Bell } from 'lucide-react';
 import Button from '../ui/Button';
 import { Link } from 'react-router';
-import { getHomePath, useSession } from '../../context/SessionContext';
+import { getHomePath, getProfileEditPath, useSession } from '../../context/SessionContext';
 
 export default function PageToolbar({
   children,
@@ -9,9 +9,9 @@ export default function PageToolbar({
   notificationCount,
   notificationsTo = '/notificaciones',
   active = false,
-  profileLabel = 'Menú de usuario',
+  profileLabel = 'Editar mi perfil',
 }) {
-  const { role } = useSession();
+  const { role, user } = useSession();
   return (
     <header className="top-bar">
       <nav aria-label="Migas de pan" className="breadcrumbs">
@@ -25,16 +25,18 @@ export default function PageToolbar({
           variant="icon"
           to={notificationsTo}
           className={`btn-notification${active ? ' active-notification' : ''}`}
-          aria-label={notificationCount > 0
-            ? `Notificaciones, ${notificationCount} sin leer`
-            : 'Notificaciones, sin notificaciones nuevas'}
+          aria-label={notificationCount == null
+            ? 'Notificaciones'
+            : notificationCount > 0
+              ? `Notificaciones, ${notificationCount} sin leer`
+              : 'Notificaciones, sin notificaciones nuevas'}
         >
           <Bell size={18} aria-hidden="true" />
           {notificationCount > 0 && (
             <span className="badge-count" aria-hidden="true">{notificationCount}</span>
           )}
         </Button>
-        <Button variant="ghost" className="btn-profile" aria-label={profileLabel}>
+        <Button variant="ghost" to={getProfileEditPath(user)} className="btn-profile" aria-label={profileLabel}>
           <span className="avatar">{initials}</span>
         </Button>
       </div>

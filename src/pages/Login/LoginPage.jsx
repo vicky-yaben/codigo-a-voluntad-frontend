@@ -4,106 +4,116 @@ import { useState } from 'react';
 import { CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
 import './Login.css';
 import { Link } from 'react-router';
+import { useSession } from '../../context/SessionContext';
 
 const Login = () => {
-  const [error, setError] = useState('');
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setError('El inicio de sesión todavía no está disponible.');
-  };
+    const [error, setError] = useState('');
+    const { iniciarSesion } = useSession();
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        const datos = new FormData(e.currentTarget);
+        setError('');
+        try {
+            await iniciarSesion({ usuario: datos.get('usuario'), password: datos.get('password') });
+        } catch (error) {
+            setError(error.message);
+        }
+    };
 
-  return (
-    <div className="login-page-container">
+    return (
+        <div className="login-page-container">
 
-      <main className="main-content">
+            <main className="main-content">
 
-        <header className="form-header">
-          <h1>Qué bueno verte de nuevo</h1>
-          <p>Ingresá para continuar con tus proyectos.</p>
-        </header>
+                <header className="form-header">
+                    <h1>Qué bueno verte de nuevo</h1>
+                    <p>Ingresá para continuar con tus proyectos.</p>
+                </header>
 
-        <div className="content-grid">
+                <div className="content-grid">
 
-          <section className="panel login-card" aria-labelledby="login-title">
-            <h2 id="login-title" className="sr-only">Formulario de Inicio de Sesión</h2>
+                    <section className="panel login-card" aria-labelledby="login-title">
+                        <h2 id="login-title" className="sr-only">Formulario de Inicio de Sesión</h2>
 
-            <form onSubmit={handleSubmit} noValidate>
-              <div className="form-grid">
+                        <form onSubmit={handleSubmit}>
+                            <div className="form-grid">
 
-                <div className="form-field">
-                  <label htmlFor="username">
-                    Usuario <span className="required" aria-hidden="true">*</span>
-                  </label>
-                  <Input
-                    type="email"
-                    id="username"
-                    name="username"
-                    placeholder="ana@ejemplo.org"
-                    required
-                    autoFocus
-                  />
+                                <div className="form-field">
+                                    <label htmlFor="username">
+                                        Usuario <span className="required" aria-hidden="true">*</span>
+                                    </label>
+                                    <Input
+                                        type="text"
+                                        id="username"
+                                        name="usuario"
+                                        autoComplete="username"
+                                        placeholder="Tu usuario"
+                                        required
+                                        autoFocus
+                                    />
+                                </div>
+
+                                <div className="form-field">
+                                    <label htmlFor="password">
+                                        Contraseña <span className="required" aria-hidden="true">*</span>
+                                    </label>
+                                    <Input
+                                        type="password"
+                                        id="password"
+                                        name="password"
+                                        autoComplete="current-password"
+                                        placeholder="••••••••"
+                                        required
+                                    />
+                                </div>
+
+                            </div>
+
+                            <Button type="submit" className="full-width login-submit">Ingresar</Button>
+                            {error && <p className="form-error" role="alert">{error}</p>}
+                        </form>
+
+                        <div className="card-footer">
+                            <p>
+                                ¿Todavía no tenés cuenta? <Link to="/elegir-rol" className="link-primary">Crear cuenta</Link>
+                            </p>
+                        </div>
+                    </section>
+
+                    <aside className="panel info-card" aria-labelledby="info-title">
+
+                        <h2 id="info-title">Tu próximo paso</h2>
+
+                        <ul className="info-list">
+                            <li>
+                                <span className="info-list__icon" aria-hidden="true">
+                                    <CheckCircle2 size={18} strokeWidth={2} />
+                                </span>
+                                <span>Retomá tus proyectos activos y revisá el estado de tus postulaciones.</span>
+                            </li>
+                            <li>
+                                <span className="info-list__icon" aria-hidden="true">
+                                    <Sparkles size={18} strokeWidth={2} />
+                                </span>
+                                <span>Descubrí nuevas iniciativas sociales que buscan sumar tu perfil.</span>
+                            </li>
+                            <li>
+                                <span className="info-list__icon" aria-hidden="true">
+                                    <ShieldCheck size={18} strokeWidth={2} />
+                                </span>
+                                <span>Ingresá con el usuario que registraste al crear tu cuenta.</span>
+                            </li>
+                        </ul>
+
+                        <div className="info-footer">
+                            <p className="legend" aria-hidden="true">Los campos con * son obligatorios.</p>
+                        </div>
+                    </aside>
+
                 </div>
-
-                <div className="form-field">
-                  <label htmlFor="password">
-                    Contraseña <span className="required" aria-hidden="true">*</span>
-                  </label>
-                  <Input
-                    type="password"
-                    id="password"
-                    name="password"
-                    placeholder="••••••••"
-                    required
-                  />
-                </div>
-
-              </div>
-
-              <Button type="submit" className="full-width login-submit">Ingresar</Button>
-              {error && <p className="form-error" role="alert">{error}</p>}
-            </form>
-
-            <div className="card-footer">
-              <p>
-                ¿Todavía no tenés cuenta? <Link to="/elegir-rol" className="link-primary">Crear cuenta</Link>
-              </p>
-            </div>
-          </section>
-
-          <aside className="panel info-card" aria-labelledby="info-title">
-
-            <h2 id="info-title">Tu próximo paso</h2>
-
-            <ul className="info-list">
-          <li>
-                <span className="info-list__icon" aria-hidden="true">
-                  <CheckCircle2 size={18} strokeWidth={2} />
-                </span>
-                <span>Retomá tus proyectos activos y revisá el estado de tus postulaciones.</span>
-              </li>
-          <li>
-                <span className="info-list__icon" aria-hidden="true">
-                  <Sparkles size={18} strokeWidth={2} />
-                </span>
-                <span>Descubrí nuevas iniciativas sociales que buscan sumar tu perfil.</span>
-              </li>
-          <li>
-                <span className="info-list__icon" aria-hidden="true">
-                  <ShieldCheck size={18} strokeWidth={2} />
-                </span>
-                <span>Ingresá con el usuario que registraste al crear tu cuenta.</span>
-              </li>
-            </ul>
-
-            <div className="info-footer">
-              <p className="legend" aria-hidden="true">Los campos con * son obligatorios.</p>
-            </div>
-          </aside>
-
+            </main>
         </div>
-      </main>
-    </div>
-  );
+    );
 };
 
 export default Login;

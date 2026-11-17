@@ -1,41 +1,56 @@
+import { useEffect, useState } from 'react';
+import { Settings } from 'lucide-react';
 import { Link } from 'react-router';
 import PageToolbar from '../../components/navigation/PageToolbar';
 import Button from '../../components/ui/Button';
-import { Settings } from 'lucide-react';
+import { getProfileEditPath, useSession } from '../../context/SessionContext';
+import { colectivoService } from '../../services/colectivoService';
+import { proyectosService } from '../../services/proyectosService';
+import { colaboracionesService } from '../../services/colaboracionesService';
+import { postulacionesService } from '../../services/postulacionesService';
 
-const DashboardOrganizacion = () => {
-  const organization = {
-    name: 'Red Solidaria',
-    initials: 'RS',
-    unreadNotifications: 3,
-  };
+export default function InicioColectivo() {
+  const { user, manejarErrorSesion } = useSession();
+  const [datos, establecerDatos] = useState(null);
+  const [error, establecerError] = useState('');
 
-  const metricas = [
-    { id: 'proyectos', value: '04', label: 'Proyectos' },
-    { id: 'postulaciones', value: '08', label: 'Postulaciones' },
-    { id: 'colaboradoras', value: '12', label: 'Colaboradoras' },
-  ];
+  useEffect(() => {
+    const controlador = new AbortController();
+    const opciones = { signal: controlador.signal };
 
-  const activeProjects = [
-    {
-      id: 'red-alimentos',
-      title: 'Red de alimentos',
-      org: 'Red Solidaria · Buenos Aires',
-      status: 'Abierto',
-      tags: ['React', 'Node.js'],
-      details: '6 h / semana · Gratuito',
-      href: '/proyectos/red-alimentos',
-    },
-    {
-      id: 'mapa-cuidados',
-      title: 'Mapa de cuidados',
-      org: 'Asamblea del Sur · Buenos Aires',
-      status: 'Abierto',
-      tags: ['React', 'Node.js'],
-      details: '6 h / semana · Gratuito',
-      href: '/proyectos/mapa-cuidados',
-    },
-  ];
+    async function cargarInicio() {
+      try {
+        const [perfil, proyectos, colaboraciones] = await Promise.all([
+          colectivoService.obtenerPorId(user.profileId, opciones),
+          proyectosService.obtenerPropios(user, opciones),
+          colaboracionesService.obtenerTodas(opciones)
+        ]);
+        const postulaciones = (await Promise.all(proyectos.map(proyecto =>
+          postulacionesService.obtenerPorProyecto(user.profileId, proyecto.idProyecto, opciones)
+        ))).flat();
+        if (!controlador.signal.aborted) {
+          establecerDatos({ perfil, proyectos, colaboraciones, postulaciones });
+        }
+      } catch (error) {
+        if (!controlador.signal.aborted) {
+          manejarErrorSesion(error);
+          establecerError(error.message);
+        }
+      }
+    }
+
+    cargarInicio();
+    return () => controlador.abort();
+  }, [user, manejarErrorSesion]);
+
+  const nombre = datos ? datos.perfil.nombre.trim() || user.usuario : '';
+  const iniciales = nombre.split(/\s+/).slice(0, 2).map(parte => parte[0]).join('').toUpperCase();
+  const metricas = datos ? [
+    { id: 'proyectos', valor: datos.proyectos.length, titulo: 'Proyectos' },
+    { id: 'postulaciones', valor: datos.postulaciones.filter(postulacion => postulacion.estado === 'Pendiente').length, titulo: 'Postulaciones pendientes' },
+    { id: 'colaboradores', valor: new Set(datos.colaboraciones.map(colaboracion => colaboracion.colaborador?.idColaborador).filter(Boolean)).size, titulo: 'Colaboradores' }
+  ] : [];
+  const proyectosActivos = datos?.proyectos.filter(proyecto => proyecto.estado === 'Abierto') ?? [];
 
   return (
     <div className="dashboard-layout">
@@ -48,37 +63,35 @@ const DashboardOrganizacion = () => {
         >
           <li aria-current="page">Organización</li>
         </PageToolbar>
-
         <main className="main-content">
           <header className="dashboard-greeting">
             <div className="greeting-text">
-              <h1>Hola, {organization.name}</h1>
+              <h1>{nombre ? `Hola, ${nombre}` : 'Hola'}</h1>
               <p>Todo lo que está pasando en tu comunidad.</p>
             </div>
-            <Button variant="icon" type="button" className="btn-settings" aria-label="Ajustes">
+            <Button variant="icon" to={getProfileEditPath(user)} className="btn-settings" aria-label="Editar perfil de la organización">
               <Settings size={20} strokeWidth={2} aria-hidden="true" />
             </Button>
           </header>
-
           <section className="hero-banner organization-banner" aria-labelledby="banner-title">
             <div className="banner-content">
-              <h2 id="banner-title">Las buenas ideas<br/>crecen en equipo.</h2>
+              <h2 id="banner-title">Las buenas ideas<br />crecen en equipo.</h2>
               <p>Revisá postulaciones y acompañá a tu equipo.</p>
             </div>
           </section>
-
+          {error && <p className="form-error" role="alert">{error}</p>}
+          {!datos && !error && <p role="status">Cargando tu inicio…</p>}
           <section className="metrics-grid" aria-label="Resumen de tu actividad">
-            {metricas.map(({ id, value, label }) => (
+            {metricas.map(({ id, valor, titulo }) => (
               <article className="panel metric-card" key={id}>
-                <p className="metric-value">{value}</p>
-                <h3 className="metric-label">{label}</h3>
+                <p className="metric-value">{valor}</p>
+                <h3 className="metric-label">{titulo}</h3>
               </article>
             ))}
           </section>
-
           <section className="recommended-projects" aria-labelledby="projects-title">
             <h2 id="projects-title">Proyectos en marcha</h2>
-
+            {datos && proyectosActivos.length === 0 && <p>No tenés proyectos en marcha.</p>}
             <div className="projects-grid">
               {activeProjects.map(({ id, title, org, status, tags, details, href }) => (
                 <article className="panel project-card clickable-card" key={id}>
@@ -113,6 +126,4 @@ const DashboardOrganizacion = () => {
       </div>
     </div>
   );
-};
-
-export default DashboardOrganizacion;
+}

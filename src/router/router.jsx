@@ -19,6 +19,7 @@ import RegistrarseColectivo from '../pages/registrarse/RegistrarseColectivo';
 import EditarPerfilColaborador from '../pages/editarPerfiles/EditarPerfilColaborador';
 import EditarPerfilColectivo from '../pages/editarPerfiles/EditarPerfilColectivo';
 import LogrosProyecto from '../pages/logros/LogrosProyecto';
+import { GuestOnly, RequireSession } from './SessionAccess';
 
 export const router = createBrowserRouter([
   {
@@ -26,24 +27,44 @@ export const router = createBrowserRouter([
     element: <MainLayout />,
     children: [
       { index: true, element: <LandingPage /> },
-      { path: 'login', element: <Login /> },
-      { path: 'inicio-colaborador', element: <DashboardColaborador /> },
-      { path: 'inicio-colectivo', element: <DashboardOrganizacion /> },
-      { path: 'proyectos', element: <ExplorarProyectos /> },
-      { path: 'mis-postulaciones', element: <PostulacionesEnviadas /> },
-      { path: 'mis-proyectos', element: <MisProyectos /> },
-      { path: 'crear-proyecto', element: <CrearProyecto /> },
-      { path: 'crear-proyecto/perfiles', element: <ArmarEquipo /> },
-      { path: 'postulaciones', element: <PostulacionesRecibidas /> },
-      { path: 'notificaciones', element: <Notificaciones /> },
-      { path: 'proyectos/:projectId/logros', element: <LogrosProyecto /> },
-      { path: 'proyectos/:projectId', element: <DetalleProyecto /> },
-      { path: 'elegir-rol', element: <ElegirRol /> },
-      {path: 'registrarse/colaborador', element: <RegistrarseColaborador />},
-      {path: 'colaboradores/:id/editar', element: <EditarPerfilColaborador />},
+      {
+        element: <GuestOnly />,
+        children: [
+          { path: 'login', element: <Login /> },
+          { path: 'elegir-rol', element: <ElegirRol /> },
+          { path: 'registrarse/colaborador', element: <RegistrarseColaborador /> },
+          { path: 'registrarse/colectivo', element: <RegistrarseColectivo /> },
+        ],
+      },
+      {
+        element: <RequireSession roles={['collaborator']} />,
+        children: [
+          { path: 'inicio-colaborador', element: <DashboardColaborador /> },
+          { path: 'proyectos', element: <ExplorarProyectos /> },
+          { path: 'mis-postulaciones', element: <PostulacionesEnviadas /> },
+          { path: 'colaboradores/:id/editar', element: <EditarPerfilColaborador /> },
+          { path: 'proyectos/:projectId', element: <DetalleProyecto /> },
+        ],
+      },
+      {
+        element: <RequireSession roles={['collective']} />,
+        children: [
+          { path: 'inicio-colectivo', element: <DashboardOrganizacion /> },
+          { path: 'colectivos/:id/editar', element: <EditarPerfilColectivo /> },
+          { path: 'mis-proyectos', element: <MisProyectos /> },
+          { path: 'crear-proyecto', element: <CrearProyecto /> },
+          { path: 'crear-proyecto/perfiles', element: <ArmarEquipo /> },
+          { path: 'postulaciones', element: <PostulacionesRecibidas /> },
+        ],
+      },
+      {
+        element: <RequireSession />,
+        children: [
+          { path: 'notificaciones', element: <Notificaciones /> },
+          { path: 'proyectos/:projectId/logros', element: <LogrosProyecto /> },
+        ],
+      },
       { path: '*', element: <NotFoundPage /> },
-      {path: 'registrarse/colectivo', element: <RegistrarseColectivo />},
-      {path: 'colectivos/:id/editar', element: <EditarPerfilColectivo />},
     ],
   },
 ])

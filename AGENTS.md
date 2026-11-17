@@ -53,7 +53,7 @@ Usar estos destinos al implementar las pantallas correspondientes. El acuerdo no
 
 | URL | Propósito | Perfil |
 | --- | --- | --- |
-| `/proyectos/:projectId` | Detalle de un proyecto. Reemplaza los enlaces con `/proyecto/...`. | La visibilidad pública o privada queda por definir. |
+| `/proyectos/:projectId` | Detalle de un proyecto. Reemplaza los enlaces con `/proyecto/...`. | Requiere sesión; colaborador o colectivo propietario. |
 | `/mis-proyectos` | Proyectos en los que participa o que administra la cuenta. | Colaborador y colectivo. |
 | `/colaboradores` | Explorar colaboradores. | Colectivo. |
 | `/postulaciones` | Consultar postulaciones recibidas. | Colectivo. |
@@ -91,18 +91,26 @@ Las pantallas compartidas conservan una única URL y adaptan sus datos y accione
 - Conservar los efectos necesarios de carga de datos, cancelación y manejo del foco. Simplificar lógica redundante sin eliminar protecciones que evitan errores reales.
 - Validar entradas y respuestas según el contrato y el caso de uso. Evitar validaciones repetidas, compatibilidades hipotéticas y comprobaciones defensivas sin una necesidad concreta.
 - Manejar los fallos de red y respuestas fallidas en las operaciones reales. No simular éxito ni ocultar errores para que una pantalla parezca funcionar.
-- Reutilizar la configuración de API disponible y respetar `VITE_API_BASE_URL`. Evitar nuevas copias de configuración o endpoints dispersos cuando se amplíe la integración.
+- Definir las peticiones de cada recurso en su servicio dentro de `src/services/` (`authService`, `colaboradorService`, `colectivoService`, `habilidadService` y `ubicacionService`). Las pantallas llaman a sus operaciones; las URLs, métodos HTTP y codificación de IDs pertenecen a los servicios. Agregar operaciones según los flujos que se implementen.
+- Mantener `src/services/api.js` como cliente HTTP común, respetando `VITE_API_BASE_URL` y usando `/api` como base predeterminada. Los servicios pasan el cuerpo como objeto y conservan `signal` para cancelación. El cliente incluye las cookies y devuelve los datos JSON o `null` para las respuestas vacías admitidas.
+- Usar el mensaje del backend y conservar `status`, `issues` y `errors` de `ApiError`. No agregar mensajes por código HTTP, redirecciones ni reintentos automáticos al cliente HTTP; la navegación y recuperación de sesión corresponden al flujo de sesión.
 - No agregar dependencias salvo que sean necesarias para el pedido y no exista una solución razonable con el stack actual.
 - Eliminar imports y variables sin uso, `console.log`, código muerto y bloques de código comentado. Conservar comentarios que expliquen una decisión o restricción que no resulte evidente.
 
 ## 7. Limitaciones actuales que deben respetarse
 
 - Cada cuenta tiene un único rol: colaborador u organización/colectivo. No existe un cambio de rol de la cuenta en la interfaz del producto. `guest` representa una sesión sin autenticar.
-- `SessionProvider` y `useSession` centralizan el rol. Cambiar de URL o recargar una pantalla compartida no debe cambiar el perfil seleccionado.
-- Los registros usan `/api/auth/register` y recuperan la sesión mediante `/api/auth/me`, enviando cookies con `credentials: 'include'`. El proveedor adapta los roles `colaborador` y `colectivo` del backend a los roles de navegación, y expone `collectiveId` desde `profileId`. Al registrarse se abre el inicio del perfil correspondiente. La contraseña se pide únicamente en registro, nunca en edición de perfil.
-- Solo en desarrollo (`import.meta.env.DEV`) y sin una cuenta autenticada, el selector «Vista de desarrollo» simula roles y guarda la selección en `sessionStorage`. No otorga permisos ni identidad de colectivo. En producción está desactivado. El formulario de login todavía informa que el acceso no está disponible; su integración y el cierre de sesión siguen pendientes.
-- Al conectar el backend, obtener el rol único de la sesión real dentro del proveedor y mantener su consumo mediante `useSession`. No almacenar credenciales en la selección de desarrollo ni usar el filtrado del menú como autorización. El backend debe verificar los permisos de cada operación.
-- Algunas pantallas tienen datos simulados y acciones pendientes; otras consumen el backend. Revisar cada caso y no confundir una maqueta con una integración terminada.
+- `SessionProvider` y `useSession` centralizan la identidad real, la recuperación de sesión y las operaciones de autenticación mediante `authService`. La identidad permanece en memoria y se recupera con `/auth/me` usando la cookie HttpOnly del backend. No guardar credenciales ni identidad en `localStorage` o `sessionStorage`. No hay selector de rol de desarrollo.
+- El registro usa una única petición a `/auth/register` con `usuario`, `password`, `tipoCuenta` y los datos del Colaborador o Colectivo en `perfil`. `profileId` referencia esa entidad y no un Perfil requerido de proyecto. La confirmación de contraseña se valida solo en el frontend y no se envía al backend.
+- Login y registro exitosos siempre llevan al inicio del rol. Las rutas privadas envían visitantes al login sin recordar el destino anterior; las rutas de login, registro y elección de rol redirigen cuentas autenticadas a su inicio. El logout exitoso vuelve a `/`.
+- Un 401 al recuperar sesión representa un visitante; en operaciones protegidas invalida la identidad. Un 403 no cierra sesión. Los errores de conexión o servidor al recuperar sesión se muestran con reintento manual. El cliente HTTP no decide estas acciones.
+- El menú consume el rol real mediante `useSession`; su filtrado no otorga autorización. El backend verifica los permisos de cada operación. Cambiar de URL o recargar no cambia el tipo de cuenta.
+- La edición consulta y guarda con `user.profileId`. Las URLs de edición con otro ID redirigen a la URL propia antes de consultar datos. Construir enlaces de edición con `getProfileEditPath(user)`.
+- En edición no se muestran ni se envían campos de usuario de acceso o contraseña; el botón de cambio de credenciales está deshabilitado hasta implementar esa operación. El registro conserva sus credenciales. El nombre del colectivo y los datos personales se editan independientemente de la cuenta. Un guardado exitoso de edición redirige al inicio del rol sin reemplazar la identidad de `SessionProvider`; si falla, conserva los datos del formulario.
+- Los inicios consultan el perfil y la actividad real con estado local, sin otro contexto ni almacenamiento persistente. Al volver desde edición se consultan nuevamente. El colaborador muestra recomendaciones, proyectos activos e invitaciones; no se consulta su historial de postulaciones porque todavía no existe ese endpoint. Los colaboradores del colectivo se cuentan sin duplicados.
+- Los servicios de proyectos, perfiles requeridos, colaboraciones, postulaciones e invitaciones contienen las operaciones del contrato actual. `proyectosService.obtenerPropios(cuenta)` distingue proyectos del colectivo de participaciones del colaborador. `/colaboradores/:id/proyectos` sigue siendo la consulta de recomendaciones, no la de participaciones. No cambiar URLs en el frontend sin una ruta correspondiente en el backend.
+- La sección de notificaciones conserva ambos roles: consulta y marca invitaciones reales para colaboradores; para colectivos muestra un listado vacío sin peticiones, porque no existe su endpoint. No se agregan notificaciones de postulaciones o logros.
+- Explorar proyectos, filtros y Mis postulaciones todavía tienen datos simulados y acciones pendientes. Mis proyectos y otras pantallas se trabajan en paralelo; los servicios preparados no implican que sus pantallas ya estén integradas.
 - Hay enlaces cuyo destino todavía no está implementado. No asumir que una opción del menú equivale a una ruta funcional.
 - La vista de avance está en `/proyectos/:projectId/logros`. Calcula el porcentaje con los logros del proyecto. La carga de logros requiere el rol `collective`, un `collectiveId` de sesión y comprobar la pertenencia mediante `/colectivos/:id`. El dominio del backend define `linkSistema` y `codigoFuente`, pero su esquema persistido todavía no los incluye; la vista informa cuando esos enlaces no están disponibles.
 - El router y los archivos fuente son la referencia del estado actual. Actualizar estas notas cuando se resuelvan las limitaciones.

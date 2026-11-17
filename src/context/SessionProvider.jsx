@@ -1,63 +1,94 @@
-import { useEffect, useRef, useState } from 'react'
-import { developmentRoles, SessionContext } from './SessionContext'
-import { API_URL, registrarCuenta } from '../api/auth'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { getSessionRole, SessionContext } from './SessionContext'
+import { authService } from '../services/authService'
 
-const STORAGE_KEY = 'codigo-a-voluntad:development-role'
-
-function getInitialRole() {
-  if (!import.meta.env.DEV) return 'guest'
-  const storedRole = sessionStorage.getItem(STORAGE_KEY)
-  return Object.hasOwn(developmentRoles, storedRole) ? storedRole : 'guest'
+function validarIdentidad(user) {
+  if (!user?.id || !user.profileId || typeof user.usuario !== 'string' ||
+      !['colaborador', 'colectivo'].includes(user.role)) {
+    throw new Error('El servidor devolvió una identidad de sesión no válida.')
+  }
+  return user
 }
 
 export default function SessionProvider({ children }) {
-  const [developmentRole, setRole] = useState(getInitialRole)
-  const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [sessionError, setSessionError] = useState('')
-  const restauracion = useRef(null)
-  const role = user ? ({ colaborador: 'collaborator', colectivo: 'collective' }[user.role] || 'guest') : developmentRole
+  const [sesion, setSesion] = useState({ user: null, status: 'loading', error: '' })
+  const revision = useRef(0)
+  const recuperacion = useRef(null)
 
-  useEffect(() => {
-    const controller = new AbortController()
-    restauracion.current = controller
-    async function restaurar() {
-      try {
-        const respuesta = await fetch(`${API_URL}/auth/me`, { credentials: 'include', signal: controller.signal })
-        if (respuesta.status === 401) return
-        if (!respuesta.ok) throw new Error('No pudimos recuperar la sesión.')
-        const datos = await respuesta.json()
-        if (!controller.signal.aborted) setUser(datos.user)
-      } catch (error) {
-        if (!controller.signal.aborted) setSessionError(error.message || 'No pudimos recuperar la sesión.')
-      } finally {
-        if (!controller.signal.aborted) setLoading(false)
-      }
-    }
-    restaurar()
-    return () => controller.abort()
+  const cancelarRecuperacion = useCallback(() => {
+    ++revision.current
+    recuperacion.current?.abort()
   }, [])
 
-  async function register(datos) {
-    const identidad = await registrarCuenta(datos)
-    restauracion.current?.abort()
-    setUser(identidad)
-    setLoading(false)
-    setSessionError('')
-    sessionStorage.removeItem(STORAGE_KEY)
-    setRole('guest')
-    return identidad
-  }
+  const recuperarSesion = useCallback(async () => {
+    recuperacion.current?.abort()
+    const controller = new AbortController()
+    recuperacion.current = controller
+    const actual = ++revision.current
+    setSesion(anterior => ({ ...anterior, status: 'loading', error: '' }))
 
-  function setDevelopmentRole(nextRole) {
-    if (!import.meta.env.DEV || user) return
-    setRole(nextRole)
-    sessionStorage.setItem(STORAGE_KEY, nextRole)
-  }
+    try {
+      const respuesta = await authService.obtenerSesion({ signal: controller.signal })
+      const user = validarIdentidad(respuesta?.user)
+      if (actual === revision.current && !controller.signal.aborted) {
+        setSesion({ user, status: 'ready', error: '' })
+      }
+    } catch (error) {
+      if (actual !== revision.current || controller.signal.aborted) return
+      if (error.status === 401) {
+        setSesion({ user: null, status: 'ready', error: '' })
+      } else {
+        setSesion(anterior => ({ ...anterior, status: 'error', error: error.message }))
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    recuperarSesion()
+    return cancelarRecuperacion
+  }, [recuperarSesion, cancelarRecuperacion])
+
+  const autenticar = useCallback(async (operacion, datos) => {
+    recuperacion.current?.abort()
+    const actual = ++revision.current
+    const respuesta = await authService[operacion](datos)
+    const user = validarIdentidad(respuesta?.user)
+    if (actual === revision.current) setSesion({ user, status: 'ready', error: '' })
+    return user
+  }, [])
+
+  const registrar = useCallback(datos => autenticar('registrar', datos), [autenticar])
+  const iniciarSesion = useCallback(datos => autenticar('iniciarSesion', datos), [autenticar])
+
+  const cerrarSesion = useCallback(async alCerrar => {
+    recuperacion.current?.abort()
+    const actual = ++revision.current
+    await authService.cerrarSesion()
+    if (actual !== revision.current) return
+    // Salir de la ruta privada antes de limpiarla evita que su guardia envíe al login.
+    await alCerrar?.()
+    if (actual === revision.current) setSesion({ user: null, status: 'ready', error: '' })
+  }, [])
+
+  const manejarErrorSesion = useCallback(error => {
+    if (error.status !== 401) return
+    ++revision.current
+    recuperacion.current?.abort()
+    setSesion({ user: null, status: 'ready', error: '' })
+  }, [])
 
   return (
-    <SessionContext.Provider value={{ role, user, loading, sessionError, register,
-      collectiveId: user?.role === 'colectivo' ? user.profileId : null, setDevelopmentRole }}>
+    <SessionContext.Provider value={{
+      user: sesion.user,
+      role: getSessionRole(sesion.user),
+      status: sesion.status,
+      sessionError: sesion.error,
+      registrar,
+      iniciarSesion,
+      cerrarSesion,
+      recuperarSesion,
+      manejarErrorSesion,
+    }}>
       {children}
     </SessionContext.Provider>
   )

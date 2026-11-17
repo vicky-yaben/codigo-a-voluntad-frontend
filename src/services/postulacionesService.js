@@ -1,0 +1,20 @@
+import { api } from './api';
+
+export const postulacionesService = {
+    crear({ idProyecto, idColaborador, idPerfil, anonimo = false }) {
+        return api('/postulaciones', {
+            method: 'POST',
+            body: { idProyecto, idColaborador, idPerfil, anonimo }
+        });
+    },
+
+    obtenerPorProyecto(idColectivo, idProyecto, { signal } = {}) {
+        return api(`/colectivos/${encodeURIComponent(idColectivo)}/proyectos/${encodeURIComponent(idProyecto)}/postulaciones`, { signal });
+    },
+
+    actualizarEstado(idColectivo, idProyecto, idPostulacion, estado) {
+        return api(`/colectivos/${encodeURIComponent(idColectivo)}/proyectos/${encodeURIComponent(idProyecto)}/postulaciones/${encodeURIComponent(idPostulacion)}`, {
+            method: 'PATCH', body: { estado }
+        });
+    }
+};
