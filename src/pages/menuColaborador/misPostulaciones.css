@@ -1,0 +1,137 @@
+.postulaciones-page-container .status-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.postulaciones-page-container .filter-pill {
+  padding: 9px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.postulaciones-page-container .filter-pill:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.postulaciones-page-container .filter-pill[aria-pressed="true"] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.postulaciones-page-container .applications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.postulaciones-page-container .application-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 26px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.postulaciones-page-container .application-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgb(36 32 68 / 10%);
+}
+
+.postulaciones-page-container .card-left-group {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.postulaciones-page-container .project-avatar {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 15px;
+}
+
+.postulaciones-page-container .project-title {
+  margin: 0 0 4px;
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.postulaciones-page-container .project-role {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.postulaciones-page-container .card-right-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.postulaciones-page-container .status-badge {
+  padding: 6px 14px;
+}
+
+.postulaciones-page-container .badge-pending {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.postulaciones-page-container .badge-accepted {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.postulaciones-page-container .badge-rejected {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.postulaciones-page-container .link-action {
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.postulaciones-page-container .link-action:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .postulaciones-page-container .application-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px;
+  }
+
+  .postulaciones-page-container .card-right-actions {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .postulaciones-page-container .card-right-actions > .ui-button--secondary {
+    flex-basis: 100%;
+  }
+}

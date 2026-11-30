@@ -1,0 +1,92 @@
+.notificaciones-page-container .notifications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.notificaciones-page-container .notification-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 26px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.notificaciones-page-container .notification-card.unread-notification {
+  border-left: 5px solid var(--color-primary);
+  background: var(--color-surface);
+}
+
+.notificaciones-page-container .notification-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.notificaciones-page-container .notification-icon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-control);
+}
+
+.notificaciones-page-container .icon-primary {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.notificaciones-page-container .icon-success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.notificaciones-page-container .notification-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.notificaciones-page-container .notification-body p {
+  margin: 0;
+  padding-left: 48px;
+  color: var(--color-text-muted);
+  font-size: 15px;
+}
+
+.notificaciones-page-container .notification-footer {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding-left: 48px;
+}
+
+.notificaciones-page-container .notification-meta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.notificaciones-page-container .text-primary {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.notificaciones-page-container .text-muted {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .notificaciones-page-container .notification-card {
+    padding: 18px 20px;
+  }
+
+  .notificaciones-page-container .notification-body p,
+  .notificaciones-page-container .notification-footer {
+    padding-left: 0;
+  }
+}

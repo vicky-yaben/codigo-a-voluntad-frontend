@@ -1,0 +1,24 @@
+.not-found {
+  flex: 1;
+  padding: 80px 24px;
+  background: var(--color-background);
+  color: var(--color-text);
+  text-align: center;
+}
+
+.not-found__code {
+  color: var(--color-primary);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.not-found h1 {
+  margin: 16px 0;
+  color: inherit;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.2;
+}
+
+.not-found a {
+  margin-top: 24px;
+}

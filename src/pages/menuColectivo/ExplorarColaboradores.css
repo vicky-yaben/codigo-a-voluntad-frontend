@@ -1,0 +1,80 @@
+.colaboradores-filtros {
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+}
+
+.colaboradores-proyecto {
+  max-width: 460px;
+}
+
+.colaboradores-nota,
+.colaboradores-contador {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.colaboradores-contador {
+  margin-bottom: 20px;
+}
+
+.colaboradores-card {
+  gap: 20px;
+}
+
+.colaboradores-card__header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.colaboradores-card__header h3 {
+  flex: 1;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.colaboradores-card__header > svg {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.colaboradores-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-control);
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  font-weight: 600;
+}
+
+.colaboradores-descripcion {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.colaboradores-compatibilidad {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.colaboradores-invitacion {
+  display: grid;
+  gap: 16px;
+  margin-top: auto;
+}
+
+.colaboradores-invitacion__accion {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .colaboradores-filtros {
+    padding: 20px;
+  }
+}

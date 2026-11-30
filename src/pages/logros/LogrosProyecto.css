@@ -1,0 +1,200 @@
+.logros-page .main-content {
+  max-width: 1360px;
+}
+
+.logros-resumen__encabezado {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.logros-porcentaje {
+  color: var(--color-primary);
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1.2;
+}
+
+.logros-resumen h2 {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.logros-resumen > p {
+  margin: 8px 0 14px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.logros-progreso {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+}
+
+.logros-progreso::-webkit-progress-bar {
+  background: var(--color-primary-soft);
+}
+
+.logros-progreso::-webkit-progress-value {
+  border-radius: var(--radius-pill);
+  background: var(--gradient-primary);
+}
+
+.logros-progreso::-moz-progress-bar {
+  border-radius: var(--radius-pill);
+  background: var(--gradient-primary);
+}
+
+.logros-recorrido > h2 {
+  margin-bottom: 20px;
+  font-size: 21px;
+}
+
+.logros-columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.logros-lista {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.logros-item,
+.logros-enlace {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.logros-item svg,
+.logros-enlace svg {
+  flex-shrink: 0;
+}
+
+.logros-icono--completado {
+  color: var(--color-success);
+}
+
+.logros-icono--pendiente {
+  color: var(--color-danger);
+}
+
+.logros-recursos {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.logros-enlace {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+a.logros-enlace:hover {
+  border-color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.logros-enlace--pendiente,
+.logros-nota,
+.logros-vacio {
+  color: var(--color-text-muted);
+}
+
+.logros-agregar {
+  margin-top: 16px;
+}
+
+.logros-formulario {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+}
+
+.logros-formulario h3 {
+  font-size: 18px;
+}
+
+.logros-nota {
+  font-size: 12px;
+}
+
+.logros-formulario__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.logros-vacio {
+  font-size: 14px;
+}
+
+.logros-estado .ui-button {
+  margin-top: 20px;
+}
+
+/* Lista informativa en Guía rápida */
+.info-list {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.info-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: #f3ecfc;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.info-list__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  margin-top: 1px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+}
+
+.info-footer {
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.info-footer .legend {
+  padding-top: 16px;
+  border-top: 1px solid rgb(255 255 255 / 18%);
+  color: #d6c5f0;
+  font-size: 13px;
+}
+
+@media (max-width: 850px) {
+  .logros-columnas {
+    grid-template-columns: 1fr;
+  }
+}
+
+.logros-item { flex-wrap: wrap; }

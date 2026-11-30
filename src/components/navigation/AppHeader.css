@@ -1,0 +1,100 @@
+.app-header {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.app-header__inner,
+.app-header__start {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.app-header__inner {
+  justify-content: space-between;
+  max-width: 1800px;
+  margin: auto;
+  padding: 18px var(--page-gutter);
+}
+
+.app-brand {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.app-brand img {
+  display: block;
+  width: 200px;
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 640px) {
+  .app-header__inner, .app-header__start {
+    gap: 10px;
+  }
+
+  .app-header__inner {
+    padding: 16px;
+    flex-wrap: wrap;
+  }
+
+  .app-header__start > .app-brand img {
+    width: 110px;
+  }
+
+  .app-header__actions {
+    gap: 10px;
+  }
+
+}
+
+.app-header .btn-notification {
+  position: relative;
+  justify-content: center;
+  width: 42px;
+}
+
+.app-header .badge-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-size: 11px;
+  font-weight: 700;
+  border: 2px solid var(--color-background);
+}
+
+.app-header .btn-notification[aria-current="page"] {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-soft);
+}
+
+.app-header .avatar {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--gradient-primary);
+  color: var(--color-surface);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
